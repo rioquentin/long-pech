@@ -90,4 +90,13 @@ Compte admin local : `admin@long-pech.test`, mot de passe dans `apps/backend/.en
 - **2026-11-28 — Redis pour l'infra Medusa** : event bus, workflow engine et locking passent par Redis (comme en production), pas par les modules in-memory.
 - **2026-11-28 — Postgres `max_connections=300`** : Medusa ouvre un pool par module, la limite par défaut (100) fait échouer les migrations.
 - **2026-11-28 — Région par défaut du storefront : `fr`.** Les données de démo (région « Europe », produits Medusa) sont encore en place ; elles seront remplacées quand on modélisera le catalogue.
+- **2026-11-28 — Direction artistique.** Base éditoriale (grande serif, espace, photos plein cadre, mise en page asymétrique) + terroir comme signature (courbes de niveau, parcelles, données de la vigne) + touche de matière (grain papier, détails d'étiquette) dosée comme une épice. Le « waouh » vient d'animations maîtrisées (scroll narratif, transitions), pas de gadgets. Visuels compatibles loi Evin : vigne, mains, cave, sol ; jamais la fête.
+- **2026-11-28 — Boîte à outils front validée** (pas encore installée) :
+  - Tailwind 4 (tokens via `@theme`) ; Medusa UI (`@medusajs/ui-preset`, Tailwind 3) remplacé progressivement par nos composants. La logique du starter (`src/lib/data/`, panier, checkout) est conservée.
+  - Composants : shadcn/ui sur **Base UI** (code copié dans le repo, entièrement restylé), Embla Carousel, Lucide, Sonner. Polices via `next/font/local`, classes via `clsx` + `tailwind-merge`.
+  - Animations : **Motion** pour l'UI (panier, variantes, layout) ; **GSAP** (ScrollTrigger, SplitText, Flip, tous gratuits) pour les moments narratifs ; **Lenis** pour le scroll ; View Transitions de Next en bonus seulement (encore expérimental). Toujours respecter `prefers-reduced-motion`.
+  - Matière : grain en filtre SVG/CSS, détails d'étiquette en CSS. Pas de WebGL par défaut (OGL si un effet le justifie).
+  - Terroir : `d3-contour` + `d3-geo`, données IGN (RGE ALTI) et délimitation parcellaire INAO (data.gouv, Shapefile ; couverture de Gaillac à vérifier), conversion au build avec mapshaper. MapLibre seulement si carte interactive.
+  - Qualité : Playwright (captures mobile/desktop), axe, Lighthouse.
+  - Écartés : kits d'effets type Aceternity / Magic UI (look template IA), Locomotive Scroll, Swiper, 3D de bouteille (Three.js / R3F).
 - **2026-11-28 — Stripe branché mais non activé sur une région.** Le provider se charge dès que `STRIPE_API_KEY` (clé `sk_test_…`) est renseignée ; l'activer sur la région France et configurer le webhook (`/hooks/payment/stripe_stripe`) reste à faire.
