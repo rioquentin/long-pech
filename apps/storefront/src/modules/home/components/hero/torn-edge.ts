@@ -1,22 +1,22 @@
 /**
- * Torn-paper geometry for the hero window: the page looks torn open to reveal
- * the photo underneath.
+ * Torn-paper geometry for the hero: the photo is a print torn out by hand and
+ * laid on the page. The torn piece shows the white core of the paper around
+ * the image, irregularly, and casts a shadow on the page.
  *
- * The tear is procedural and deterministic: each edge's jaggedness comes from
- * value noise keyed on the absolute screen coordinate along that edge, so when
- * the window grows the existing tear stays in place and simply extends. The
- * corners are rounded, irregular arcs, as a real torn hole has no sharp angle.
+ * The tear is procedural and deterministic. Each edge's shape comes from noise
+ * keyed on the absolute screen coordinate along that edge, so when the piece
+ * grows the existing tear stays in place and simply extends. Real tears run in
+ * long curves broken into near-straight facets, with fine fibres only along the
+ * outer edge of the paper; the corners are rounded, irregular arcs.
  */
 
 export type Rect = { left: number; top: number; right: number; bottom: number }
 
 /** Distance between two points of the torn outline, in px. */
-const STEP = 3
+const STEP = 4
 /** Radius of the torn corners. */
-const CORNER_RADIUS = 18
+const CORNER_RADIUS = 26
 const CORNER_SEGMENTS = 10
-/** How far the paper sheet extends past the viewport, so its outer edge never shows. */
-const BLEED = 80
 
 /** Pseudo-random value in [0, 1) for an integer lattice point. */
 function hash(n: number): number {
@@ -25,7 +25,7 @@ function hash(n: number): number {
 }
 
 /** Smooth 1D value noise in [0, 1). */
-function valueNoise(x: number, seed: number): number {
+function smoothNoise(x: number, seed: number): number {
   const i = Math.floor(x)
   const f = x - i
   const a = hash(i + seed * 1013)
@@ -34,25 +34,34 @@ function valueNoise(x: number, seed: number): number {
   return a + (b - a) * u
 }
 
-/**
- * Inward offset (px) of the torn edge at coordinate `x` along an edge: a slow
- * meander, a ragged mid-frequency, and small sharp teeth.
- */
-function surfaceOffset(x: number, seed: number): number {
-  const meander = (valueNoise(x / 110, seed) - 0.5) * 12
-  const ragged = (valueNoise(x / 24, seed + 7) - 0.5) * 6
-  const teeth = (hash(Math.round(x / STEP) + seed * 31) - 0.5) * 2.5
-  return meander + ragged + teeth
+/** Piecewise-linear 1D noise in [0, 1): straight runs with sharp turns. */
+function facetNoise(x: number, seed: number): number {
+  const i = Math.floor(x)
+  const f = x - i
+  const a = hash(i + seed * 2011)
+  const b = hash(i + 1 + seed * 2011)
+  return a + (b - a) * f
+}
+
+/** Inward offset (px) of the image's torn edge at coordinate `x` along an edge. */
+function imageEdge(x: number, seed: number): number {
+  const sweep = (smoothNoise(x / 280, seed) - 0.5) * 22
+  const facets = (facetNoise(x / 46, seed + 7) - 0.5) * 9
+  return sweep + facets
 }
 
 /**
- * Extra inward offset of the paper's white core: a few px wide, much more
- * fibrous than the surface edge.
+ * Width (px) of the white paper core showing around the image: a wide band in
+ * some stretches, almost nothing in others.
  */
-function coreOffset(x: number, seed: number): number {
-  const width = 2.5 + valueNoise(x / 16, seed + 3) * 6
-  const fibres = hash(Math.round(x / STEP) + seed * 57) * 3.5
-  return width + fibres
+function coreWidth(x: number, seed: number): number {
+  const exposure = smoothNoise(x / 170, seed + 3)
+  return 1.5 + Math.max(0, exposure - 0.25) * 20
+}
+
+/** Fine fibres along the outer edge of the paper. */
+function fibres(x: number, seed: number): number {
+  return (facetNoise(x / 3, seed + 13) - 0.5) * 2
 }
 
 /** Evenly spaced values from `from` to `to` (either direction), about `STEP` apart. */
@@ -64,12 +73,16 @@ function range(from: number, to: number): number[] {
   )
 }
 
+type Point = [number, number]
+
 /**
- * Outline of the hole, clockwise, as a closed SVG subpath. With `withCore`,
- * the outline is pushed further inside the hole by the core width, which gives
- * the edge of the white core.
+ * Torn outline around `rect`, clockwise. `inward(coordinate, seed)` gives how
+ * far the outline sits inside the rectangle at each point of each edge.
  */
-function holeOutline(rect: Rect, withCore: boolean): string {
+function tornOutline(
+  rect: Rect,
+  inward: (coordinate: number, seed: number) => number
+): Point[] {
   const r = Math.max(
     0,
     Math.min(
@@ -78,13 +91,7 @@ function holeOutline(rect: Rect, withCore: boolean): string {
       (rect.bottom - rect.top) / 2
     )
   )
-  const inward = (coordinate: number, seed: number) =>
-    surfaceOffset(coordinate, seed) +
-    (withCore ? coreOffset(coordinate, seed) : 0)
-
-  const points: string[] = []
-  const add = (x: number, y: number) =>
-    points.push(`${x.toFixed(1)},${y.toFixed(1)}`)
+  const points: Point[] = []
 
   /** Arc around a corner centre, blending the offsets of the two edges it joins. */
   const corner = (
@@ -97,53 +104,52 @@ function holeOutline(rect: Rect, withCore: boolean): string {
     for (let i = 1; i < CORNER_SEGMENTS; i++) {
       const t = i / CORNER_SEGMENTS
       const angle = fromAngle + (Math.PI / 2) * t
-      const offset = fromOffset + (toOffset - fromOffset) * t
-      const radius = Math.max(0, r - offset)
-      add(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius)
+      const radius = Math.max(0, r - (fromOffset + (toOffset - fromOffset) * t))
+      points.push([
+        cx + Math.cos(angle) * radius,
+        cy + Math.sin(angle) * radius,
+      ])
     }
   }
 
   const { left: l, top: t, right: rt, bottom: b } = rect
 
-  // Top edge, left to right (seed 1), then top-right corner.
   for (const x of range(l + r, rt - r)) {
-    add(x, t + inward(x, 1))
+    points.push([x, t + inward(x, 1)])
   }
   corner(rt - r, t + r, -Math.PI / 2, inward(rt - r, 1), inward(t + r, 2))
-  // Right edge, top to bottom (seed 2), then bottom-right corner.
   for (const y of range(t + r, b - r)) {
-    add(rt - inward(y, 2), y)
+    points.push([rt - inward(y, 2), y])
   }
   corner(rt - r, b - r, 0, inward(b - r, 2), inward(rt - r, 3))
-  // Bottom edge, right to left (seed 3), then bottom-left corner.
   for (const x of range(rt - r, l + r)) {
-    add(x, b - inward(x, 3))
+    points.push([x, b - inward(x, 3)])
   }
   corner(l + r, b - r, Math.PI / 2, inward(l + r, 3), inward(b - r, 4))
-  // Left edge, bottom to top (seed 4), then top-left corner.
   for (const y of range(b - r, t + r)) {
-    add(l + inward(y, 4), y)
+    points.push([l + inward(y, 4), y])
   }
   corner(l + r, t + r, Math.PI, inward(t + r, 4), inward(l + r, 1))
 
-  return `M${points.join("L")}Z`
+  return points
+}
+
+function toPolygon(points: Point[]): string {
+  return `polygon(${points
+    .map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`)
+    .join(", ")})`
 }
 
 /**
- * SVG paths for a sheet of paper covering a `width` x `height` area with a torn
- * hole at `hole`. Draw `core` (white) under `sheet` (the page colour), both with
- * `fill-rule="evenodd"`.
+ * CSS `clip-path` polygons for a torn print whose image roughly fills `rect`:
+ * `paper` is the whole torn piece (white core included), `image` the printed
+ * area inside it.
  */
-export function tornSheetPaths(
-  width: number,
-  height: number,
-  hole: Rect
-): { sheet: string; core: string } {
-  const right = width + BLEED
-  const bottom = height + BLEED
-  const outer = `M${-BLEED},${-BLEED}H${right}V${bottom}H${-BLEED}Z`
-  return {
-    sheet: `${outer}${holeOutline(hole, false)}`,
-    core: `${outer}${holeOutline(hole, true)}`,
-  }
+export function tornPrintClips(rect: Rect): { paper: string; image: string } {
+  const paper = tornOutline(
+    rect,
+    (x, seed) => imageEdge(x, seed) - coreWidth(x, seed) + fibres(x, seed)
+  )
+  const image = tornOutline(rect, imageEdge)
+  return { paper: toPolygon(paper), image: toPolygon(image) }
 }

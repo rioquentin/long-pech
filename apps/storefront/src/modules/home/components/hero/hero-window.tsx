@@ -14,7 +14,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import { DESKTOP_NAV_HEIGHT } from "@modules/layout/components/desktop-nav"
 import { cn } from "@/lib/utils"
 
-import { tornSheetPaths } from "./torn-edge"
+import { tornPrintClips } from "./torn-edge"
 import { ridgeTopPolygon, type Insets } from "./window-clip"
 
 export type HeroContent = {
@@ -75,49 +75,46 @@ function useMediaQuery(query: string): boolean {
   return matches
 }
 
-/** Where the window's sides end up once fully open: just past the viewport. */
-const OPEN_INSET = -32
+/** Where the print's sides end up once fully open: just past the viewport. */
+const OPEN_INSET = -40
+/** The print is laid slightly askew, as by hand, and straightens as it opens. */
+const PRINT_TILT_DEG = -1.2
 
 /**
- * Draws the page as a sheet of paper torn open around the photo, and keeps the
- * tear in sync with the scroll: the hole grows from the window to past the
- * viewport.
+ * Clips the photo as a torn print (desktop) and keeps the tear in sync with the
+ * scroll: the print grows from the window to past the viewport. Returns the
+ * refs to attach to the white paper layer and to the photo layer.
  */
-function useTornWindow(
-  refs: {
-    photoLayer: React.RefObject<HTMLDivElement | null>
-    sheet: React.RefObject<SVGPathElement | null>
-    core: React.RefObject<SVGPathElement | null>
-  },
+function useTornPrint(
   progress: MotionValue<number>,
   enabled: boolean,
   animate: boolean
 ) {
-  const { photoLayer, sheet, core } = refs
+  const paperRef = useRef<HTMLDivElement>(null)
+  const imageRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const layer = photoLayer.current
-    const sheetPath = sheet.current
-    const corePath = core.current
-    if (!layer || !sheetPath || !corePath || !enabled) {
+    const paper = paperRef.current
+    const image = imageRef.current
+    if (!paper || !image || !enabled) {
       return
     }
 
-    let size = { width: layer.clientWidth, height: layer.clientHeight }
+    let size = { width: image.clientWidth, height: image.clientHeight }
     const apply = (p: number) => {
       const open = animate
         ? easeInOutCubic(Math.min(1, Math.max(0, p / OPEN_UNTIL)))
         : 0
       const start = windowInsets(size.width)
       const inset = (from: number) => from + (OPEN_INSET - from) * open
-      const paths = tornSheetPaths(size.width, size.height, {
+      const clips = tornPrintClips({
         left: inset(start.left),
         top: inset(start.top),
         right: size.width - inset(start.right),
         bottom: size.height - inset(start.bottom),
       })
-      sheetPath.setAttribute("d", paths.sheet)
-      corePath.setAttribute("d", paths.core)
+      paper.style.clipPath = clips.paper
+      image.style.clipPath = clips.image
     }
 
     const observer = new ResizeObserver(([entry]) => {
@@ -127,29 +124,29 @@ function useTornWindow(
       }
       apply(progress.get())
     })
-    observer.observe(layer)
+    observer.observe(image)
     const unsubscribe = progress.on("change", apply)
     apply(progress.get())
 
     return () => {
       observer.disconnect()
       unsubscribe()
+      image.style.clipPath = ""
     }
-  }, [photoLayer, sheet, core, progress, enabled, animate])
+  }, [progress, enabled, animate])
+
+  return { paperRef, imageRef }
 }
 
 /**
- * Home hero, "la fenêtre sur le coteau": an editorial title next to a window
- * torn into the page, the vineyard showing through. On desktop, scrolling opens the window until the landscape
- * fills the screen, then the next section rises over the photo like a horizon,
+ * Home hero, "la fenêtre sur le coteau": an editorial title next to a photo
+ * of the vineyard, a print torn out by hand and laid on the page. On desktop,
+ * scrolling enlarges the print until the landscape fills the screen, then the next section rises over the photo like a horizon,
  * its edge following the Long Pech ridge. On mobile, or with reduced motion,
  * the layout stays static.
  */
 export default function HeroWindow({ content }: { content: HeroContent }) {
   const sectionRef = useRef<HTMLElement>(null)
-  const photoLayerRef = useRef<HTMLDivElement>(null)
-  const sheetRef = useRef<SVGPathElement>(null)
-  const coreRef = useRef<SVGPathElement>(null)
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
   const reduceMotion = useReducedMotion()
   const animate = isDesktop && !reduceMotion
@@ -159,8 +156,7 @@ export default function HeroWindow({ content }: { content: HeroContent }) {
     offset: ["start start", "end end"],
   })
 
-  useTornWindow(
-    { photoLayer: photoLayerRef, sheet: sheetRef, core: coreRef },
+  const { paperRef, imageRef } = useTornPrint(
     scrollYProgress,
     isDesktop,
     animate
@@ -169,6 +165,11 @@ export default function HeroWindow({ content }: { content: HeroContent }) {
   const textOpacity = useTransform(scrollYProgress, [0, 0.3], [1, 0])
   const textY = useTransform(scrollYProgress, [0, 0.3], [0, -32])
   const photoScale = useTransform(scrollYProgress, [0, OPEN_UNTIL], [1.12, 1])
+  const printTilt = useTransform(
+    scrollYProgress,
+    [0, OPEN_UNTIL],
+    [PRINT_TILT_DEG, 0]
+  )
   const shadeOpacity = useTransform(scrollYProgress, [0.55, 0.9], [0, 1])
   const closingOpacity = useTransform(scrollYProgress, [0.72, 0.92], [0, 1])
   const closingY = useTransform(scrollYProgress, [0.72, 0.92], [24, 0])
@@ -184,52 +185,57 @@ export default function HeroWindow({ content }: { content: HeroContent }) {
       )}
     >
       <div className="lg:sticky lg:top-0 lg:h-svh lg:overflow-hidden">
-        {/* Photo: a ridge-topped frame on mobile, the opening window on desktop. */}
-        <div
-          ref={photoLayerRef}
-          className={cn(
-            "relative mx-6 mt-4 aspect-[4/5] overflow-hidden",
-            "lg:absolute lg:inset-0 lg:m-0 lg:aspect-auto",
-            // Server-rendered closed window, until the torn sheet takes over the framing.
-            !isDesktop &&
-              "lg:[clip-path:inset(112px_max(24px,calc((100%-1440px)/2+24px))_48px_calc(max(24px,calc((100%-1440px)/2+24px))+(min(100%,1440px)-48px)*0.46))]"
-          )}
-        >
-          <motion.div
-            className="absolute inset-0"
-            style={animate ? { scale: photoScale } : undefined}
-          >
-            <Image
-              src={content.photo.src}
-              alt={content.photo.alt}
-              fill
-              priority
-              sizes="(min-width: 64rem) 100vw, calc(100vw - 3rem)"
-              className="object-cover"
-            />
-          </motion.div>
-          {animate && (
-            <motion.div
-              aria-hidden="true"
-              className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-encre/70 to-transparent"
-              style={{ opacity: shadeOpacity }}
-            />
-          )}
-        </div>
-
         {/*
-          The page as a torn sheet of paper over the photo (desktop): white
-          fibrous core under the cream surface, with a shadow cast on the photo.
+          Desktop: the torn print, laid slightly askew on the page and casting a
+          shadow on it. The white layer is the paper's core around the image.
         */}
-        {isDesktop && (
-          <svg
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full overflow-visible [filter:drop-shadow(0_1px_1px_rgb(29_42_58/0.35))_drop-shadow(0_8px_18px_rgb(29_42_58/0.22))]"
+        <motion.div
+          className="relative lg:absolute lg:inset-0 lg:[filter:drop-shadow(0_1px_1px_rgb(29_42_58/0.35))_drop-shadow(3px_10px_14px_rgb(29_42_58/0.28))_drop-shadow(8px_26px_36px_rgb(29_42_58/0.16))]"
+          style={
+            isDesktop
+              ? { rotate: animate ? printTilt : PRINT_TILT_DEG }
+              : undefined
+          }
+        >
+          {isDesktop && (
+            <div
+              ref={paperRef}
+              aria-hidden="true"
+              className="absolute inset-0 bg-[#fffdf7]"
+            />
+          )}
+          <div
+            ref={imageRef}
+            className={cn(
+              "relative mx-6 mt-4 aspect-[4/5] overflow-hidden",
+              "lg:absolute lg:inset-0 lg:m-0 lg:aspect-auto",
+              // Server-rendered closed window, until the torn print takes over the framing.
+              !isDesktop &&
+                "lg:[clip-path:inset(112px_max(24px,calc((100%-1440px)/2+24px))_48px_calc(max(24px,calc((100%-1440px)/2+24px))+(min(100%,1440px)-48px)*0.46))]"
+            )}
           >
-            <path ref={coreRef} fillRule="evenodd" className="fill-[#fffdf7]" />
-            <path ref={sheetRef} fillRule="evenodd" className="fill-craie" />
-          </svg>
-        )}
+            <motion.div
+              className="absolute inset-0"
+              style={animate ? { scale: photoScale } : undefined}
+            >
+              <Image
+                src={content.photo.src}
+                alt={content.photo.alt}
+                fill
+                priority
+                sizes="(min-width: 64rem) 100vw, calc(100vw - 3rem)"
+                className="object-cover"
+              />
+            </motion.div>
+            {animate && (
+              <motion.div
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-encre/70 to-transparent"
+                style={{ opacity: shadeOpacity }}
+              />
+            )}
+          </div>
+        </motion.div>
 
         {/* Text column. On desktop it sits left of the window and fades as it opens. */}
         <div className="content-container relative py-12 lg:absolute lg:inset-0 lg:flex lg:items-center lg:pt-[76px] lg:pb-0">
