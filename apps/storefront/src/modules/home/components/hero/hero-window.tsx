@@ -349,12 +349,12 @@ export default function HeroWindow({ content }: { content: HeroContent }) {
       {/*
         Horizon: the top of the next section, cut along the ridge. It sits at the
         very end of the hero, so once the scene unpins it rises over the photo.
-        Its colour matches the page background the next section sits on.
+        Its colour is the next section's (the terroir, on `calcaire`).
       */}
       {animate && (
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 z-10 bg-background"
+          className="absolute inset-x-0 bottom-0 z-10 bg-calcaire bg-grain"
           style={{ height: HORIZON_AMPLITUDE, clipPath: HORIZON_CLIP }}
         />
       )}
