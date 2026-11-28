@@ -35,3 +35,17 @@ export function ridgePath(width: number): string {
     return `${i === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(2)}`
   }).join(" ")
 }
+
+/**
+ * CSS `clip-path` that keeps everything above the ridge, so a background can
+ * end exactly on the line instead of on a straight edge.
+ */
+export function ridgeClipPath(width: number): string {
+  const last = RIDGE_PROFILE.length - 1
+  const ridge = RIDGE_PROFILE.map((_, i) => {
+    const index = last - i
+    const x = (index / last) * width
+    return `${x.toFixed(1)}px ${ridgeYAt(index / last).toFixed(2)}px`
+  })
+  return `polygon(0px 0px, ${width.toFixed(1)}px 0px, ${ridge.join(", ")})`
+}

@@ -3,7 +3,9 @@
 import { motion, useReducedMotion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
 
-import { RIDGE_HEIGHT, ridgePath, ridgeYAt } from "./geometry"
+import { cn } from "@/lib/utils"
+
+import { RIDGE_HEIGHT, ridgeClipPath, ridgePath, ridgeYAt } from "./geometry"
 
 const MARKER_SIZE = 5
 
@@ -13,6 +15,8 @@ type RidgeLineProps = {
   /** Horizontal position of the marker, as a fraction of the width (0 to 1). */
   markerAt: number
   className?: string
+  /** Classes for a background that fills the band down to the ridge, e.g. the bar's colour. */
+  fillClassName?: string
 }
 
 /**
@@ -23,6 +27,7 @@ export default function RidgeLine({
   drawn,
   markerAt,
   className,
+  fillClassName,
 }: RidgeLineProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
@@ -56,15 +61,21 @@ export default function RidgeLine({
     <div
       ref={containerRef}
       aria-hidden="true"
-      className={className}
+      className={cn("relative", className)}
       style={{ height: RIDGE_HEIGHT }}
     >
+      {width > 0 && fillClassName && (
+        <div
+          className={cn("absolute inset-0", fillClassName)}
+          style={{ clipPath: ridgeClipPath(width) }}
+        />
+      )}
       {width > 0 && (
         <svg
           width={width}
           height={RIDGE_HEIGHT}
           viewBox={`0 0 ${width} ${RIDGE_HEIGHT}`}
-          className="block overflow-visible"
+          className="relative block overflow-visible"
         >
           <motion.path
             d={ridgePath(width)}
