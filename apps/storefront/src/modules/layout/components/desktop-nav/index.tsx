@@ -76,11 +76,15 @@ export default function DesktopNav({ search, cart }: DesktopNavProps) {
 
   return (
     <>
-      {/* Keeps the page content below the fixed bar. */}
+      {/*
+        Keeps the page content below the fixed bar. The ridge band is left out on
+        purpose: the page starts under it, so the first section's own colour fills
+        the area cut out below the ridge.
+      */}
       <div
         aria-hidden="true"
         className="hidden lg:block"
-        style={{ height: FULL_HEIGHT + 14 }}
+        style={{ height: FULL_HEIGHT }}
       />
 
       <motion.header
