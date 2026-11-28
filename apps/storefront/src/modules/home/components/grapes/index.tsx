@@ -100,7 +100,7 @@ export default async function Grapes({ countryCode }: { countryCode: string }) {
       aria-labelledby="cepages-title"
       className="relative bg-calcaire bg-grain font-text text-encre"
     >
-      <div className="content-container py-24 lg:py-36">
+      <div className="content-container py-28 lg:py-44">
         <header className="grid gap-y-6 lg:grid-cols-12 lg:items-end lg:gap-x-12">
           <div className="lg:col-span-7">
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-brique">
@@ -121,11 +121,11 @@ export default async function Grapes({ countryCode }: { countryCode: string }) {
           </p>
         </header>
 
-        <ul className="mt-16 grid gap-x-10 gap-y-16 sm:grid-cols-2 lg:mt-24 lg:grid-cols-4">
+        <ul className="mt-20 grid gap-x-10 gap-y-20 sm:grid-cols-2 lg:mt-32 lg:grid-cols-4 lg:gap-x-14">
           {withPlate.map((grape, index) => (
             <li key={grape.variety} className="flex flex-col">
               {grape.plate && (
-                <div className="mb-8 h-[300px] lg:h-[340px]">
+                <div className="mb-10 h-[300px] lg:h-[340px]">
                   <PlateReveal index={index}>
                     <Image
                       src={grape.plate.src}
@@ -146,7 +146,7 @@ export default async function Grapes({ countryCode }: { countryCode: string }) {
           ))}
         </ul>
 
-        <div className="mt-20 grid gap-y-14 gap-x-10 lg:grid-cols-2">
+        <div className="mt-28 grid gap-x-10 gap-y-20 lg:mt-40 lg:grid-cols-2 lg:gap-x-24">
           {withoutPlate.map((grape) => (
             <GrapeTag
               key={grape.variety}
