@@ -16,17 +16,23 @@ import LineItemOptions from "@modules/common/components/line-item-options"
 import LineItemPrice from "@modules/common/components/line-item-price"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Thumbnail from "@modules/products/components/thumbnail"
+import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { usePathname } from "next/navigation"
 import { Fragment, useEffect, useRef, useState } from "react"
 
 const countItems = (cart?: HttpTypes.StoreCart | null) =>
   cart?.items?.reduce((acc, item) => acc + item.quantity, 0) || 0
 
+export type CartTriggerVariant = "default" | "editorial"
+
 const CartDropdown = ({
   cart: serverCart,
+  variant = "default",
 }: {
   cart?: HttpTypes.StoreCart | null
+  variant?: CartTriggerVariant
 }) => {
+  const reduceMotion = useReducedMotion()
   // Statically rendered pages can't read the cart cookie, so the cart is loaded in the browser.
   const [clientCart, setClientCart] = useState<HttpTypes.StoreCart | null>(null)
   const cartState = serverCart ?? clientCart
@@ -109,11 +115,44 @@ const CartDropdown = ({
     >
       <Popover className="relative h-full">
         <PopoverButton className="h-full">
-          <LocalizedClientLink
-            className="hover:text-ui-fg-base"
-            href="/cart"
-            data-testid="nav-cart-link"
-          >{`Cart (${totalItems})`}</LocalizedClientLink>
+          {variant === "editorial" ? (
+            <LocalizedClientLink
+              className="inline-flex items-baseline gap-x-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-encre-2 transition-colors hover:text-encre focus-visible:text-encre focus-visible:outline-none"
+              href="/cart"
+              data-testid="nav-cart-link"
+              aria-label={`Panier, ${totalItems} article${
+                totalItems > 1 ? "s" : ""
+              }`}
+            >
+              <span>Panier</span>
+              <span className="tabular-nums">
+                (
+                <span className="relative inline-flex overflow-hidden">
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.span
+                      key={totalItems}
+                      className="inline-block"
+                      initial={reduceMotion ? false : { y: "100%", opacity: 0 }}
+                      animate={{ y: "0%", opacity: 1 }}
+                      exit={
+                        reduceMotion ? undefined : { y: "-100%", opacity: 0 }
+                      }
+                      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      {totalItems}
+                    </motion.span>
+                  </AnimatePresence>
+                </span>
+                )
+              </span>
+            </LocalizedClientLink>
+          ) : (
+            <LocalizedClientLink
+              className="hover:text-ui-fg-base"
+              href="/cart"
+              data-testid="nav-cart-link"
+            >{`Cart (${totalItems})`}</LocalizedClientLink>
+          )}
         </PopoverButton>
         <Transition
           show={cartDropdownOpen}

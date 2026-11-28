@@ -9,6 +9,22 @@
 @config '../../tailwind.config.js';
 
 /*
+  Long-Pech design tokens. PROVISIONAL: palette and fonts carried over from the
+  archived "L'Envol" direction (tag vitrine-v1) until DESIGN.md is written.
+*/
+@theme inline {
+  --color-calcaire: #f3eee3;
+  --color-craie: #fbf8f1;
+  --color-encre: #1d2a3a;
+  --color-encre-2: #4a5566;
+  --color-brique: #a3432c;
+  --color-pierre: #d8cfbd;
+
+  --font-display: var(--font-source-serif), Georgia, "Times New Roman", serif;
+  --font-text: var(--font-manrope), system-ui, sans-serif;
+}
+
+/*
   The default border color has changed to `currentcolor` in Tailwind CSS v4,
   so we've added these compatibility styles to make sure everything still
   looks the same as it did with Tailwind CSS v3.

@@ -1,8 +1,12 @@
 import { retrieveCart } from "@lib/data/cart"
-import CartDropdown from "../cart-dropdown"
+import CartDropdown, { type CartTriggerVariant } from "../cart-dropdown"
 
-export default async function CartButton() {
+export default async function CartButton({
+  variant,
+}: {
+  variant?: CartTriggerVariant
+}) {
   const cart = await retrieveCart().catch(() => null)
 
-  return <CartDropdown cart={cart} />
+  return <CartDropdown cart={cart} variant={variant} />
 }

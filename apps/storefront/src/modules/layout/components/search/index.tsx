@@ -115,7 +115,8 @@ const SearchPanel = ({ onNavigate }: { onNavigate: () => void }) => {
   )
 }
 
-const Search = () => {
+/** With a `label`, the trigger is text instead of the magnifying glass icon. */
+const Search = ({ label }: { label?: string } = {}) => {
   const { state: isOpen, open, close } = useToggleState()
   const { countryCode } = useParams<{ countryCode: string }>()
 
@@ -128,11 +129,15 @@ const Search = () => {
           event.preventDefault()
           open()
         }}
-        aria-label="Search products"
-        className="flex items-center hover:text-ui-fg-base"
+        aria-label={label ? undefined : "Search products"}
+        className={
+          label
+            ? "text-[11px] font-semibold uppercase tracking-[0.18em] text-encre-2 transition-colors hover:text-encre focus-visible:text-encre focus-visible:outline-none"
+            : "flex items-center hover:text-ui-fg-base"
+        }
         data-testid="nav-search-button"
       >
-        <MagnifyingGlass />
+        {label ?? <MagnifyingGlass />}
       </Link>
 
       <SearchDrawer isOpen={isOpen} close={close}>
