@@ -86,13 +86,13 @@ const OPEN_INSET = -40
 const PRINT_TILT_DEG = -1.2
 
 /**
- * Stamp position: centred near the print's bottom-left corner. The left edge
- * of the print is the CSS version of `windowInsets().left`.
+ * Stamp position: across the print's bottom-right corner, kept inside the
+ * screen. The right edge of the print sits one page gutter from the right
+ * (CSS version of `windowInsets().right`).
  */
-const STAMP_LEFT =
-  "calc(max(24px, (100% - 1440px) / 2 + 24px) + (min(100%, 1440px) - 48px) * 0.46 - 58px)"
+const STAMP_RIGHT = "calc(max(24px, (100% - 1440px) / 2 + 24px) - 24px)"
 const STAMP_BOTTOM = "18px"
-const STAMP_TILT_DEG = -9
+const STAMP_TILT_DEG = 8
 
 /** The page margin left of the content column (CSS version of the gutter). */
 const FLOCK_WIDTH = "calc(max(24px, (100% - 1440px) / 2 + 24px) - 36px)"
@@ -307,21 +307,21 @@ export default function HeroWindow({ content }: { content: HeroContent }) {
         )}
 
         {/*
-          "AOP Gaillac" stamp pressed across the print's bottom-left corner, as
+          "AOP Gaillac" stamp pressed across the print's bottom-right corner, as
           on a notebook page. It is printed on load and fades with the text.
         */}
         {isDesktop && (
           <motion.div
             className="pointer-events-none absolute mix-blend-multiply"
             style={{
-              left: STAMP_LEFT,
+              right: STAMP_RIGHT,
               bottom: STAMP_BOTTOM,
               ...(animate ? { opacity: textOpacity } : {}),
             }}
           >
             <motion.div
               initial={
-                reduceMotion ? false : { scale: 1.3, opacity: 0, rotate: -4 }
+                reduceMotion ? false : { scale: 1.3, opacity: 0, rotate: 3 }
               }
               animate={{ scale: 1, opacity: 0.88, rotate: STAMP_TILT_DEG }}
               transition={{
