@@ -1,0 +1,93 @@
+# CLAUDE.md — Boutique du Domaine de Long-Pech
+
+Boutique e-commerce du Domaine de Long-Pech (Lisle-sur-Tarn, AOP Gaillac). Le domaine ne vend aujourd'hui que par téléphone. Cible : **France uniquement**.
+
+Les conventions Medusa (où placer quoi, commandes détaillées, zones interdites) sont dans [AGENTS.md](./AGENTS.md), généré par Medusa : le lire aussi. En cas de conflit, ce fichier-ci l'emporte.
+
+## Règles de travail
+
+- **Faire ce qui est demandé, rien de plus.** Pas de fonctionnalité bonus, pas de refacto non demandé. Une amélioration utile se propose en une ligne à la fin, sans la coder.
+- **Demande floue ou vrai choix** (archi, UX, modèle de données) : poser la question ou proposer 2-3 options courtes avant de coder. Si c'est clair, foncer.
+- **Architecture propre, patterns Medusa v2** : modules, workflows, routes API, subscribers, links. Pas de hacks. La logique métier va dans les workflows, pas dans les routes.
+- **TypeScript strict, pas de `any`.** `strict: true` dans les deux apps.
+- **Après chaque feature** : vérifier que ça build et que ça tourne, résumé court (ce qui est fait + fichiers touchés), puis un commit dédié avec un message clair.
+- **Mettre à jour ce fichier** à chaque décision importante (archi, modèle de données, conventions). Voir « Décisions ».
+- Réponses en **français** ; code, commentaires et commits en **anglais**.
+- Commandes longues ou susceptibles de bloquer (Docker, migrations, installs, builds) : toujours avec `timeout` ou en arrière-plan.
+
+## Stack
+
+| Couche | Choix |
+| --- | --- |
+| Backend + admin | Medusa v2 (2.23.1), TypeScript, `apps/backend` |
+| Storefront | Starter Next.js officiel de Medusa (Next 16, App Router, Tailwind), `apps/storefront` |
+| Base de données | PostgreSQL 17 (Docker Compose) |
+| Redis | Redis 7 (Docker Compose) : event bus, workflow engine, locking |
+| Paiement | Stripe (mode test), provider `pp_stripe_stripe`, chargé seulement si `STRIPE_API_KEY` est défini |
+| Monorepo | pnpm 11 workspaces + Turborepo |
+
+Node ≥ 22.23 requis (testé avec Node 24).
+
+## Structure
+
+```text
+.
+├── docker-compose.yml        # Postgres (5432) + Redis (6379)
+├── package.json              # scripts racine (turbo)
+├── pnpm-workspace.yaml       # workspaces, overrides, builds autorisés
+├── apps/
+│   ├── backend/              # Medusa (@dtc/backend)
+│   │   ├── medusa-config.ts  # DB, Redis, modules, Stripe
+│   │   ├── .env              # local, non versionné (modèle : .env.template)
+│   │   └── src/              # api/, workflows/, modules/, subscribers/, links/, jobs/, admin/, scripts/
+│   └── storefront/           # Next.js (@dtc/storefront)
+│       ├── .env.local        # local, non versionné
+│       └── src/              # app/, lib/data/ (appels Medusa), modules/ (UI par feature)
+└── CLAUDE.md / AGENTS.md
+```
+
+## Commandes
+
+Depuis la racine du repo.
+
+```bash
+pnpm install                 # dépendances
+pnpm db:up                   # démarre Postgres + Redis (Docker Desktop doit tourner)
+pnpm backend:dev             # backend sur http://localhost:9000, admin sur http://localhost:9000/app
+pnpm storefront:dev          # storefront sur http://localhost:8000 (le backend doit tourner)
+pnpm dev                     # les deux à la fois
+pnpm build                   # build des deux apps
+pnpm lint                    # lint des deux apps
+pnpm db:down                 # arrête Postgres + Redis (les données restent dans les volumes)
+```
+
+Base de données (depuis `apps/backend`) :
+
+```bash
+pnpm exec medusa db:migrate                 # migrations + scripts de données initiales
+pnpm exec medusa db:generate <module>       # migration d'un module custom
+pnpm exec medusa user -e <email> -p <mdp>   # créer un admin
+pnpm exec tsc --noEmit                      # typecheck strict
+```
+
+Installation sur une nouvelle machine : `pnpm install`, `pnpm db:up`, copier `apps/backend/.env.template` en `.env`, `pnpm exec medusa db:migrate` dans `apps/backend`, créer un admin, copier `apps/storefront/.env.template` en `.env.local` et y mettre la clé publishable (table `api_key`, ou admin > Settings > Publishable API Keys) dans `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY`.
+
+Compte admin local : `admin@long-pech.test`, mot de passe dans `apps/backend/.env` (`ADMIN_DEV_PASSWORD`).
+
+## Contexte métier (à garder en tête, pas encore implémenté)
+
+- **Produits** : une cuvée = un produit ; variantes = millésime × format (75 cl, magnum…). Infos à prévoir : appellation, cépages, degré, accords mets-vins, température de service, notes de dégustation.
+- **Vente par carton** : unité, 3, 6 ou 12, avec d'éventuels prix dégressifs.
+- **Expédition** : transporteur spécialisé vin, facturé au format de carton et au poids ; calcul de la combinaison de cartons optimale par panier. Retrait au domaine possible.
+- **Légal (France)** : vente interdite aux mineurs (vérification d'âge à l'entrée + confirmation au checkout), loi Evin (pas d'association du vin à la fête ou à la réussite sociale), mention « L'abus d'alcool est dangereux pour la santé, à consommer avec modération », mentions légales, CGV, droit de rétractation, RGPD.
+- **Admin simple pour le domaine** : notification mail à chaque commande, vue claire de ce qu'il faut préparer.
+- **Design** : ultra clean avec un effet « waouh », travaillé feature par feature.
+
+## Décisions
+
+- **2026-11-28 — Repartir de zéro.** L'ancien site vitrine (Next.js 16, contenu JSON, direction visuelle « L'Envol ») est archivé sur la branche `archive/vitrine-v1` et le tag `vitrine-v1`. On peut y puiser (textes, `TODO_CLIENT.md`, `docs/CONFORMITE.md`, `DESIGN.md`) mais rien n'en est repris d'office. Son `docs/ECOMMERCE_V2.md` recommandait Shopify : décision remplacée par Medusa.
+- **2026-11-28 — Layout monorepo officiel Medusa** (`apps/backend` + `apps/storefront`, pnpm + Turborepo), placé à la racine du repo.
+- **2026-11-28 — Redis pour l'infra Medusa** : event bus, workflow engine et locking passent par Redis (comme en production), pas par les modules in-memory.
+- **2026-11-28 — Postgres `max_connections=300`** : Medusa ouvre un pool par module, la limite par défaut (100) fait échouer les migrations.
+- **2026-11-28 — Région par défaut du storefront : `fr`.** Les données de démo (région « Europe », produits Medusa) sont encore en place ; elles seront remplacées quand on modélisera le catalogue.
+- **2026-11-28 — Stripe branché mais non activé sur une région.** Le provider se charge dès que `STRIPE_API_KEY` (clé `sk_test_…`) est renseignée ; l'activer sur la région France et configurer le webhook (`/hooks/payment/stripe_stripe`) reste à faire.

@@ -1,3 +1,16 @@
-ignoredBuiltDependencies:
-  - sharp
-  - unrs-resolver
+packages:
+  - "apps/**"
+  - "!apps/backend/.medusa/**"
+
+overrides:
+  "@types/react": "^19.3.0"
+  "@types/react-dom": "^19.3.0"
+  "tsconfig-paths": "^4.2.0"
+
+allowBuilds:
+  "@medusajs/telemetry": true
+  "@swc/core": true
+  esbuild: true
+  msgpackr-extract: true
+  protobufjs: true
+  unrs-resolver: true
