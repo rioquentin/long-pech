@@ -13,6 +13,7 @@ Les conventions Medusa (où placer quoi, commandes détaillées, zones interdite
 - **Après chaque feature** : vérifier que ça build et que ça tourne, résumé court (ce qui est fait + fichiers touchés), puis un commit dédié avec un message clair.
 - **Mettre à jour ce fichier** à chaque décision importante (archi, modèle de données, conventions). Voir « Décisions ».
 - Réponses en **français** ; code, commentaires et commits en **anglais**.
+- Formater (Prettier) uniquement les fichiers qu'on a modifiés, jamais un dossier entier : le starter n'est pas formaté de la même façon et ses fichiers se retrouveraient dans le diff.
 - Commandes longues ou susceptibles de bloquer (Docker, migrations, installs, builds) : toujours avec `timeout` ou en arrière-plan.
 
 ## Stack
