@@ -15,7 +15,8 @@ import { DESKTOP_NAV_HEIGHT } from "@modules/layout/components/desktop-nav"
 import { cn } from "@/lib/utils"
 
 import AopStamp from "./aop-stamp"
-import { tornPaperTopAt, tornPrintClips } from "./torn-edge"
+import SwallowFlock from "./swallow-flock"
+import { tornPrintClips } from "./torn-edge"
 import { ridgeTopPolygon, type Insets } from "./window-clip"
 
 export type HeroContent = {
@@ -85,21 +86,6 @@ const OPEN_INSET = -40
 const PRINT_TILT_DEG = -1.2
 
 /**
- * Swallows (cut out of Nicolas Robert's plate, see public/images/hero/CREDITS.md).
- * Sizes are the intrinsic aspect ratios of the cut-out files.
- */
-const PERCHED = {
-  src: "/images/hero/hirondelle-posee.webp",
-  width: 150,
-  aspect: 394 / 900,
-  /** Where the feet are in the image, as fractions of its size. */
-  feet: { x: 0.7, y: 0.82 },
-  /** Where it sits on the print's top edge, from the right, as a share of the image width. */
-  fromRight: 0.24,
-  /** The claws grip the torn edge slightly rather than resting on its outer fibres. */
-  sink: 3,
-}
-/**
  * Stamp position: centred near the print's bottom-left corner. The left edge
  * of the print is the CSS version of `windowInsets().left`.
  */
@@ -108,13 +94,8 @@ const STAMP_LEFT =
 const STAMP_BOTTOM = "18px"
 const STAMP_TILT_DEG = -9
 
-const FLYING = {
-  src: "/images/hero/hirondelle-en-vol.webp",
-  width: 210,
-  aspect: 1001 / 900,
-  /** Offset of its centre from the print's top-left corner. */
-  offset: { x: -24, y: 64 },
-}
+/** The page margin left of the content column (CSS version of the gutter). */
+const FLOCK_WIDTH = "calc(max(24px, (100% - 1440px) / 2 + 24px) - 36px)"
 
 /**
  * Clips the photo as a torn print (desktop) and keeps the tear in sync with the
@@ -128,8 +109,6 @@ function useTornPrint(
 ) {
   const paperRef = useRef<HTMLDivElement>(null)
   const imageRef = useRef<HTMLDivElement>(null)
-  const perchedRef = useRef<HTMLDivElement>(null)
-  const flyingRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const paper = paperRef.current
@@ -155,39 +134,16 @@ function useTornPrint(
       image.style.clipPath = clips.image
     }
 
-    // The swallows are placed against the closed print; they leave as it opens.
-    const placeSwallows = () => {
-      const start = windowInsets(size.width)
-      const left = start.left
-      const right = size.width - start.right
-      const perched = perchedRef.current
-      if (perched) {
-        const x = right - (right - left) * PERCHED.fromRight
-        const edge = tornPaperTopAt(x, start.top)
-        const height = PERCHED.width * PERCHED.aspect
-        perched.style.left = `${x - PERCHED.width * PERCHED.feet.x}px`
-        perched.style.top = `${edge - height * PERCHED.feet.y + PERCHED.sink}px`
-      }
-      const flying = flyingRef.current
-      if (flying) {
-        const height = FLYING.width * FLYING.aspect
-        flying.style.left = `${left + FLYING.offset.x - FLYING.width / 2}px`
-        flying.style.top = `${start.top + FLYING.offset.y - height / 2}px`
-      }
-    }
-
     const observer = new ResizeObserver(([entry]) => {
       size = {
         width: entry.contentRect.width,
         height: entry.contentRect.height,
       }
       apply(progress.get())
-      placeSwallows()
     })
     observer.observe(image)
     const unsubscribe = progress.on("change", apply)
     apply(progress.get())
-    placeSwallows()
 
     return () => {
       observer.disconnect()
@@ -196,7 +152,7 @@ function useTornPrint(
     }
   }, [progress, enabled, animate])
 
-  return { paperRef, imageRef, perchedRef, flyingRef }
+  return { paperRef, imageRef }
 }
 
 /**
@@ -217,7 +173,7 @@ export default function HeroWindow({ content }: { content: HeroContent }) {
     offset: ["start start", "end end"],
   })
 
-  const { paperRef, imageRef, perchedRef, flyingRef } = useTornPrint(
+  const { paperRef, imageRef } = useTornPrint(
     scrollYProgress,
     isDesktop,
     animate
@@ -226,13 +182,6 @@ export default function HeroWindow({ content }: { content: HeroContent }) {
   const textOpacity = useTransform(scrollYProgress, [0, 0.3], [1, 0])
   const textY = useTransform(scrollYProgress, [0, 0.3], [0, -32])
   const photoScale = useTransform(scrollYProgress, [0, OPEN_UNTIL], [1.12, 1])
-  // Swallows: the perched one takes off first, the flying one drifts away
-  // faster than the page (parallax).
-  const perchedOpacity = useTransform(scrollYProgress, [0, 0.12], [1, 0])
-  const perchedY = useTransform(scrollYProgress, [0, 0.12], [0, -18])
-  const flyingOpacity = useTransform(scrollYProgress, [0.1, 0.3], [1, 0])
-  const flyingX = useTransform(scrollYProgress, [0, 0.3], [0, 90])
-  const flyingY = useTransform(scrollYProgress, [0, 0.3], [0, -160])
   const printTilt = useTransform(
     scrollYProgress,
     [0, OPEN_UNTIL],
@@ -303,22 +252,6 @@ export default function HeroWindow({ content }: { content: HeroContent }) {
               />
             )}
           </div>
-
-          {/* A swallow perched on the torn top edge; it turns with the print. */}
-          {isDesktop && (
-            <motion.div
-              ref={perchedRef}
-              aria-hidden="true"
-              className="pointer-events-none absolute [filter:drop-shadow(1px_3px_2px_rgb(29_42_58/0.35))]"
-              style={{
-                width: PERCHED.width,
-                height: PERCHED.width * PERCHED.aspect,
-                ...(animate ? { opacity: perchedOpacity, y: perchedY } : {}),
-              }}
-            >
-              <Image src={PERCHED.src} alt="" fill sizes="150px" />
-            </motion.div>
-          )}
         </motion.div>
 
         {/* Text column. On desktop it sits left of the window and fades as it opens. */}
@@ -357,6 +290,23 @@ export default function HeroWindow({ content }: { content: HeroContent }) {
         </div>
 
         {/*
+          A flock of black swallows rising in the left margin, beside the title.
+          Only where the margin is wide enough to hold it.
+        */}
+        {isDesktop && (
+          <SwallowFlock
+            progress={scrollYProgress}
+            animate={animate}
+            className="pointer-events-none absolute top-[30%] hidden h-[50%] min-[1680px]:block"
+            style={{
+              left: 12,
+              width: FLOCK_WIDTH,
+              ...(animate ? { opacity: textOpacity } : {}),
+            }}
+          />
+        )}
+
+        {/*
           "AOP Gaillac" stamp pressed across the print's bottom-left corner, as
           on a notebook page. It is printed on load and fades with the text.
         */}
@@ -382,27 +332,6 @@ export default function HeroWindow({ content }: { content: HeroContent }) {
             >
               <AopStamp />
             </motion.div>
-          </motion.div>
-        )}
-
-        {/*
-          A swallow in flight over the print's corner, well above the page: its
-          shadow is offset and soft. It drifts away faster than the page.
-        */}
-        {isDesktop && (
-          <motion.div
-            ref={flyingRef}
-            aria-hidden="true"
-            className="pointer-events-none absolute [filter:drop-shadow(16px_30px_14px_rgb(29_42_58/0.16))]"
-            style={{
-              width: FLYING.width,
-              height: FLYING.width * FLYING.aspect,
-              ...(animate
-                ? { opacity: flyingOpacity, x: flyingX, y: flyingY }
-                : {}),
-            }}
-          >
-            <Image src={FLYING.src} alt="" fill sizes="210px" />
           </motion.div>
         )}
 
