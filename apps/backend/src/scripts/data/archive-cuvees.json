@@ -1,0 +1,442 @@
+[
+  {
+    "slug": "jean-gabriel-rouge",
+    "name": "Jean-Gabriel",
+    "range": "signatures",
+    "type": "rouge",
+    "appellation": "AOP Gaillac",
+    "featured": true,
+    "grapes": [
+      {
+        "name": "Braucol"
+      },
+      {
+        "name": "Duras"
+      },
+      {
+        "name": "Syrah"
+      },
+      {
+        "name": "Prunelard"
+      }
+    ],
+    "story": "Jean et Gabriel sont les aïeux vignerons de la famille Bastide. Ce rouge vinifié et élevé en fût porte leurs deux prénoms. Il existe aussi en magnum, en caisse bois.",
+    "servingTemp": "16 °C",
+    "tastingNotes": {
+      "eye": "Robe rouge grenat.",
+      "nose": "Fruits rouges mûrs, cacao, vanille, fumée.",
+      "palate": "Bouche ample : cassis, pruneau, cerise. Épices soutenues, de la fraîcheur, tanins soyeux."
+    },
+    "pairings": [
+      "Côte de bœuf à la braise",
+      "Gibier",
+      "Cassoulet",
+      "Fromages",
+      "Charcuteries artisanales"
+    ],
+    "vintage": 2019,
+    "abv": 13.5,
+    "cellaring": "10 ans",
+    "sku": "3760085380394"
+  },
+  {
+    "slug": "michael-vendange-tardive",
+    "name": "Michaël",
+    "range": "signatures",
+    "type": "doux",
+    "appellation": "AOP Gaillac",
+    "grapes": [
+      {
+        "name": "Loin-de-l'œil"
+      },
+      {
+        "name": "Mauzac"
+      }
+    ],
+    "story": "Michaël est le fils cadet de Sandra. Sa cuvée est une vendange tardive de loin-de-l'œil et de mauzac.",
+    "servingTemp": "8 °C",
+    "tastingNotes": {
+      "eye": "Robe jaune dorée aux reflets ambrés.",
+      "nose": "Pâte de fruits confite, notes toastées.",
+      "palate": "Ample : raisin et fruits confits, pâte de coing, pêche, relevés de miel, d'épices, de vanille et de badiane. Finale très persistante."
+    },
+    "pairings": [
+      "Fromages à pâte persillée",
+      "Tarte Tatin",
+      "Pâtisseries au chocolat"
+    ],
+    "vintage": 2019,
+    "abv": 12,
+    "cellaring": "10 à 15 ans",
+    "sku": "3760085380042",
+    "sweetness": "doux"
+  },
+  {
+    "slug": "occimore",
+    "name": "Mon Occimore",
+    "range": "signatures",
+    "type": "doux",
+    "appellation": "AOP Gaillac",
+    "grapes": [
+      {
+        "name": "Mauzac"
+      },
+      {
+        "name": "Loin-de-l'œil"
+      }
+    ],
+    "story": "Un blanc doux élevé sous voile, en fût et sans ouillage. Il est présenté en caisse bois individuelle.",
+    "servingTemp": "8 °C",
+    "tastingNotes": {
+      "eye": "Robe ambrée, tuilée.",
+      "nose": "Note oxydative, épices douces, écorce d'orange.",
+      "palate": "Fruits confits, caramel et épices, enveloppés de notes fumées apportées par l'élevage en bois."
+    },
+    "pairings": [
+      "Foie gras",
+      "Tataki de thon aux agrumes",
+      "Poire Belle-Hélène",
+      "Chocolat"
+    ],
+    "vintage": 1997,
+    "abv": 13,
+    "cellaring": "Plus de 15 ans",
+    "sku": "3760085380455",
+    "sweetness": "doux",
+    "volumeMl": 500
+  },
+  {
+    "slug": "raphael",
+    "name": "Raphaël",
+    "range": "signatures",
+    "type": "blanc",
+    "appellation": "AOP Gaillac",
+    "featured": true,
+    "grapes": [
+      {
+        "name": "Mauzac",
+        "percent": 100
+      }
+    ],
+    "story": "Raphaël est le filleul de Sandra. Un blanc sec issu du seul mauzac.",
+    "servingTemp": "8 °C",
+    "tastingNotes": {
+      "eye": "Robe jaune clair.",
+      "nose": "Fleurs blanches, fruits, pomme acidulée légèrement grillée.",
+      "palate": "Attaque franche, belle rondeur."
+    },
+    "pairings": [
+      "Crustacés",
+      "Poisson",
+      "Tarte aux poireaux",
+      "Fromages"
+    ],
+    "vintage": 2022,
+    "abv": 13,
+    "cellaring": "4 à 5 ans",
+    "sku": "3760085380172",
+    "sweetness": "sec"
+  },
+  {
+    "slug": "la-boussole",
+    "name": "La Boussole",
+    "range": "cuvees",
+    "type": "rouge",
+    "appellation": "AOP Gaillac",
+    "grapes": [
+      {
+        "name": "Braucol"
+      },
+      {
+        "name": "Duras"
+      },
+      {
+        "name": "Syrah"
+      },
+      {
+        "name": "Prunelard"
+      }
+    ],
+    "story": "Créée en 2008 avec l'Association Lapérouse d'Albi, en hommage à l'explorateur La Pérouse. Elle porte le nom de son navire.",
+    "servingTemp": "16 °C",
+    "tastingNotes": {
+      "eye": "Robe rouge intense.",
+      "nose": "Épices et fruits rouges.",
+      "palate": "Bouche franche, tanins puissants et veloutés. Poivre et cassis, pointe de violette apportée par la syrah."
+    },
+    "pairings": [
+      "Charcuteries artisanales",
+      "Magret ou confit de canard",
+      "Viandes grillées ou mijotées",
+      "Fromages affinés"
+    ],
+    "vintage": 2022,
+    "abv": 13,
+    "cellaring": "5 ans",
+    "sku": "3760085380332"
+  },
+  {
+    "slug": "mathieu",
+    "name": "Mathieu",
+    "range": "cuvees",
+    "type": "rouge",
+    "appellation": "AOP Gaillac",
+    "grapes": [
+      {
+        "name": "Braucol"
+      },
+      {
+        "name": "Syrah"
+      },
+      {
+        "name": "Duras"
+      },
+      {
+        "name": "Merlot"
+      }
+    ],
+    "story": "Mathieu est le fils aîné de Sandra. Sa cuvée compte parmi les premiers rouges du domaine, en 2005. Elle existe aussi en magnum.",
+    "servingTemp": "16 °C",
+    "tastingNotes": {
+      "eye": "Robe rouge intense aux reflets violets.",
+      "nose": "Nez franc, fruits et épices.",
+      "palate": "Tanins soyeux, baie de cassis et poivre gris."
+    },
+    "pairings": [
+      "Charcuterie",
+      "Viande rouge",
+      "Cassoulet",
+      "Magret de canard",
+      "Fromages"
+    ],
+    "vintage": 2022,
+    "abv": 12.5,
+    "cellaring": "10 ans",
+    "sku": "3760085380325"
+  },
+  {
+    "slug": "fraicheur-perle",
+    "name": "Fraîcheur Perlé",
+    "range": "cuvees",
+    "type": "blanc",
+    "appellation": "AOP Gaillac",
+    "featured": false,
+    "grapes": [
+      {
+        "name": "Loin-de-l'œil"
+      },
+      {
+        "name": "Sauvignon"
+      },
+      {
+        "name": "Mauzac"
+      }
+    ],
+    "story": "Le perlé est né à Gaillac en 1957. Cette cuvée a été le produit phare du domaine dans les années 1980.",
+    "servingTemp": "8 °C",
+    "tastingNotes": {
+      "eye": "Robe jaune pâle.",
+      "nose": "Fleur d'acacia, pêche, abricot, pomme.",
+      "palate": "Perles très fines, notes florales."
+    },
+    "pairings": [
+      "Cuisine du monde",
+      "Fromages de chèvre"
+    ],
+    "vintage": 2022,
+    "abv": 12.5,
+    "cellaring": "3 à 5 ans",
+    "sku": "3760085380110",
+    "sweetness": "sec"
+  },
+  {
+    "slug": "douceurs-des-brumes",
+    "name": "Douceurs des Brumes",
+    "range": "cuvees",
+    "type": "doux",
+    "appellation": "AOP Gaillac",
+    "featured": true,
+    "grapes": [
+      {
+        "name": "Loin-de-l'œil"
+      },
+      {
+        "name": "Mauzac"
+      }
+    ],
+    "story": "Un nom imaginé par Colette. Le raisin blanc, doré, est récolté à la main pendant l'été indien.",
+    "servingTemp": "8 °C",
+    "tastingNotes": {
+      "eye": "Robe jaune or.",
+      "nose": "Fruits à croquer : pêche, poire.",
+      "palate": "Attaque ronde et enveloppante. Abricot, pêche, poire, pâte de coing. Jolie persistance."
+    },
+    "pairings": [
+      "Foie gras",
+      "Pâtisseries aux fruits ou à la crème",
+      "Chocolat noir"
+    ],
+    "vintage": 2022,
+    "abv": 12.5,
+    "cellaring": "10 ans",
+    "sku": "3760085380196",
+    "sweetness": "doux"
+  },
+  {
+    "slug": "methode-ancestrale-brut",
+    "name": "Méthode Ancestrale Brut",
+    "range": "bulles",
+    "type": "effervescent",
+    "appellation": "AOP Gaillac",
+    "featured": true,
+    "grapes": [
+      {
+        "name": "Mauzac",
+        "percent": 100
+      }
+    ],
+    "story": "La méthode effervescente historique de Gaillac. Un seul cépage : le mauzac.",
+    "servingTemp": "4 °C",
+    "tastingNotes": {
+      "eye": "Robe jaune pâle, perles fines.",
+      "nose": "Frais, pomme verte.",
+      "palate": "Mousse fine. Équilibre entre acidité et alcool, pointe de sucrosité, pomme Granny Smith."
+    },
+    "pairings": [
+      "Desserts",
+      "Risotto au roquefort"
+    ],
+    "vintage": 2024,
+    "abv": 11,
+    "cellaring": "2 à 3 ans",
+    "sku": "3760085380356",
+    "sweetness": "brut"
+  },
+  {
+    "slug": "miss-pink",
+    "name": "Miss Pink",
+    "range": "bulles",
+    "type": "effervescent",
+    "appellation": null,
+    "grapes": [
+      {
+        "name": "Gamay"
+      },
+      {
+        "name": "Syrah"
+      },
+      {
+        "name": "Duras"
+      }
+    ],
+    "story": "Des bulles rosées en demi-sec, élaborées selon la méthode ancestrale.",
+    "servingTemp": "4 °C",
+    "tastingNotes": {
+      "eye": "Robe rose.",
+      "nose": "Arômes acidulés de fraise et de framboise.",
+      "palate": "Notes de bonbons acidulés."
+    },
+    "pairings": [
+      "Pâtisseries",
+      "Salade de fruits rouges"
+    ],
+    "abv": 11.5,
+    "cellaring": "2 à 3 ans",
+    "sku": "3760085380578",
+    "sweetness": "demi-sec"
+  },
+  {
+    "slug": "envol-sauvignon",
+    "name": "L'Envol des Hirondelles Sauvignon",
+    "range": "envol",
+    "type": "blanc",
+    "appellation": "IGP Côtes du Tarn",
+    "grapes": [
+      {
+        "name": "Sauvignon",
+        "percent": 100
+      }
+    ],
+    "servingTemp": "6 à 8 °C",
+    "tastingNotes": {
+      "eye": "Robe jaune.",
+      "nose": "Fruits exotiques, litchi, mangue.",
+      "palate": "Vif et léger. Fraîcheur acidulée, fruit de la passion, ananas, litchi."
+    },
+    "pairings": [
+      "Poissons",
+      "Cuisine asiatique",
+      "Asperges",
+      "Viandes blanches",
+      "Salade périgourdine",
+      "Fromage de chèvre"
+    ],
+    "vintage": 2022,
+    "abv": 12.5,
+    "cellaring": "3 à 4 ans",
+    "sku": "3760085380639",
+    "sweetness": "sec"
+  },
+  {
+    "slug": "envol-colombard",
+    "name": "L'Envol des Hirondelles Colombard",
+    "range": "envol",
+    "type": "blanc",
+    "appellation": "IGP Côtes du Tarn",
+    "grapes": [
+      {
+        "name": "Colombard",
+        "percent": 100
+      }
+    ],
+    "servingTemp": "6 à 8 °C",
+    "tastingNotes": {
+      "eye": "Robe jaune pâle.",
+      "nose": "Acidulé : agrumes, pamplemousse rose.",
+      "palate": "Fraîcheur des agrumes et douceur naturelle du raisin."
+    },
+    "pairings": [
+      "Foie gras",
+      "Poissons",
+      "Cuisine asiatique",
+      "Fromages affinés"
+    ],
+    "vintage": 2023,
+    "abv": 10.5,
+    "cellaring": "3 à 4 ans",
+    "sku": "3760085380653",
+    "sweetness": "demi-sec"
+  },
+  {
+    "slug": "envol-rose-gamay",
+    "name": "L'Envol des Hirondelles Rosé",
+    "range": "envol",
+    "type": "rose",
+    "appellation": "IGP Côtes du Tarn",
+    "grapes": [
+      {
+        "name": "Gamay",
+        "percent": 100
+      }
+    ],
+    "servingTemp": "6 à 8 °C",
+    "tastingNotes": {
+      "eye": "Robe rose saumon.",
+      "nose": "Fraise écrasée, framboise.",
+      "palate": "Attaque franche sur les fruits rouges. De la fraîcheur, équilibrée par une fine touche de sucrosité."
+    },
+    "pairings": [
+      "Grillades",
+      "Charcuteries",
+      "Cuisine méditerranéenne",
+      "Cuisine orientale",
+      "Viandes blanches",
+      "Fromages"
+    ],
+    "vintage": 2023,
+    "abv": 12.5,
+    "cellaring": "2 ans",
+    "sku": "3760085380615",
+    "sweetness": "sec"
+  }
+]

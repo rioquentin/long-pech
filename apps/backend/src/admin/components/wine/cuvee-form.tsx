@@ -34,9 +34,6 @@ const isTemperature = (value: number | null) =>
  * validates the same rules, but its messages are technical).
  */
 function validateCuvee(payload: CuveePayload): string | null {
-  if (!payload.appellation) {
-    return "Indiquez l'appellation."
-  }
   const badGrape = payload.grapes.find(
     (grape) =>
       grape.percentage !== null &&
@@ -82,7 +79,7 @@ export const CuveeForm = ({
   onSave: (payload: CuveePayload) => void
 }) => {
   const [color, setColor] = useState<WineColor>(cuvee?.color ?? "red")
-  const [appellation, setAppellation] = useState(cuvee?.appellation ?? "Gaillac")
+  const [appellation, setAppellation] = useState(cuvee ? (cuvee.appellation ?? "") : "AOP Gaillac")
   const [mention, setMention] = useState(cuvee?.mention ?? "")
   const [temperatureMin, setTemperatureMin] = useState(
     cuvee?.serving_temperature_min?.toString() ?? ""
@@ -115,7 +112,7 @@ export const CuveeForm = ({
     event.preventDefault()
     const payload: CuveePayload = {
       color,
-      appellation: appellation.trim(),
+      appellation: optionalText(appellation),
       mention: optionalText(mention),
       serving_temperature_min: optionalNumber(temperatureMin),
       serving_temperature_max: optionalNumber(temperatureMax),
@@ -167,12 +164,12 @@ export const CuveeForm = ({
         </div>
         <div className="flex flex-col gap-y-2">
           <Label size="small" weight="plus">
-            Appellation
+            Appellation (facultatif)
           </Label>
           <Input
             value={appellation}
+            placeholder="AOP Gaillac"
             onChange={(event) => setAppellation(event.target.value)}
-            required
           />
         </div>
         <div className="flex flex-col gap-y-2">

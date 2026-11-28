@@ -12,7 +12,8 @@ const Cuvee = model
   .define("cuvee", {
     id: model.id({ prefix: "cuv" }).primaryKey(),
     color: model.enum([...WINE_COLORS]),
-    appellation: model.text().default("Gaillac"),
+    /** e.g. "AOP Gaillac", "IGP Côtes du Tarn"; null for a wine without one. */
+    appellation: model.text().nullable(),
     /** Appellation mention, e.g. "Premières côtes", "Doux", "Méthode ancestrale". */
     mention: model.text().nullable(),
     /** Serving temperature range, in °C. */

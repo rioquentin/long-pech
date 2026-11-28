@@ -22,7 +22,7 @@ export type AdminWineVintage = {
 export type AdminWineCuvee = {
   id: string
   color: WineColor
-  appellation: string
+  appellation: string | null
   mention: string | null
   serving_temperature_min: number | null
   serving_temperature_max: number | null

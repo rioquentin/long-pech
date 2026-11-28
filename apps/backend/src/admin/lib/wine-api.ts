@@ -7,7 +7,7 @@ import type { AdminProductWineResponse } from "../../modules/wine/types/http"
 
 export type CuveePayload = {
   color: WineColor
-  appellation: string
+  appellation: string | null
   mention: string | null
   serving_temperature_min: number | null
   serving_temperature_max: number | null

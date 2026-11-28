@@ -8,7 +8,7 @@ const longText = z.string().trim().max(2000).nullable().optional()
 export const AdminUpsertCuvee = z
   .object({
     color: z.enum(WINE_COLORS),
-    appellation: z.string().trim().min(1).max(120),
+    appellation: z.string().trim().max(120).nullable().optional(),
     mention: z.string().trim().max(120).nullable().optional(),
     serving_temperature_min: temperature,
     serving_temperature_max: temperature,

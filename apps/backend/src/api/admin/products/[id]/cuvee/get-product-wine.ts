@@ -36,7 +36,7 @@ export async function getProductWine(
       ? {
           id: cuvee.id,
           color: cuvee.color,
-          appellation: cuvee.appellation,
+          appellation: cuvee.appellation ?? null,
           mention: cuvee.mention ?? null,
           serving_temperature_min: cuvee.serving_temperature_min ?? null,
           serving_temperature_max: cuvee.serving_temperature_max ?? null,

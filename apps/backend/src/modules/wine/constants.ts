@@ -24,6 +24,7 @@ export const WINE_COLOR_LABELS: Record<WineColor, string> = {
  */
 export const BOTTLE_FORMATS = [
   { code: "half", label: "37,5 cl", volume_ml: 375, bottle_equivalent: 0.5 },
+  { code: "fifty", label: "50 cl", volume_ml: 500, bottle_equivalent: 2 / 3 },
   { code: "standard", label: "75 cl", volume_ml: 750, bottle_equivalent: 1 },
   { code: "magnum", label: "Magnum 150 cl", volume_ml: 1500, bottle_equivalent: 2 },
 ] as const

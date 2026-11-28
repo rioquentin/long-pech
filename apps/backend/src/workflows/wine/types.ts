@@ -8,7 +8,7 @@ export type GrapeInput = {
 /** Cuvée fields editable from the admin (everything but the links). */
 export type CuveeFieldsInput = {
   color: WineColor
-  appellation: string
+  appellation?: string | null
   mention?: string | null
   serving_temperature_min?: number | null
   serving_temperature_max?: number | null

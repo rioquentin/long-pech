@@ -31,7 +31,7 @@ export const upsertProductCuveeWorkflow = createWorkflow(
 
     const fields = transform({ input }, ({ input }): CuveeFieldsInput => ({
       color: input.color,
-      appellation: input.appellation,
+      appellation: input.appellation ?? null,
       mention: input.mention ?? null,
       serving_temperature_min: input.serving_temperature_min ?? null,
       serving_temperature_max: input.serving_temperature_max ?? null,
