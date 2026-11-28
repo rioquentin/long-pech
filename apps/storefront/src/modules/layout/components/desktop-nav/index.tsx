@@ -22,7 +22,9 @@ const NAV_LINKS = [
   { href: "/visites", label: "Visites" },
 ] as const
 
-const FULL_HEIGHT = 76
+/** Height of the full desktop bar, without the ridge band. */
+export const DESKTOP_NAV_HEIGHT = 76
+const FULL_HEIGHT = DESKTOP_NAV_HEIGHT
 const COMPACT_HEIGHT = 52
 const EASE_OUT = [0.22, 1, 0.36, 1] as const
 

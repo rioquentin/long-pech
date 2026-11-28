@@ -1,31 +1,21 @@
-import { Github } from "@medusajs/icons";
-import { Button, Heading } from "@modules/common/components/ui";
-const Hero = () => {
-  return (
-    <div className="h-[75vh] w-full border-b border-ui-border-base relative bg-ui-bg-subtle">
-      <div className="absolute inset-0 z-10 flex flex-col justify-center items-center text-center small:p-32 gap-6">
-        <span>
-          <Heading
-            level="h1"
-            className="text-3xl leading-10 text-ui-fg-base font-normal"
-          >
-            Ecommerce Starter Template
-          </Heading>
-          <Heading
-            level="h2"
-            className="text-3xl leading-10 text-ui-fg-subtle font-normal"
-          >
-            Powered by Medusa and Next.js
-          </Heading>
-        </span>
-        <a href="https://github.com/medusajs/dtc-starter" target="_blank">
-          <Button variant="secondary">
-            View on GitHub <Github />
-          </Button>
-        </a>
-      </div>
-    </div>
-  );
-};
+import HeroWindow, { type HeroContent } from "./hero-window"
 
-export default Hero;
+// PROVISIONAL copy and photo. The title is the domain's tagline from the
+// archived showcase site; the photo is a stock image (see
+// public/images/hero/CREDITS.md) to replace with the domain's own.
+const HERO_CONTENT: HeroContent = {
+  eyebrow: "Vins de Gaillac",
+  title: "Une vigneronne, une longue colline, tous les gaillacs.",
+  lede: "Des vins nés sur le coteau du Long Pech, à Lisle-sur-Tarn, à découvrir au domaine ou à recevoir chez vous.",
+  primaryCta: { label: "Découvrir les vins", href: "/store" },
+  secondaryCta: { label: "Venir au domaine", href: "/visites" },
+  closingLine: "Tout commence dans le rang.",
+  photo: {
+    src: "/images/hero/vignes-rangs-automne.webp",
+    alt: "Allée enherbée entre deux rangs de vigne aux feuilles d'automne, bordée d'arbres.",
+  },
+}
+
+export default function Hero() {
+  return <HeroWindow content={HERO_CONTENT} />
+}

@@ -11,7 +11,7 @@ const PADDING_BOTTOM = 2
 export const DOMAIN_FRACTION = RIDGE_DOMAIN_INDEX / (RIDGE_PROFILE.length - 1)
 
 /** Normalised elevation (0 to 1) at a horizontal fraction, linearly interpolated. */
-function elevationAt(fraction: number): number {
+export function ridgeElevationAt(fraction: number): number {
   const clamped = Math.min(1, Math.max(0, fraction))
   const position = clamped * (RIDGE_PROFILE.length - 1)
   const index = Math.floor(position)
@@ -23,7 +23,7 @@ function elevationAt(fraction: number): number {
 /** Y coordinate (px from the top of the band) of the ridge at a horizontal fraction. */
 export function ridgeYAt(fraction: number): number {
   const usable = RIDGE_HEIGHT - PADDING_TOP - PADDING_BOTTOM
-  return PADDING_TOP + (1 - elevationAt(fraction)) * usable
+  return PADDING_TOP + (1 - ridgeElevationAt(fraction)) * usable
 }
 
 /** SVG path of the ridge for a band of the given pixel width. */
