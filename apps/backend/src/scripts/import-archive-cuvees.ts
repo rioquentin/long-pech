@@ -1,6 +1,7 @@
 import type { ExecArgs } from "@medusajs/framework/types"
 import {
   ContainerRegistrationKeys,
+  MedusaError,
   Modules,
   ProductStatus,
 } from "@medusajs/framework/utils"
@@ -132,7 +133,10 @@ function formatLabel(volumeMl?: number): string {
     (candidate) => candidate.volume_ml === (volumeMl ?? 750)
   )
   if (!format) {
-    throw new Error(`No bottle format for ${volumeMl} ml`)
+    throw new MedusaError(
+      MedusaError.Types.INVALID_DATA,
+      `No bottle format for ${volumeMl} ml`
+    )
   }
   return format.label
 }
