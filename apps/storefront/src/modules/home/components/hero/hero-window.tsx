@@ -14,6 +14,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import { DESKTOP_NAV_HEIGHT } from "@modules/layout/components/desktop-nav"
 import { cn } from "@/lib/utils"
 
+import AopStamp from "./aop-stamp"
 import { tornPaperTopAt, tornPrintClips } from "./torn-edge"
 import { ridgeTopPolygon, type Insets } from "./window-clip"
 
@@ -98,6 +99,15 @@ const PERCHED = {
   /** The claws grip the torn edge slightly rather than resting on its outer fibres. */
   sink: 3,
 }
+/**
+ * Stamp position: centred near the print's bottom-left corner. The left edge
+ * of the print is the CSS version of `windowInsets().left`.
+ */
+const STAMP_LEFT =
+  "calc(max(24px, (100% - 1440px) / 2 + 24px) + (min(100%, 1440px) - 48px) * 0.46 - 58px)"
+const STAMP_BOTTOM = "18px"
+const STAMP_TILT_DEG = -9
+
 const FLYING = {
   src: "/images/hero/hirondelle-en-vol.webp",
   width: 210,
@@ -345,6 +355,35 @@ export default function HeroWindow({ content }: { content: HeroContent }) {
             </div>
           </motion.div>
         </div>
+
+        {/*
+          "AOP Gaillac" stamp pressed across the print's bottom-left corner, as
+          on a notebook page. It is printed on load and fades with the text.
+        */}
+        {isDesktop && (
+          <motion.div
+            className="pointer-events-none absolute mix-blend-multiply"
+            style={{
+              left: STAMP_LEFT,
+              bottom: STAMP_BOTTOM,
+              ...(animate ? { opacity: textOpacity } : {}),
+            }}
+          >
+            <motion.div
+              initial={
+                reduceMotion ? false : { scale: 1.3, opacity: 0, rotate: -4 }
+              }
+              animate={{ scale: 1, opacity: 0.88, rotate: STAMP_TILT_DEG }}
+              transition={{
+                delay: 0.9,
+                duration: 0.32,
+                ease: [0.34, 1.56, 0.64, 1],
+              }}
+            >
+              <AopStamp />
+            </motion.div>
+          </motion.div>
+        )}
 
         {/*
           A swallow in flight over the print's corner, well above the page: its
