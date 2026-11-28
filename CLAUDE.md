@@ -91,7 +91,13 @@ Compte admin local : `admin@long-pech.test`, mot de passe dans `apps/backend/.en
 - **2026-11-28 — Postgres `max_connections=300`** : Medusa ouvre un pool par module, la limite par défaut (100) fait échouer les migrations.
 - **2026-11-28 — Région par défaut du storefront : `fr`.** Les données de démo (région « Europe », produits Medusa) sont encore en place ; elles seront remplacées quand on modélisera le catalogue.
 - **2026-11-28 — Direction artistique.** Base éditoriale (grande serif, espace, photos plein cadre, mise en page asymétrique) + terroir comme signature (courbes de niveau, parcelles, données de la vigne) + touche de matière (grain papier, détails d'étiquette) dosée comme une épice. Le « waouh » vient d'animations maîtrisées (scroll narratif, transitions), pas de gadgets. Visuels compatibles loi Evin : vigne, mains, cave, sol ; jamais la fête.
-- **2026-11-28 — Boîte à outils front validée** (pas encore installée) :
+- **2026-11-28 — Boîte à outils installée dans le storefront.**
+  - Tailwind 4 via `@tailwindcss/postcss` ; le preset Medusa reste chargé par `@config '../../tailwind.config.js'` dans `src/styles/globals.css` jusqu'à ce que nos tokens le remplacent (puis supprimer `tailwind.config.js`, `@medusajs/ui-preset` et `tailwindcss-radix`).
+  - shadcn/ui initialisé sur Base UI (`components.json`, style `base-nova`, couleur `neutral` à remplacer par nos tokens). Composants dans `src/components/ui` (`pnpm dlx shadcn@latest add <nom>` depuis `apps/storefront`), alias `@/*` → `src/*`. `cn()` dans `src/lib/utils.ts` (clsx + tailwind-merge).
+  - Pas de police Google : la police Geist proposée par shadcn a été retirée ; nos polices viendront de `next/font/local`.
+  - `better-sqlite3` (tiré par mapshaper pour GeoPackage) est explicitement non compilé dans `pnpm-workspace.yaml`.
+  - Navigateurs Playwright pas encore téléchargés : `pnpm exec playwright install chromium` dans `apps/storefront` à la première utilisation.
+- **2026-11-28 — Boîte à outils front validée** :
   - Tailwind 4 (tokens via `@theme`) ; Medusa UI (`@medusajs/ui-preset`, Tailwind 3) remplacé progressivement par nos composants. La logique du starter (`src/lib/data/`, panier, checkout) est conservée.
   - Composants : shadcn/ui sur **Base UI** (code copié dans le repo, entièrement restylé), Embla Carousel, Lucide, Sonner. Polices via `next/font/local`, classes via `clsx` + `tailwind-merge`.
   - Animations : **Motion** pour l'UI (panier, variantes, layout) ; **GSAP** (ScrollTrigger, SplitText, Flip, tous gratuits) pour les moments narratifs ; **Lenis** pour le scroll ; View Transitions de Next en bonus seulement (encore expérimental). Toujours respecter `prefers-reduced-motion`.

@@ -14,3 +14,5 @@ allowBuilds:
   msgpackr-extract: true
   protobufjs: true
   unrs-resolver: true
+  # Pulled by mapshaper for GeoPackage only; we only convert Shapefiles.
+  better-sqlite3: false
