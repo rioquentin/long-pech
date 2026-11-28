@@ -14,7 +14,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import { DESKTOP_NAV_HEIGHT } from "@modules/layout/components/desktop-nav"
 import { cn } from "@/lib/utils"
 
-import { ridgeTopPolygon, ridgeWindowPolygon, type Insets } from "./window-clip"
+import { ridgeTopPolygon, windowInsetClip, type Insets } from "./window-clip"
 
 export type HeroContent = {
   eyebrow: string
@@ -36,9 +36,13 @@ const TEXT_SHARE = 0.46
 /** The hero slides under the desktop navbar, so the window starts below it. */
 const WINDOW_INSET_TOP = DESKTOP_NAV_HEIGHT + 36
 const WINDOW_INSET_BOTTOM = 48
-const RIDGE_AMPLITUDE = 34
-const MOBILE_RIDGE_AMPLITUDE = 22
-const MOBILE_CLIP = ridgeTopPolygon(MOBILE_RIDGE_AMPLITUDE)
+/**
+ * Height of the ridge relief on the horizon that rises over the photo once the
+ * window is open. It is the only ridge on screen at that point: the navbar is
+ * hidden while scrolling down.
+ */
+const HORIZON_AMPLITUDE = 72
+const HORIZON_CLIP = ridgeTopPolygon(HORIZON_AMPLITUDE)
 /** Part of the scroll during which the window opens; the rest holds the full view. */
 const OPEN_UNTIL = 0.8
 
@@ -71,8 +75,8 @@ function useMediaQuery(query: string): boolean {
 }
 
 /**
- * Keeps the photo layer's clip-path in sync with the scroll progress: a window
- * with a ridge-shaped top edge that opens up to the full viewport.
+ * Keeps the photo layer's clip-path in sync with the scroll progress: a
+ * rectangular window that opens up to the full viewport.
  */
 function useWindowClip(
   layerRef: React.RefObject<HTMLDivElement | null>,
@@ -99,12 +103,7 @@ function useWindowClip(
         bottom: start.bottom * (1 - open),
         left: start.left * (1 - open),
       }
-      layer.style.clipPath = ridgeWindowPolygon(
-        size.width,
-        size.height,
-        insets,
-        RIDGE_AMPLITUDE * (1 - open)
-      )
+      layer.style.clipPath = windowInsetClip(insets)
     }
 
     const observer = new ResizeObserver(([entry]) => {
@@ -127,9 +126,10 @@ function useWindowClip(
 
 /**
  * Home hero, "la fenêtre sur le coteau": an editorial title next to a window
- * onto the vineyard whose top edge is the Long Pech ridge. On desktop, scrolling
- * opens the window until the landscape fills the screen. On mobile, or with
- * reduced motion, the layout stays static.
+ * onto the vineyard. On desktop, scrolling opens the window until the landscape
+ * fills the screen, then the next section rises over the photo like a horizon,
+ * its edge following the Long Pech ridge. On mobile, or with reduced motion,
+ * the layout stays static.
  */
 export default function HeroWindow({ content }: { content: HeroContent }) {
   const sectionRef = useRef<HTMLElement>(null)
@@ -167,13 +167,11 @@ export default function HeroWindow({ content }: { content: HeroContent }) {
         <div
           ref={photoLayerRef}
           className={cn(
-            "relative mx-6 mt-4 aspect-[4/5] overflow-hidden [clip-path:var(--mobile-clip)]",
+            "relative mx-6 mt-4 aspect-[4/5] overflow-hidden",
             "lg:absolute lg:inset-0 lg:m-0 lg:aspect-auto",
-            // Server-rendered approximation of the closed window (straight top),
-            // replaced by the ridge-shaped clip as soon as the script runs.
+            // Server-rendered closed window, kept in sync with the scroll by the script.
             "lg:[clip-path:inset(112px_max(24px,calc((100%-1440px)/2+24px))_48px_calc(max(24px,calc((100%-1440px)/2+24px))+(min(100%,1440px)-48px)*0.46))]"
           )}
-          style={{ "--mobile-clip": MOBILE_CLIP } as React.CSSProperties}
         >
           <motion.div
             className="absolute inset-0"
@@ -235,13 +233,26 @@ export default function HeroWindow({ content }: { content: HeroContent }) {
         {animate && (
           <motion.p
             aria-hidden="true"
-            className="content-container absolute inset-x-0 bottom-16 font-display text-[clamp(2rem,3.4vw,3.5rem)] leading-tight text-craie"
+            className="content-container absolute inset-x-0 bottom-[120px] font-display text-[clamp(2rem,3.4vw,3.5rem)] leading-tight text-craie"
             style={{ opacity: closingOpacity, y: closingY }}
           >
             {content.closingLine}
           </motion.p>
         )}
       </div>
+
+      {/*
+        Horizon: the top of the next section, cut along the ridge. It sits at the
+        very end of the hero, so once the scene unpins it rises over the photo.
+        Its colour matches the page background the next section sits on.
+      */}
+      {animate && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 z-10 bg-background"
+          style={{ height: HORIZON_AMPLITUDE, clipPath: HORIZON_CLIP }}
+        />
+      )}
     </section>
   )
 }
