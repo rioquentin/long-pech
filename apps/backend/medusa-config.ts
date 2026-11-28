@@ -32,6 +32,8 @@ module.exports = defineConfig({
     },
   },
   modules: [
+    // Wine data: cuvées, grape blends, vintages (see src/modules/wine).
+    { resolve: "./src/modules/wine" },
     {
       resolve: "@medusajs/medusa/event-bus-redis",
       options: { redisUrl },
