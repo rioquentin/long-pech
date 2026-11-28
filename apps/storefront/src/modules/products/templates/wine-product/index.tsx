@@ -8,7 +8,7 @@ import {
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import WineLine from "@modules/home/components/cuvees/wine-line"
 
-import Bottle from "./bottle"
+import SelectedBottle from "./selected-bottle"
 import GrapeBlend from "./grape-blend"
 import WinePurchase from "./purchase"
 import { WineSelectionProvider } from "./selection"
@@ -50,10 +50,9 @@ export default function WineProductTemplate({ wine }: { wine: WineProduct }) {
           {/* The bottle. */}
           <div className="lg:col-span-5">
             <div className="relative flex h-[52svh] items-end justify-center overflow-hidden bg-calcaire bg-grain pb-[6%] lg:sticky lg:top-24 lg:h-[calc(100svh-8rem)] lg:max-h-[760px]">
-              <Bottle
+              <SelectedBottle
                 color={wine.color}
                 name={shortName}
-                vintage={initialYear}
                 appellation={wine.appellation}
                 className="h-[86%] w-auto"
               />
