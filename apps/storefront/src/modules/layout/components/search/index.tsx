@@ -61,7 +61,7 @@ const SearchPanel = ({ onNavigate }: { onNavigate: () => void }) => {
           placeholder="Search products"
           aria-label="Search products"
           autoFocus
-          className="txt-medium w-full bg-transparent py-4 text-ui-fg-base outline-none placeholder:text-ui-fg-muted"
+          className="txt-medium w-full bg-transparent py-4 text-ui-fg-base outline-hidden placeholder:text-ui-fg-muted"
           data-testid="search-input"
         />
       </div>

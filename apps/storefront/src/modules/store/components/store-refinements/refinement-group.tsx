@@ -36,7 +36,7 @@ const RefinementGroup = ({ attribute, title }: RefinementGroupProps) => {
                 data-testid={`refinement-${attribute}`}
               />
               <span
-                className={clsx("text-small-regular min-w-0 break-words", {
+                className={clsx("text-small-regular min-w-0 wrap-break-word", {
                   "text-ui-fg-base": item.isRefined,
                   "text-ui-fg-subtle": !item.isRefined,
                 })}

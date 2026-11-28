@@ -13,7 +13,7 @@ type SearchDrawerProps = {
 const SearchDrawer = ({ isOpen, close, children }: SearchDrawerProps) => {
   return (
     <Transition appear show={isOpen} as={Fragment}>
-      <Dialog as="div" className="relative z-[75]" onClose={close}>
+      <Dialog as="div" className="relative z-75" onClose={close}>
         <Transition.Child
           as={Fragment}
           enter="ease-out duration-300"
@@ -23,7 +23,7 @@ const SearchDrawer = ({ isOpen, close, children }: SearchDrawerProps) => {
           leaveFrom="opacity-100"
           leaveTo="opacity-0"
         >
-          <div className="fixed inset-0 bg-ui-bg-overlay backdrop-blur-sm" />
+          <div className="fixed inset-0 bg-ui-bg-overlay backdrop-blur-xs" />
         </Transition.Child>
 
         <div className="fixed inset-0 overflow-hidden">
