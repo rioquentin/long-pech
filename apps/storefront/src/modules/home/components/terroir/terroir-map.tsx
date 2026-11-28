@@ -1,12 +1,7 @@
 "use client"
 
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-  type MotionValue,
-} from "motion/react"
+import { motion, useScroll, useTransform, type MotionValue } from "motion/react"
+import { useReducedMotion } from "@lib/hooks/use-reduced-motion"
 import { useRef } from "react"
 
 import { TERROIR_MAP, type ContourLevel } from "./contours"
@@ -40,7 +35,9 @@ function ContourLine({
       strokeLinejoin="round"
       strokeWidth={level.major ? 2.2 : 1.1}
       strokeOpacity={level.major ? 0.55 : 0.28}
-      style={animate ? { pathLength } : undefined}
+      // Static: the full line. A value, not `undefined`, so the dash pattern
+      // drawn while hydrating is replaced.
+      style={{ pathLength: animate ? pathLength : 1 }}
     />
   )
 }
@@ -110,15 +107,11 @@ export default function TerroirMap({
 
         {/* The domain, on the crest. */}
         <motion.g
-          style={
-            animate
-              ? {
-                  opacity: markerOpacity,
-                  scale: markerScale,
-                  transformOrigin: `${domain.x}px ${domain.y}px`,
-                }
-              : undefined
-          }
+          style={{
+            opacity: animate ? markerOpacity : 1,
+            scale: animate ? markerScale : 1,
+            transformOrigin: `${domain.x}px ${domain.y}px`,
+          }}
         >
           <circle
             cx={domain.x}

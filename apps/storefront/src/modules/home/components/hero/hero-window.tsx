@@ -1,12 +1,7 @@
 "use client"
 
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-  type MotionValue,
-} from "motion/react"
+import { motion, useScroll, useTransform, type MotionValue } from "motion/react"
+import { useReducedMotion } from "@lib/hooks/use-reduced-motion"
 import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
 
