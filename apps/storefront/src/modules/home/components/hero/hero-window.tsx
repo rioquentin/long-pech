@@ -81,8 +81,7 @@ const OPEN_INSET = -32
 /**
  * Draws the page as a sheet of paper torn open around the photo, and keeps the
  * tear in sync with the scroll: the hole grows from the window to past the
- * viewport. The photo's own server-rendered clip is dropped once the sheet is
- * drawn, since the sheet now does the framing.
+ * viewport.
  */
 function useTornWindow(
   refs: {
@@ -103,7 +102,6 @@ function useTornWindow(
     if (!layer || !sheetPath || !corePath || !enabled) {
       return
     }
-    layer.style.clipPath = "none"
 
     let size = { width: layer.clientWidth, height: layer.clientHeight }
     const apply = (p: number) => {
@@ -136,7 +134,6 @@ function useTornWindow(
     return () => {
       observer.disconnect()
       unsubscribe()
-      layer.style.clipPath = ""
     }
   }, [photoLayer, sheet, core, progress, enabled, animate])
 }
@@ -193,8 +190,9 @@ export default function HeroWindow({ content }: { content: HeroContent }) {
           className={cn(
             "relative mx-6 mt-4 aspect-[4/5] overflow-hidden",
             "lg:absolute lg:inset-0 lg:m-0 lg:aspect-auto",
-            // Server-rendered closed window, kept in sync with the scroll by the script.
-            "lg:[clip-path:inset(112px_max(24px,calc((100%-1440px)/2+24px))_48px_calc(max(24px,calc((100%-1440px)/2+24px))+(min(100%,1440px)-48px)*0.46))]"
+            // Server-rendered closed window, until the torn sheet takes over the framing.
+            !isDesktop &&
+              "lg:[clip-path:inset(112px_max(24px,calc((100%-1440px)/2+24px))_48px_calc(max(24px,calc((100%-1440px)/2+24px))+(min(100%,1440px)-48px)*0.46))]"
           )}
         >
           <motion.div
