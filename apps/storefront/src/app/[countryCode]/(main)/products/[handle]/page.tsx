@@ -3,6 +3,8 @@ import { notFound } from "next/navigation"
 import { listProducts } from "@lib/data/products"
 import { getRegion, listRegions } from "@lib/data/regions"
 import ProductTemplate from "@modules/products/templates"
+import WineProductTemplate from "@modules/products/templates/wine-product"
+import { getWineProduct } from "@lib/data/cuvees"
 import { HttpTypes } from "@medusajs/types"
 import { isVariantInStock } from "@lib/util/inventory"
 import {
@@ -120,7 +122,10 @@ export default async function ProductPage(props: Props) {
     notFound()
   }
 
-  const origin = await getSiteOrigin()
+  const [origin, wine] = await Promise.all([
+    getSiteOrigin(),
+    getWineProduct(params.countryCode, params.handle),
+  ])
   const structuredData = buildProductStructuredData({
     product: pricedProduct,
     region,
@@ -135,11 +140,15 @@ export default async function ProductPage(props: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: toJsonLd(structuredData) }}
       />
-      <ProductTemplate
-        product={pricedProduct}
-        region={region}
-        countryCode={params.countryCode}
-      />
+      {wine ? (
+        <WineProductTemplate wine={wine} />
+      ) : (
+        <ProductTemplate
+          product={pricedProduct}
+          region={region}
+          countryCode={params.countryCode}
+        />
+      )}
     </>
   )
 }

@@ -3,20 +3,10 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { useState } from "react"
 
-import type { CuveeLine, WineColor } from "@lib/data/cuvees"
+import type { CuveeLine } from "@lib/data/cuvees"
 import { convertToLocale } from "@lib/util/money"
+import { formatAbv, WINE_COLOR_STYLES, wineStyleLabel } from "@lib/util/wine"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
-
-/** Colour code of each wine style, always shown with its label. */
-const COLOR_STYLES: Record<WineColor, { label: string; swatch: string }> = {
-  red: { label: "Rouge", swatch: "#7a1f2b" },
-  rose: { label: "Rosé", swatch: "#d99a96" },
-  white_dry: { label: "Blanc sec", swatch: "#e2d5a2" },
-  white_sweet: { label: "Blanc doux", swatch: "#b8862b" },
-  sparkling: { label: "Effervescent", swatch: "#cfc6a4" },
-}
-
-const formatAbv = (abv: number) => `${abv.toLocaleString("fr-FR")} % vol.`
 
 /**
  * One cuvée on the wine list: name, colour, grapes, vintage and price, like a
@@ -33,9 +23,9 @@ export default function WineLine({
 }) {
   const [open, setOpen] = useState(false)
   const reduceMotion = useReducedMotion()
-  const color = COLOR_STYLES[cuvee.color]
+  const color = WINE_COLOR_STYLES[cuvee.color]
   const details = [
-    color.label + (cuvee.mention ? ` ${cuvee.mention.toLowerCase()}` : ""),
+    wineStyleLabel(cuvee.color, cuvee.mention),
     cuvee.grapes.join(", "),
     cuvee.appellation,
   ].filter(Boolean)

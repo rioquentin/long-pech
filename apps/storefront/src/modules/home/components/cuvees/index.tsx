@@ -1,17 +1,8 @@
 import { listCuveeRanges } from "@lib/data/cuvees"
+import { nameWithinRange } from "@lib/util/wine"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
 import WineLine from "./wine-line"
-
-/**
- * On a wine list, a cuvée named after its range is listed by what sets it
- * apart: "L'Envol des Hirondelles Sauvignon" reads "Sauvignon" under the
- * "L'Envol des Hirondelles" heading.
- */
-function nameWithinRange(name: string, rangeTitle: string): string {
-  const prefix = `${rangeTitle} `
-  return name.startsWith(prefix) ? name.slice(prefix.length) : name
-}
 
 /**
  * Home "les cuvées" section: the domain's wines as a restaurant wine list,

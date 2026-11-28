@@ -14,21 +14,33 @@ export type WineColor =
   | "white_sweet"
   | "sparkling"
 
+type StoreVintage = {
+  year: number
+  abv: number | null
+  tasting_eye: string | null
+  tasting_nose: string | null
+  tasting_palate: string | null
+  cellaring_until: number | null
+}
+
 type StoreCuvee = {
   color: WineColor
   appellation: string | null
   mention: string | null
+  serving_temperature_min: number | null
+  serving_temperature_max: number | null
+  food_pairings: string[]
   grapes: { variety: string; percentage: number | null; rank: number }[]
-  vintages: {
-    year: number
-    abv: number | null
-    tasting_nose: string | null
-    tasting_palate: string | null
-  }[]
+  vintages: StoreVintage[]
 }
 
-type StoreWineProduct = HttpTypes.StoreProduct & {
+type StoreWineProduct = Omit<HttpTypes.StoreProduct, "variants"> & {
   cuvee?: StoreCuvee | null
+  variants:
+    | (HttpTypes.StoreProductVariant & {
+        vintage?: { year: number } | null
+      })[]
+    | null
 }
 
 /** One line of the wine list. */
@@ -159,4 +171,114 @@ export async function listCuveeRanges(
   return [...ranges.values()]
     .sort((a, b) => a.rank - b.rank)
     .map(({ rank: _rank, ...range }) => range)
+}
+
+/** What changes with each vintage of a cuvée. */
+export type WineVintage = {
+  year: number
+  abv: number | null
+  eye: string | null
+  nose: string | null
+  palate: string | null
+  cellaringUntil: number | null
+}
+
+/** Everything the cuvée page shows, on top of the Medusa product. */
+export type WineProduct = {
+  /** The product with its options and priced variants, for the purchase block. */
+  product: HttpTypes.StoreProduct
+  color: WineColor
+  appellation: string | null
+  mention: string | null
+  servingTemperature: { min: number | null; max: number | null }
+  pairings: string[]
+  grapes: { variety: string; percentage: number | null }[]
+  /** Newest first. */
+  vintages: WineVintage[]
+  /** Vintage year of each variant, by variant id (null when not set). */
+  variantYears: Record<string, number | null>
+  range: { handle: string; title: string; tagline: string | null } | null
+  /** The other cuvées of the same range, as wine list lines. */
+  siblings: CuveeLine[]
+}
+
+/**
+ * A cuvée and its wine data, for its product page. Null when the product does
+ * not exist or is not a wine (no cuvée linked).
+ */
+export async function getWineProduct(
+  countryCode: string,
+  handle: string
+): Promise<WineProduct | null> {
+  const region = await getRegion(countryCode)
+  if (!region) {
+    return null
+  }
+
+  const { products } = await sdk.client.fetch<{
+    products: StoreWineProduct[]
+  }>("/store/products", {
+    method: "GET",
+    query: {
+      handle,
+      limit: 1,
+      region_id: region.id,
+      fields:
+        "*collection,*options,*options.values,*variants.options,*variants.calculated_price,+variants.inventory_quantity,*variants.vintage,*cuvee,*cuvee.grapes,*cuvee.vintages",
+    },
+    next: { ...(await getCacheOptions("products")) },
+    cache: "force-cache",
+  })
+
+  const product = products[0]
+  const cuvee = product?.cuvee
+  if (!product || !cuvee) {
+    return null
+  }
+
+  const collection = product.collection
+  const siblings = collection
+    ? (await listCuveeRanges(countryCode))
+        .find((range) => range.handle === collection.handle)
+        ?.cuvees.filter((line) => line.handle !== product.handle) ?? []
+    : []
+
+  return {
+    product,
+    color: cuvee.color,
+    appellation: cuvee.appellation,
+    mention: cuvee.mention,
+    servingTemperature: {
+      min: cuvee.serving_temperature_min,
+      max: cuvee.serving_temperature_max,
+    },
+    pairings: cuvee.food_pairings,
+    grapes: [...cuvee.grapes]
+      .sort((a, b) => a.rank - b.rank)
+      .map(({ variety, percentage }) => ({ variety, percentage })),
+    vintages: [...cuvee.vintages]
+      .sort((a, b) => b.year - a.year)
+      .map((vintage) => ({
+        year: vintage.year,
+        abv: vintage.abv,
+        eye: vintage.tasting_eye,
+        nose: vintage.tasting_nose,
+        palate: vintage.tasting_palate,
+        cellaringUntil: vintage.cellaring_until,
+      })),
+    variantYears: Object.fromEntries(
+      (product.variants ?? []).map((variant) => [
+        variant.id,
+        variant.vintage?.year ?? null,
+      ])
+    ),
+    range: collection
+      ? {
+          handle: collection.handle,
+          title: collection.title,
+          tagline: metadataText(collection.metadata, "tagline"),
+        }
+      : null,
+    siblings,
+  }
 }

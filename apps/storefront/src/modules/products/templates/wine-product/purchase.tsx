@@ -1,0 +1,230 @@
+"use client"
+
+import { Minus, Plus } from "lucide-react"
+import { useParams } from "next/navigation"
+import { useEffect, useMemo, useState, type FormEvent } from "react"
+
+import { addToCart } from "@lib/data/cart"
+import { notifyCartUpdated } from "@lib/util/cart-events"
+import { isVariantInStock } from "@lib/util/inventory"
+import { convertToLocale } from "@lib/util/money"
+import { HttpTypes } from "@medusajs/types"
+
+import { useWineSelection } from "./selection"
+
+const MAX_BOTTLES = 60
+
+/** The vintage first, then the format, whatever order they were created in. */
+const OPTION_ORDER = ["Millésime", "Format"]
+
+type OptionKeymap = Record<string, string>
+
+const keymapOf = (variant: HttpTypes.StoreProductVariant | undefined) =>
+  Object.fromEntries(
+    (variant?.options ?? []).flatMap((value) =>
+      value.option_id ? [[value.option_id, value.value]] : []
+    )
+  ) as OptionKeymap
+
+const sameOptions = (a: OptionKeymap, b: OptionKeymap) =>
+  Object.keys(a).length === Object.keys(b).length &&
+  Object.entries(a).every(([key, value]) => b[key] === value)
+
+const defaultVariant = (product: HttpTypes.StoreProduct) =>
+  product.variants?.find(isVariantInStock) ?? product.variants?.[0]
+
+/**
+ * Purchase block of a cuvée: vintage and format, price per bottle, quantity in
+ * bottles, add to cart. Cartons come with their own feature. Posts to the
+ * cart route without JavaScript.
+ */
+export default function WinePurchase({
+  product,
+  variantYears,
+}: {
+  product: HttpTypes.StoreProduct
+  variantYears: Record<string, number | null>
+}) {
+  const countryCode = useParams().countryCode as string
+  const { setYear } = useWineSelection()
+  const [selected, setSelected] = useState(() =>
+    keymapOf(defaultVariant(product))
+  )
+  const [quantity, setQuantity] = useState(1)
+  const [status, setStatus] = useState<"idle" | "adding" | "added">("idle")
+
+  const options = useMemo(
+    () =>
+      [...(product.options ?? [])].sort(
+        (a, b) =>
+          OPTION_ORDER.indexOf(a.title ?? "") -
+          OPTION_ORDER.indexOf(b.title ?? "")
+      ),
+    [product.options]
+  )
+  const variant = product.variants?.find((candidate) =>
+    sameOptions(keymapOf(candidate), selected)
+  )
+  const price = variant?.calculated_price
+  const unitPrice =
+    price?.calculated_amount != null && price.currency_code
+      ? price.calculated_amount
+      : null
+  const currency = price?.currency_code ?? ""
+  const inStock = isVariantInStock(variant)
+  const canBuy = !!variant && unitPrice != null && inStock
+
+  useEffect(() => {
+    if (status !== "added") {
+      return
+    }
+    const timer = setTimeout(() => setStatus("idle"), 2500)
+    return () => clearTimeout(timer)
+  }, [status])
+
+  const choose = (optionId: string, value: string) => {
+    const next = { ...selected, [optionId]: value }
+    setSelected(next)
+    const match = product.variants?.find((candidate) =>
+      sameOptions(keymapOf(candidate), next)
+    )
+    if (match) {
+      setYear(variantYears[match.id] ?? null)
+    }
+  }
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!canBuy || !variant) {
+      return
+    }
+    setStatus("adding")
+    await addToCart({ variantId: variant.id, quantity, countryCode })
+    notifyCartUpdated()
+    setStatus("added")
+  }
+
+  const money = (amount: number) =>
+    convertToLocale({ amount, currency_code: currency, locale: "fr-FR" })
+
+  const buttonLabel = !variant
+    ? "Combinaison indisponible"
+    : unitPrice == null
+    ? "Bientôt en vente"
+    : !inStock
+    ? "Épuisé"
+    : status === "adding"
+    ? "Ajout…"
+    : status === "added"
+    ? "Ajouté au panier"
+    : "Ajouter au panier"
+
+  return (
+    <form
+      method="post"
+      action={`/${countryCode}/cart/add`}
+      onSubmit={handleSubmit}
+      className="border border-encre/80 bg-craie"
+    >
+      <input type="hidden" name="product_id" value={product.id} />
+      <input type="hidden" name="variant_id" value={variant?.id ?? ""} />
+      <input type="hidden" name="quantity" value={quantity} />
+
+      <div className="divide-y divide-pierre">
+        {options.map((option) => (
+          <fieldset
+            key={option.id}
+            className="flex flex-wrap items-center gap-x-6 gap-y-3 px-6 py-4"
+          >
+            <legend className="float-left w-24 text-[11px] font-semibold uppercase tracking-[0.16em] text-encre-2">
+              {option.title}
+            </legend>
+            <div className="flex flex-wrap gap-2">
+              {(option.values ?? []).map((value) => {
+                const active = selected[option.id] === value.value
+                return (
+                  <label
+                    key={value.id}
+                    className={`cursor-pointer border px-3.5 py-1.5 text-[14px] tabular-nums transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-encre ${
+                      active
+                        ? "border-encre bg-encre text-craie"
+                        : "border-pierre text-encre hover:border-encre"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name={`options[${option.id}]`}
+                      value={value.value}
+                      checked={active}
+                      onChange={() => choose(option.id, value.value)}
+                      className="sr-only"
+                    />
+                    {value.value}
+                  </label>
+                )
+              })}
+            </div>
+          </fieldset>
+        ))}
+
+        <div className="flex items-end justify-between gap-6 px-6 py-5">
+          <div>
+            <p className="whitespace-nowrap font-display text-[1.5rem] leading-none tabular-nums text-encre sm:text-[1.75rem]">
+              {unitPrice != null ? money(unitPrice) : "Prix à venir"}
+            </p>
+            <p className="mt-2 text-[12px] text-encre-2">
+              {unitPrice != null
+                ? quantity > 1
+                  ? `la bouteille · ${money(
+                      unitPrice * quantity
+                    )} les ${quantity}`
+                  : "la bouteille"
+                : "Vente en ligne prochainement."}
+            </p>
+          </div>
+
+          <div
+            className="flex items-center border border-pierre"
+            role="group"
+            aria-label="Nombre de bouteilles"
+          >
+            <button
+              type="button"
+              onClick={() => setQuantity((count) => Math.max(1, count - 1))}
+              disabled={quantity <= 1}
+              aria-label="Une bouteille de moins"
+              className="grid size-10 place-items-center text-encre transition-colors hover:bg-calcaire disabled:text-encre-2/40 disabled:hover:bg-transparent"
+            >
+              <Minus className="size-3.5" strokeWidth={1.75} />
+            </button>
+            <output
+              aria-live="polite"
+              className="w-10 text-center text-[15px] tabular-nums text-encre"
+            >
+              {quantity}
+            </output>
+            <button
+              type="button"
+              onClick={() =>
+                setQuantity((count) => Math.min(MAX_BOTTLES, count + 1))
+              }
+              disabled={quantity >= MAX_BOTTLES}
+              aria-label="Une bouteille de plus"
+              className="grid size-10 place-items-center text-encre transition-colors hover:bg-calcaire disabled:text-encre-2/40 disabled:hover:bg-transparent"
+            >
+              <Plus className="size-3.5" strokeWidth={1.75} />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button
+        type="submit"
+        disabled={!canBuy || status === "adding"}
+        className="flex h-14 w-full items-center justify-center bg-encre text-[12px] font-semibold uppercase tracking-[0.18em] text-craie transition-colors hover:bg-brique focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-encre disabled:cursor-not-allowed disabled:bg-encre/35 disabled:hover:bg-encre/35"
+      >
+        {buttonLabel}
+      </button>
+    </form>
+  )
+}
