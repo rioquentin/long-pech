@@ -1,4 +1,12 @@
-import { Button, Input, Label, Select, Text, Textarea } from "@medusajs/ui"
+import {
+  Button,
+  Input,
+  Label,
+  Select,
+  Text,
+  Textarea,
+  toast,
+} from "@medusajs/ui"
 import { useState, type FormEvent } from "react"
 
 import {
@@ -17,6 +25,44 @@ type GrapeRow = { key: number; variety: string; percentage: string }
 
 const isWineColor = (value: string): value is WineColor =>
   (WINE_COLORS as readonly string[]).includes(value)
+
+const isTemperature = (value: number | null) =>
+  value === null || (Number.isInteger(value) && value >= 0 && value <= 25)
+
+/**
+ * Checks the form before sending it, with plain French messages (the API
+ * validates the same rules, but its messages are technical).
+ */
+function validateCuvee(payload: CuveePayload): string | null {
+  if (!payload.appellation) {
+    return "Indiquez l'appellation."
+  }
+  const badGrape = payload.grapes.find(
+    (grape) =>
+      grape.percentage !== null &&
+      (!Number.isInteger(grape.percentage) ||
+        grape.percentage < 0 ||
+        grape.percentage > 100)
+  )
+  if (badGrape) {
+    return `Le pourcentage de « ${badGrape.variety} » doit être un nombre entier entre 0 et 100.`
+  }
+  const total = payload.grapes.reduce(
+    (sum, grape) => sum + (grape.percentage ?? 0),
+    0
+  )
+  if (total > 100) {
+    return `Les pourcentages des cépages font ${total} % : ils ne doivent pas dépasser 100 %.`
+  }
+  const { serving_temperature_min: min, serving_temperature_max: max } = payload
+  if (!isTemperature(min) || !isTemperature(max)) {
+    return "Les températures de service sont des nombres entiers entre 0 et 25 °C."
+  }
+  if (min !== null && max !== null && min > max) {
+    return "La température de service minimale dépasse la maximale."
+  }
+  return null
+}
 
 let nextGrapeKey = 0
 const grapeRow = (variety = "", percentage = ""): GrapeRow => ({
@@ -67,7 +113,7 @@ export const CuveeForm = ({
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    onSave({
+    const payload: CuveePayload = {
       color,
       appellation: appellation.trim(),
       mention: optionalText(mention),
@@ -83,7 +129,13 @@ export const CuveeForm = ({
           variety: row.variety.trim(),
           percentage: optionalNumber(row.percentage),
         })),
-    })
+    }
+    const problem = validateCuvee(payload)
+    if (problem) {
+      toast.error(problem)
+      return
+    }
+    onSave(payload)
   }
 
   return (

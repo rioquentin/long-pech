@@ -156,7 +156,9 @@ const ProductWineWidget = ({ data: product }: DetailWidgetProps<AdminProduct>) =
                   <Table.Row key={vintage.id}>
                     <Table.Cell>{vintage.year}</Table.Cell>
                     <Table.Cell>
-                      {vintage.abv != null ? `${vintage.abv} % vol.` : "—"}
+                      {vintage.abv != null
+                        ? `${vintage.abv.toLocaleString("fr-FR")} % vol.`
+                        : "—"}
                     </Table.Cell>
                     <Table.Cell>{vintage.cellaring_until ?? "—"}</Table.Cell>
                     <Table.Cell className="text-right">

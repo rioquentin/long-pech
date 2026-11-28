@@ -1,4 +1,4 @@
-import { Button, Drawer, Input, Label, Textarea } from "@medusajs/ui"
+import { Button, Drawer, Input, Label, Textarea, toast } from "@medusajs/ui"
 import { useState, type FormEvent } from "react"
 
 import type { AdminWineVintage } from "../../../modules/wine/types/http"
@@ -7,6 +7,24 @@ import {
   optionalText,
   type VintagePayload,
 } from "../../lib/wine-api"
+
+/** Same rules as the API, with plain French messages. */
+function validateVintage(payload: VintagePayload): string | null {
+  if (!Number.isInteger(payload.year) || payload.year < 1900 || payload.year > 2100) {
+    return "L'année du millésime doit être une année à quatre chiffres (par exemple 2022)."
+  }
+  if (payload.abv !== null && (payload.abv < 0 || payload.abv > 25)) {
+    return "Le degré doit être compris entre 0 et 25 % vol."
+  }
+  if (
+    payload.cellaring_until !== null &&
+    (!Number.isInteger(payload.cellaring_until) ||
+      payload.cellaring_until < payload.year)
+  ) {
+    return "« À boire jusqu'en » doit être une année, postérieure au millésime."
+  }
+  return null
+}
 
 /** Create or edit a vintage: year, degree, cellaring, tasting notes. */
 export const VintageDrawer = ({
@@ -26,7 +44,9 @@ export const VintageDrawer = ({
   const [year, setYear] = useState(
     vintage?.year.toString() ?? String(new Date().getFullYear() - 1)
   )
-  const [abv, setAbv] = useState(vintage?.abv?.toString() ?? "")
+  const [abv, setAbv] = useState(
+    vintage?.abv != null ? vintage.abv.toLocaleString("fr-FR") : ""
+  )
   const [cellaring, setCellaring] = useState(
     vintage?.cellaring_until?.toString() ?? ""
   )
@@ -36,14 +56,20 @@ export const VintageDrawer = ({
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    onSave({
+    const payload: VintagePayload = {
       year: optionalNumber(year) ?? 0,
       abv: optionalNumber(abv),
       cellaring_until: optionalNumber(cellaring),
       tasting_eye: optionalText(eye),
       tasting_nose: optionalText(nose),
       tasting_palate: optionalText(palate),
-    })
+    }
+    const problem = validateVintage(payload)
+    if (problem) {
+      toast.error(problem)
+      return
+    }
+    onSave(payload)
   }
 
   return (
