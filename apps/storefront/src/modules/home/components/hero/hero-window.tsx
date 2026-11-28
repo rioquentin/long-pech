@@ -35,8 +35,11 @@ const CONTAINER_PADDING = 24
 /** Share of the content width taken by the text column before the window starts. */
 const TEXT_SHARE = 0.46
 /** The hero slides under the desktop navbar, so the window starts below it. */
-const WINDOW_INSET_TOP = DESKTOP_NAV_HEIGHT + 36
-const WINDOW_INSET_BOTTOM = 48
+// The torn paper reaches up to ~35 px outside the image (white core, tilt),
+// so the image keeps clear of the navbar and its ridge band (14 px) with room
+// to breathe, and of the bottom edge so the shadow is not cut.
+const WINDOW_INSET_TOP = DESKTOP_NAV_HEIGHT + 84
+const WINDOW_INSET_BOTTOM = 72
 /**
  * Height of the ridge relief on the horizon that rises over the photo once the
  * window is open. It is the only ridge on screen at that point: the navbar is
@@ -211,7 +214,7 @@ export default function HeroWindow({ content }: { content: HeroContent }) {
               "lg:absolute lg:inset-0 lg:m-0 lg:aspect-auto",
               // Server-rendered closed window, until the torn print takes over the framing.
               !isDesktop &&
-                "lg:[clip-path:inset(112px_max(24px,calc((100%-1440px)/2+24px))_48px_calc(max(24px,calc((100%-1440px)/2+24px))+(min(100%,1440px)-48px)*0.46))]"
+                "lg:[clip-path:inset(160px_max(24px,calc((100%-1440px)/2+24px))_72px_calc(max(24px,calc((100%-1440px)/2+24px))+(min(100%,1440px)-48px)*0.46))]"
             )}
           >
             <motion.div
