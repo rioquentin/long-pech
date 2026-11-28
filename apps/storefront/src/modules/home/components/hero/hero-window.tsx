@@ -14,7 +14,8 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import { DESKTOP_NAV_HEIGHT } from "@modules/layout/components/desktop-nav"
 import { cn } from "@/lib/utils"
 
-import { ridgeTopPolygon, windowInsetClip, type Insets } from "./window-clip"
+import { tornSheetPaths } from "./torn-edge"
+import { ridgeTopPolygon, type Insets } from "./window-clip"
 
 export type HeroContent = {
   eyebrow: string
@@ -74,36 +75,51 @@ function useMediaQuery(query: string): boolean {
   return matches
 }
 
+/** Where the window's sides end up once fully open: just past the viewport. */
+const OPEN_INSET = -32
+
 /**
- * Keeps the photo layer's clip-path in sync with the scroll progress: a
- * rectangular window that opens up to the full viewport.
+ * Draws the page as a sheet of paper torn open around the photo, and keeps the
+ * tear in sync with the scroll: the hole grows from the window to past the
+ * viewport. The photo's own server-rendered clip is dropped once the sheet is
+ * drawn, since the sheet now does the framing.
  */
-function useWindowClip(
-  layerRef: React.RefObject<HTMLDivElement | null>,
+function useTornWindow(
+  refs: {
+    photoLayer: React.RefObject<HTMLDivElement | null>
+    sheet: React.RefObject<SVGPathElement | null>
+    core: React.RefObject<SVGPathElement | null>
+  },
   progress: MotionValue<number>,
-  enabled: boolean
+  enabled: boolean,
+  animate: boolean
 ) {
+  const { photoLayer, sheet, core } = refs
+
   useEffect(() => {
-    const layer = layerRef.current
-    if (!layer) {
+    const layer = photoLayer.current
+    const sheetPath = sheet.current
+    const corePath = core.current
+    if (!layer || !sheetPath || !corePath || !enabled) {
       return
     }
-    if (!enabled) {
-      layer.style.clipPath = ""
-      return
-    }
+    layer.style.clipPath = "none"
 
     let size = { width: layer.clientWidth, height: layer.clientHeight }
     const apply = (p: number) => {
-      const open = easeInOutCubic(Math.min(1, Math.max(0, p / OPEN_UNTIL)))
+      const open = animate
+        ? easeInOutCubic(Math.min(1, Math.max(0, p / OPEN_UNTIL)))
+        : 0
       const start = windowInsets(size.width)
-      const insets: Insets = {
-        top: start.top * (1 - open),
-        right: start.right * (1 - open),
-        bottom: start.bottom * (1 - open),
-        left: start.left * (1 - open),
-      }
-      layer.style.clipPath = windowInsetClip(insets)
+      const inset = (from: number) => from + (OPEN_INSET - from) * open
+      const paths = tornSheetPaths(size.width, size.height, {
+        left: inset(start.left),
+        top: inset(start.top),
+        right: size.width - inset(start.right),
+        bottom: size.height - inset(start.bottom),
+      })
+      sheetPath.setAttribute("d", paths.sheet)
+      corePath.setAttribute("d", paths.core)
     }
 
     const observer = new ResizeObserver(([entry]) => {
@@ -120,13 +136,14 @@ function useWindowClip(
     return () => {
       observer.disconnect()
       unsubscribe()
+      layer.style.clipPath = ""
     }
-  }, [layerRef, progress, enabled])
+  }, [photoLayer, sheet, core, progress, enabled, animate])
 }
 
 /**
  * Home hero, "la fenêtre sur le coteau": an editorial title next to a window
- * onto the vineyard. On desktop, scrolling opens the window until the landscape
+ * torn into the page, the vineyard showing through. On desktop, scrolling opens the window until the landscape
  * fills the screen, then the next section rises over the photo like a horizon,
  * its edge following the Long Pech ridge. On mobile, or with reduced motion,
  * the layout stays static.
@@ -134,6 +151,8 @@ function useWindowClip(
 export default function HeroWindow({ content }: { content: HeroContent }) {
   const sectionRef = useRef<HTMLElement>(null)
   const photoLayerRef = useRef<HTMLDivElement>(null)
+  const sheetRef = useRef<SVGPathElement>(null)
+  const coreRef = useRef<SVGPathElement>(null)
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
   const reduceMotion = useReducedMotion()
   const animate = isDesktop && !reduceMotion
@@ -143,7 +162,12 @@ export default function HeroWindow({ content }: { content: HeroContent }) {
     offset: ["start start", "end end"],
   })
 
-  useWindowClip(photoLayerRef, scrollYProgress, isDesktop)
+  useTornWindow(
+    { photoLayer: photoLayerRef, sheet: sheetRef, core: coreRef },
+    scrollYProgress,
+    isDesktop,
+    animate
+  )
 
   const textOpacity = useTransform(scrollYProgress, [0, 0.3], [1, 0])
   const textY = useTransform(scrollYProgress, [0, 0.3], [0, -32])
@@ -194,6 +218,20 @@ export default function HeroWindow({ content }: { content: HeroContent }) {
             />
           )}
         </div>
+
+        {/*
+          The page as a torn sheet of paper over the photo (desktop): white
+          fibrous core under the cream surface, with a shadow cast on the photo.
+        */}
+        {isDesktop && (
+          <svg
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full overflow-visible [filter:drop-shadow(0_1px_1px_rgb(29_42_58/0.35))_drop-shadow(0_8px_18px_rgb(29_42_58/0.22))]"
+          >
+            <path ref={coreRef} fillRule="evenodd" className="fill-[#fffdf7]" />
+            <path ref={sheetRef} fillRule="evenodd" className="fill-craie" />
+          </svg>
+        )}
 
         {/* Text column. On desktop it sits left of the window and fades as it opens. */}
         <div className="content-container relative py-12 lg:absolute lg:inset-0 lg:flex lg:items-center lg:pt-[76px] lg:pb-0">

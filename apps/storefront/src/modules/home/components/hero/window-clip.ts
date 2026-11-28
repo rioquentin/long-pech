@@ -29,12 +29,6 @@ export type Insets = {
   left: number
 }
 
-/** `clip-path` for a rectangular window, each side `insets` px from the element's edges. */
-export function windowInsetClip(insets: Insets): string {
-  const sides = [insets.top, insets.right, insets.bottom, insets.left]
-  return `inset(${sides.map((side) => `${side.toFixed(1)}px`).join(" ")})`
-}
-
 /**
  * `clip-path` whose top edge follows the Long Pech ridge, `ridgeAmplitude` px
  * high, keeping everything below it. Used for the horizon that rises at the
