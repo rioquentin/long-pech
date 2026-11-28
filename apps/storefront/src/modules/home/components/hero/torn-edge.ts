@@ -153,3 +153,12 @@ export function tornPrintClips(rect: Rect): { paper: string; image: string } {
   const image = tornOutline(rect, imageEdge)
   return { paper: toPolygon(paper), image: toPolygon(image) }
 }
+
+/**
+ * Y coordinate of the paper's top edge at `x`, for a print whose image starts
+ * at `imageTop`. Valid away from the rounded corners. Used to sit things on the
+ * torn edge.
+ */
+export function tornPaperTopAt(x: number, imageTop: number): number {
+  return imageTop + imageEdge(x, 1) - coreWidth(x, 1) + fibres(x, 1)
+}
