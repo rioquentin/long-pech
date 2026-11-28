@@ -51,6 +51,7 @@ export default function DesktopNav({ search, cart }: DesktopNavProps) {
   // clips it along the ridge so the colour ends exactly on the line.
   const surface = cn(
     "transition-[background-color,backdrop-filter] duration-300",
+    "bg-grain",
     compact ? "bg-craie/85 backdrop-blur-md" : "bg-craie"
   )
 

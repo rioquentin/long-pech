@@ -242,7 +242,7 @@ export default function HeroWindow({ content }: { content: HeroContent }) {
         animate && "h-[240vh]"
       )}
     >
-      <div className="lg:sticky lg:top-0 lg:h-svh lg:overflow-hidden">
+      <div className="bg-craie bg-grain lg:sticky lg:top-0 lg:h-svh lg:overflow-hidden">
         {/*
           Desktop: the torn print, laid slightly askew on the page and casting a
           shadow on it. The white layer is the paper's core around the image.
