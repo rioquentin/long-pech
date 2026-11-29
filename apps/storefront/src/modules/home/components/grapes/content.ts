@@ -27,7 +27,7 @@ export const NATIVE_GRAPES: NativeGrape[] = [
     aka: "Un des plus anciens cépages du Gaillacois.",
     summary:
       "Il apporte de la finesse et une signature poivrée. On l'assemble le plus souvent avec le braucol.",
-    plate: { src: "/images/grapes/duras.webp", width: 720, height: 969 },
+    plate: { src: "/images/grapes/duras.webp", width: 720, height: 920 },
   },
   {
     variety: "Mauzac",
