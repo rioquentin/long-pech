@@ -43,7 +43,8 @@ const CartDropdown = ({
 
   const totalItems = countItems(cartState)
 
-  const subtotal = cartState?.subtotal ?? 0
+  // Prices are VAT included: the wines' total, as shown on each line.
+  const subtotal = cartState?.item_total ?? 0
   const itemRef = useRef<number>(totalItems || 0)
 
   useEffect(() => {
