@@ -12,9 +12,11 @@ type CartTotalsProps = {
     item_subtotal?: number | null
     shipping_subtotal?: number | null
     discount_subtotal?: number | null
+    shipping_methods?: unknown[] | null
   }
 }
 
+/** Totals of a cart or an order: wines, delivery, discount, VAT, total. */
 const CartTotals: React.FC<CartTotalsProps> = ({ totals }) => {
   const {
     currency_code,
@@ -23,58 +25,70 @@ const CartTotals: React.FC<CartTotalsProps> = ({ totals }) => {
     item_subtotal,
     shipping_subtotal,
     discount_subtotal,
+    shipping_methods,
   } = totals
+  const money = (amount?: number | null) =>
+    convertToLocale({ amount: amount ?? 0, currency_code, locale: "fr-FR" })
+  const shippingChosen = (shipping_methods?.length ?? 0) > 0
 
   return (
-    <div>
-      <div className="flex flex-col gap-y-2 txt-medium text-ui-fg-subtle ">
-        <div className="flex items-center justify-between">
-          <span>Subtotal (excl. shipping and taxes)</span>
-          <span data-testid="cart-subtotal" data-value={item_subtotal || 0}>
-            {convertToLocale({ amount: item_subtotal ?? 0, currency_code })}
-          </span>
+    <div className="font-text">
+      <dl className="space-y-2.5 text-[14.5px] text-encre-2">
+        <div className="flex items-baseline justify-between">
+          <dt>Vins</dt>
+          <dd
+            className="tabular-nums text-encre"
+            data-testid="cart-subtotal"
+            data-value={item_subtotal || 0}
+          >
+            {money(item_subtotal)}
+          </dd>
         </div>
-        <div className="flex items-center justify-between">
-          <span>Shipping</span>
-          <span data-testid="cart-shipping" data-value={shipping_subtotal || 0}>
-            {convertToLocale({ amount: shipping_subtotal ?? 0, currency_code })}
-          </span>
+        <div className="flex items-baseline justify-between">
+          <dt>Livraison</dt>
+          <dd
+            className="tabular-nums text-encre"
+            data-testid="cart-shipping"
+            data-value={shipping_subtotal || 0}
+          >
+            {shippingChosen ? money(shipping_subtotal) : "À l'étape suivante"}
+          </dd>
         </div>
         {!!discount_subtotal && (
-          <div className="flex items-center justify-between">
-            <span>Discount</span>
-            <span
-              className="text-ui-fg-interactive"
+          <div className="flex items-baseline justify-between">
+            <dt>Remise</dt>
+            <dd
+              className="tabular-nums text-brique"
               data-testid="cart-discount"
               data-value={discount_subtotal || 0}
             >
-              -{" "}
-              {convertToLocale({
-                amount: discount_subtotal ?? 0,
-                currency_code,
-              })}
-            </span>
+              − {money(discount_subtotal)}
+            </dd>
           </div>
         )}
-        <div className="flex justify-between">
-          <span className="flex gap-x-1 items-center ">Taxes</span>
-          <span data-testid="cart-taxes" data-value={tax_total || 0}>
-            {convertToLocale({ amount: tax_total ?? 0, currency_code })}
-          </span>
+        <div className="flex items-baseline justify-between">
+          <dt>TVA</dt>
+          <dd
+            className="tabular-nums"
+            data-testid="cart-taxes"
+            data-value={tax_total || 0}
+          >
+            {money(tax_total)}
+          </dd>
         </div>
-      </div>
-      <div className="h-px w-full border-b border-gray-200 my-4" />
-      <div className="flex items-center justify-between text-ui-fg-base mb-2 txt-medium ">
-        <span>Total</span>
+      </dl>
+      <div className="mt-5 flex items-baseline justify-between border-t border-encre/80 pt-4">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-encre-2">
+          Total
+        </span>
         <span
-          className="txt-xlarge-plus"
+          className="font-display text-[1.75rem] tabular-nums text-encre"
           data-testid="cart-total"
           data-value={total || 0}
         >
-          {convertToLocale({ amount: total ?? 0, currency_code })}
+          {money(total)}
         </span>
       </div>
-      <div className="h-px w-full border-b border-gray-200 mt-4" />
     </div>
   )
 }

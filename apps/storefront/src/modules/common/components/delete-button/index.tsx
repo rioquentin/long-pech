@@ -32,10 +32,15 @@ const DeleteButton = ({
       )}
     >
       <button
-        className="flex gap-x-1 text-ui-fg-subtle hover:text-ui-fg-base cursor-pointer"
+        className="flex cursor-pointer items-center gap-x-1 text-[12px] text-encre-2 transition-colors hover:text-brique"
         onClick={() => handleDelete(id)}
+        aria-label={children ? undefined : "Retirer"}
       >
-        {isDeleting ? <Spinner className="animate-spin" /> : <Trash />}
+        {isDeleting ? (
+          <Spinner className="size-3.5 animate-spin" />
+        ) : (
+          <Trash className="size-3.5" />
+        )}
         <span>{children}</span>
       </button>
     </div>

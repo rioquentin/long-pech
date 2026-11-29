@@ -1,24 +1,30 @@
-import { Heading, Text } from "@modules/common/components/ui"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
-import InteractiveLink from "@modules/common/components/interactive-link"
-
+/** Cart page with nothing in it. */
 const EmptyCartMessage = () => {
   return (
-    <div className="py-48 px-2 flex flex-col justify-center items-start" data-testid="empty-cart-message">
-      <Heading
-        level="h1"
-        className="flex flex-row text-3xl-regular gap-x-2 items-baseline"
-      >
-        Cart
-      </Heading>
-      <Text className="text-base-regular mt-4 mb-6 max-w-lg">
-        You don&apos;t have anything in your cart. Let&apos;s change that, use
-        the link below to start browsing our products.
-      </Text>
-      <div>
-        <InteractiveLink href="/store">Explore products</InteractiveLink>
+    <article
+      className="bg-craie bg-grain font-text text-encre"
+      data-testid="empty-cart-message"
+    >
+      <div className="content-container py-28 lg:py-40">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-brique">
+          Votre panier
+        </p>
+        <h1 className="mt-5 font-display text-[2.6rem] leading-[1.04] lg:text-[3.5rem]">
+          Votre panier est vide.
+        </h1>
+        <p className="mt-6 max-w-[44ch] text-[16px] leading-relaxed text-encre-2">
+          Treize cuvées vous attendent, du blanc perlé au rouge élevé en fût.
+        </p>
+        <LocalizedClientLink
+          href="/store"
+          className="mt-10 inline-flex h-12 items-center bg-encre px-7 text-[12px] font-semibold uppercase tracking-[0.16em] text-craie transition-colors hover:bg-brique"
+        >
+          Découvrir les vins
+        </LocalizedClientLink>
       </div>
-    </div>
+    </article>
   )
 }
 

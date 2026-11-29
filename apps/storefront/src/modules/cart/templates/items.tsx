@@ -1,56 +1,30 @@
-import repeat from "@lib/util/repeat"
+import type { WineColor } from "@lib/data/cuvees"
 import { HttpTypes } from "@medusajs/types"
-import { Heading, Table } from "@modules/common/components/ui"
 
-import Item from "@modules/cart/components/item"
-import SkeletonLineItem from "@modules/skeletons/components/skeleton-line-item"
+import WineLine from "../components/wine-line"
 
-type ItemsTemplateProps = {
-  cart?: HttpTypes.StoreCart
-}
-
-const ItemsTemplate = ({ cart }: ItemsTemplateProps) => {
-  const items = cart?.items
+/** The wines in the cart, newest first. */
+const ItemsTemplate = ({
+  cart,
+  colors,
+}: {
+  cart: HttpTypes.StoreCart
+  colors: Record<string, WineColor>
+}) => {
+  const items = [...(cart.items ?? [])].sort((a, b) =>
+    (a.created_at ?? "") > (b.created_at ?? "") ? -1 : 1
+  )
   return (
-    <div>
-      <div className="pb-3 flex items-center">
-        <Heading className="text-[2rem] leading-11">Cart</Heading>
-      </div>
-      <Table>
-        <Table.Header className="border-t-0">
-          <Table.Row className="text-ui-fg-subtle txt-medium-plus">
-            <Table.HeaderCell className="pl-0!">Item</Table.HeaderCell>
-            <Table.HeaderCell></Table.HeaderCell>
-            <Table.HeaderCell>Quantity</Table.HeaderCell>
-            <Table.HeaderCell className="hidden small:table-cell">
-              Price
-            </Table.HeaderCell>
-            <Table.HeaderCell className="pr-0! text-right">
-              Total
-            </Table.HeaderCell>
-          </Table.Row>
-        </Table.Header>
-        <Table.Body>
-          {items
-            ? items
-                .sort((a, b) => {
-                  return (a.created_at ?? "") > (b.created_at ?? "") ? -1 : 1
-                })
-                .map((item) => {
-                  return (
-                    <Item
-                      key={item.id}
-                      item={item}
-                      currencyCode={cart?.currency_code}
-                    />
-                  )
-                })
-            : repeat(5).map((i) => {
-                return <SkeletonLineItem key={i} />
-              })}
-        </Table.Body>
-      </Table>
-    </div>
+    <ul className="border-t border-encre/80">
+      {items.map((item) => (
+        <WineLine
+          key={item.id}
+          item={item}
+          currencyCode={cart.currency_code}
+          color={item.product_handle ? colors[item.product_handle] : undefined}
+        />
+      ))}
+    </ul>
   )
 }
 
