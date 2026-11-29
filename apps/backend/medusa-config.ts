@@ -34,6 +34,25 @@ module.exports = defineConfig({
   modules: [
     // Wine data: cuvées, grape blends, vintages (see src/modules/wine).
     { resolve: "./src/modules/wine" },
+    // Visit requests sent from the storefront (see src/modules/visit).
+    { resolve: "./src/modules/visit" },
+    // Notifications: the admin feed, and e-mails. Until an e-mail provider is
+    // chosen, the local provider handles the "email" channel by logging.
+    {
+      resolve: "@medusajs/medusa/notification",
+      options: {
+        providers: [
+          {
+            resolve: "@medusajs/medusa/notification-local",
+            id: "local",
+            options: {
+              name: "Local Notification Provider",
+              channels: ["feed", "email"],
+            },
+          },
+        ],
+      },
+    },
     {
       resolve: "@medusajs/medusa/event-bus-redis",
       options: { redisUrl },

@@ -13,6 +13,8 @@ import {
   AdminUpdateVintage,
   AdminUpsertCuvee,
 } from './admin/products/[id]/cuvee/validators'
+import { AdminUpdateVisitRequest } from './admin/visit-requests/validators'
+import { StoreCreateVisitRequest } from './store/visit-requests/validators'
 
 /**
  * Wine relations the storefront may request on the store product routes, e.g.
@@ -94,6 +96,17 @@ export default defineMiddlewares({
       method: ['POST'],
       matcher: '/admin/products/:id/variants/:variant_id/vintage',
       middlewares: [validateAndTransformBody(AdminSetVariantVintage)],
+    },
+    // Visit requests: sent from the storefront, handled in the admin.
+    {
+      method: ['POST'],
+      matcher: '/store/visit-requests',
+      middlewares: [validateAndTransformBody(StoreCreateVisitRequest)],
+    },
+    {
+      method: ['POST'],
+      matcher: '/admin/visit-requests/:id',
+      middlewares: [validateAndTransformBody(AdminUpdateVisitRequest)],
     },
   ],
 })

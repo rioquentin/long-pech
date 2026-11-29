@@ -34,6 +34,12 @@ Informations manquantes, affichées telles quelles sur le site dans un encadré 
 - Certification HVE niveau 3 : année d'obtention (et confirmation qu'elle est toujours valide), pratiques concrètes à citer (enherbement, haies…).
 - Facultatif : exposition de chaque versant et cépages plantés, pour enrichir la coupe de la colline.
 
+## Visites (`/visites`)
+
+- Pour chaque formule : durée et tarif. Dégustation : avec ou sans rendez-vous. Pass Vigneron : nombre de personnes. Groupes : autres prestations.
+- À savoir : langues parlées, accessibilité aux personnes à mobilité réduite, accueil des enfants, des chiens, des camping-cars.
+- Service d'envoi des e-mails (pour recevoir les demandes de visite par e-mail, et plus tard les e-mails de commande).
+
 ## Ailleurs sur le site
 
 - Horaires du caveau (section « Venir au domaine »).

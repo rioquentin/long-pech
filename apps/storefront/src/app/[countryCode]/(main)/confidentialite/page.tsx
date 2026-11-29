@@ -97,6 +97,11 @@ export default function ConfidentialitePage() {
             légale.
           </li>
           <li>
+            <strong>Demandes de visite</strong> : nom, e-mail, téléphone si vous
+            le donnez, formule, date souhaitée, nombre de personnes, message.
+            Base légale : les mesures prises à votre demande avant une visite.
+          </li>
+          <li>
             <strong>Messages</strong> que vous nous envoyez : conservés pour
             vous répondre. Base légale : notre intérêt légitime à vous répondre.
           </li>
@@ -110,6 +115,7 @@ export default function ConfidentialitePage() {
             Compte client : jusqu&apos;à sa suppression, ou 3 ans après votre
             dernière commande ou connexion.
           </li>
+          <li>Demandes de visite : 2 ans au plus après la demande.</li>
           <li>Messages : 3 ans au plus après le dernier échange.</li>
         </ul>
       </LegalSection>
