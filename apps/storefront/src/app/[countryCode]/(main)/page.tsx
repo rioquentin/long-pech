@@ -1,6 +1,7 @@
 import { Metadata } from "next"
 
 import Cuvees from "@modules/home/components/cuvees"
+import Family from "@modules/home/components/family"
 import Grapes from "@modules/home/components/grapes"
 import Hero from "@modules/home/components/hero"
 import Terroir from "@modules/home/components/terroir"
@@ -89,6 +90,7 @@ export default async function Home(props: {
       <Terroir />
       <Cuvees countryCode={countryCode} />
       <Grapes countryCode={countryCode} />
+      <Family countryCode={countryCode} />
     </>
   )
 }
