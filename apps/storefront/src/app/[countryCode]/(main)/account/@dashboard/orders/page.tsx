@@ -3,12 +3,12 @@ import { Metadata } from "next"
 import OrderOverview from "@modules/account/components/order-overview"
 import { notFound } from "next/navigation"
 import { listOrders } from "@lib/data/orders"
-import Divider from "@modules/common/components/divider"
 import TransferRequestForm from "@modules/account/components/transfer-request-form"
+import AccountPageHeader from "@modules/account/components/page-header"
 
 export const metadata: Metadata = {
-  title: "Orders",
-  description: "Overview of your previous orders.",
+  title: "Commandes | Domaine de Long-Pech",
+  description: "Vos commandes passées.",
 }
 
 export default async function Orders() {
@@ -20,16 +20,11 @@ export default async function Orders() {
 
   return (
     <div className="w-full" data-testid="orders-page-wrapper">
-      <div className="mb-8 flex flex-col gap-y-4">
-        <h1 className="text-2xl-semi">Orders</h1>
-        <p className="text-base-regular">
-          View your previous orders and their status. You can also create
-          returns or exchanges for your orders if needed.
-        </p>
-      </div>
+      <AccountPageHeader title="Commandes">
+        Vos commandes et leur suivi.
+      </AccountPageHeader>
       <div>
         <OrderOverview orders={orders} />
-        <Divider className="mb-8 mt-8" />
         <TransferRequestForm />
       </div>
     </div>

@@ -1,75 +1,80 @@
 "use client"
 
 import { useActionState } from "react"
-import Input from "@modules/common/components/input"
-import { LOGIN_VIEW } from "@modules/account/templates/login-template"
+
+import { signup } from "@lib/data/customer"
+import { accountErrorMessage } from "@lib/util/account-errors"
 import ErrorMessage from "@modules/checkout/components/error-message"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
+import Input from "@modules/common/components/input"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
-import { signup } from "@lib/data/customer"
 
-type Props = {
-  setCurrentView: (view: LOGIN_VIEW) => void
-}
-
-const Register = ({ setCurrentView }: Props) => {
+/** Create a customer account. */
+const Register = () => {
   const [message, formAction] = useActionState(signup, null)
 
   return (
-    <div
-      className="max-w-sm flex flex-col items-center"
-      data-testid="register-page"
-    >
-      <h1 className="text-large-semi uppercase mb-6">
-        Become a Medusa Store Member
-      </h1>
-      <p className="text-center text-base-regular text-ui-fg-base mb-4">
-        Create your Medusa Store Member profile, and get access to an enhanced
-        shopping experience.
+    <section aria-labelledby="register-title" data-testid="register-page">
+      <h2
+        id="register-title"
+        className="font-display text-[2rem] leading-tight"
+      >
+        Créer un compte
+      </h2>
+      <p className="mt-3 max-w-[40ch] text-[15px] leading-relaxed text-encre-2">
+        Pour suivre vos commandes et ne plus saisir vos adresses.
       </p>
       {message?.state === "verification_required" && (
-        <div
-          className="w-full mb-4 text-center text-base-regular text-ui-fg-base bg-ui-bg-subtle border border-ui-border-base rounded-rounded p-4"
+        <p
+          className="mt-6 border border-pierre bg-calcaire/60 px-5 py-4 text-[14.5px] text-encre"
           data-testid="register-verification-message"
         >
-          We sent a verification link to <strong>{message.email}</strong>.
-          Please check your inbox to verify your email, then sign in.
-        </div>
+          Un lien de confirmation a été envoyé à{" "}
+          <strong>{message.email}</strong>. Confirmez votre adresse, puis
+          connectez-vous.
+        </p>
       )}
-      <form className="w-full flex flex-col" action={formAction}>
-        <div className="flex flex-col w-full gap-y-2">
+      <form className="mt-8 flex max-w-md flex-col" action={formAction}>
+        <div className="flex flex-col gap-y-5">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Input
+              label="Prénom"
+              name="first_name"
+              id="register-first_name"
+              required
+              autoComplete="given-name"
+              data-testid="first-name-input"
+            />
+            <Input
+              label="Nom"
+              name="last_name"
+              id="register-last_name"
+              required
+              autoComplete="family-name"
+              data-testid="last-name-input"
+            />
+          </div>
           <Input
-            label="First name"
-            name="first_name"
-            required
-            autoComplete="given-name"
-            data-testid="first-name-input"
-          />
-          <Input
-            label="Last name"
-            name="last_name"
-            required
-            autoComplete="family-name"
-            data-testid="last-name-input"
-          />
-          <Input
-            label="Email"
+            label="E-mail"
             name="email"
+            id="register-email"
             required
             type="email"
             autoComplete="email"
             data-testid="email-input"
           />
           <Input
-            label="Phone"
+            label="Téléphone"
             name="phone"
+            id="register-phone"
             type="tel"
             autoComplete="tel"
             data-testid="phone-input"
           />
           <Input
-            label="Password"
+            label="Mot de passe"
             name="password"
+            id="register-password"
             required
             type="password"
             autoComplete="new-password"
@@ -77,41 +82,36 @@ const Register = ({ setCurrentView }: Props) => {
           />
         </div>
         <ErrorMessage
-          error={message?.state === "error" ? message.error : null}
+          error={
+            message?.state === "error"
+              ? accountErrorMessage(message.error)
+              : null
+          }
           data-testid="register-error"
         />
-        <span className="text-center text-ui-fg-base text-small-regular mt-6">
-          By creating an account, you agree to Medusa Store&apos;s{" "}
-          <LocalizedClientLink
-            href="/confidentialite"
-            className="underline"
-          >
-            Privacy Policy
-          </LocalizedClientLink>{" "}
-          and{" "}
+        <p className="mt-6 text-[13px] leading-relaxed text-encre-2">
+          En créant un compte, vous déclarez avoir 18 ans ou plus et acceptez
+          les{" "}
           <LocalizedClientLink
             href="/cgv"
-            className="underline"
+            className="text-encre underline decoration-pierre underline-offset-4 hover:text-brique"
           >
-            Terms of Use
+            conditions générales de vente
+          </LocalizedClientLink>{" "}
+          et la{" "}
+          <LocalizedClientLink
+            href="/confidentialite"
+            className="text-encre underline decoration-pierre underline-offset-4 hover:text-brique"
+          >
+            politique de confidentialité
           </LocalizedClientLink>
           .
-        </span>
-        <SubmitButton className="w-full mt-6" data-testid="register-button">
-          Join
+        </p>
+        <SubmitButton className="mt-6 w-full" data-testid="register-button">
+          Créer mon compte
         </SubmitButton>
       </form>
-      <span className="text-center text-ui-fg-base text-small-regular mt-6">
-        Already a member?{" "}
-        <button
-          onClick={() => setCurrentView(LOGIN_VIEW.SIGN_IN)}
-          className="underline"
-        >
-          Sign in
-        </button>
-        .
-      </span>
-    </div>
+    </section>
   )
 }
 

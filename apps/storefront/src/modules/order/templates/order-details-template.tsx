@@ -1,6 +1,5 @@
 "use client"
 
-import { XMark } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Help from "@modules/order/components/help"
@@ -18,19 +17,21 @@ const OrderDetailsTemplate: React.FC<OrderDetailsTemplateProps> = ({
   order,
 }) => {
   return (
-    <div className="flex flex-col justify-center gap-y-4">
-      <div className="flex gap-2 justify-between items-center">
-        <h1 className="text-2xl-semi">Order details</h1>
+    <div className="flex flex-col gap-y-4 font-text">
+      <div className="mb-6 flex items-end justify-between gap-4 border-b border-encre/80 pb-8">
+        <h1 className="font-display text-[2.2rem] leading-tight lg:text-[2.6rem]">
+          Détail de la commande
+        </h1>
         <LocalizedClientLink
           href="/account/orders"
-          className="flex gap-2 items-center text-ui-fg-subtle hover:text-ui-fg-base"
+          className="shrink-0 text-[12px] font-semibold uppercase tracking-[0.14em] text-encre-2 transition-colors hover:text-brique"
           data-testid="back-to-overview-button"
         >
-          <XMark /> Back to overview
+          ← Retour aux commandes
         </LocalizedClientLink>
       </div>
       <div
-        className="flex flex-col gap-4 h-full bg-white w-full"
+        className="flex w-full flex-col gap-8"
         data-testid="order-details-container"
       >
         <OrderDetails order={order} showStatus />

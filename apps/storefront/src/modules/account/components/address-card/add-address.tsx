@@ -1,7 +1,7 @@
 "use client"
 
 import { Plus } from "@medusajs/icons"
-import { Button, Heading } from "@modules/common/components/ui"
+import Button from "@modules/common/components/site-button"
 import { useActionState, useEffect, useState } from "react"
 
 import { addCustomerAddress } from "@lib/data/customer"
@@ -47,31 +47,33 @@ const AddAddress = ({
   return (
     <>
       <button
-        className="border border-ui-border-base rounded-rounded p-5 min-h-[220px] h-full w-full flex flex-col justify-between"
+        className="flex h-full min-h-[200px] w-full flex-col items-start justify-between border border-dashed border-encre/50 p-6 text-left transition-colors hover:border-brique hover:text-brique"
         onClick={open}
         data-testid="add-address-button"
       >
-        <span className="text-base-semi">New address</span>
-        <Plus />
+        <span className="font-display text-[1.3rem]">Nouvelle adresse</span>
+        <span className="flex items-center gap-x-2 text-[12px] font-semibold uppercase tracking-[0.14em]">
+          <Plus /> Ajouter
+        </span>
       </button>
 
       <Modal isOpen={state} close={close} data-testid="add-address-modal">
         <Modal.Title>
-          <Heading className="mb-2">Add address</Heading>
+          <h2>Ajouter une adresse</h2>
         </Modal.Title>
         <form action={formAction}>
           <Modal.Body>
-            <div className="flex flex-col gap-y-2">
-              <div className="grid grid-cols-2 gap-x-2">
+            <div className="mt-6 flex flex-col gap-y-5">
+              <div className="grid grid-cols-2 gap-x-4">
                 <Input
-                  label="First name"
+                  label="Prénom"
                   name="first_name"
                   required
                   autoComplete="given-name"
                   data-testid="first-name-input"
                 />
                 <Input
-                  label="Last name"
+                  label="Nom"
                   name="last_name"
                   required
                   autoComplete="family-name"
@@ -79,34 +81,34 @@ const AddAddress = ({
                 />
               </div>
               <Input
-                label="Company"
+                label="Société"
                 name="company"
                 autoComplete="organization"
                 data-testid="company-input"
               />
               <Input
-                label="Address"
+                label="Adresse"
                 name="address_1"
                 required
                 autoComplete="address-line1"
                 data-testid="address-1-input"
               />
               <Input
-                label="Apartment, suite, etc."
+                label="Complément d'adresse"
                 name="address_2"
                 autoComplete="address-line2"
                 data-testid="address-2-input"
               />
-              <div className="grid grid-cols-[144px_1fr] gap-x-2">
+              <div className="grid grid-cols-[144px_1fr] gap-x-4">
                 <Input
-                  label="Postal code"
+                  label="Code postal"
                   name="postal_code"
                   required
                   autoComplete="postal-code"
                   data-testid="postal-code-input"
                 />
                 <Input
-                  label="City"
+                  label="Ville"
                   name="city"
                   required
                   autoComplete="locality"
@@ -114,7 +116,7 @@ const AddAddress = ({
                 />
               </div>
               <Input
-                label="Province / State"
+                label="Région"
                 name="province"
                 autoComplete="address-level1"
                 data-testid="state-input"
@@ -127,7 +129,7 @@ const AddAddress = ({
                 data-testid="country-select"
               />
               <Input
-                label="Phone"
+                label="Téléphone"
                 name="phone"
                 autoComplete="phone"
                 data-testid="phone-input"
@@ -135,7 +137,7 @@ const AddAddress = ({
             </div>
             {formState.error && (
               <div
-                className="text-rose-500 text-small-regular py-2"
+                className="text-brique text-[13.5px] py-2"
                 data-testid="address-error"
               >
                 {formState.error}
@@ -150,10 +152,8 @@ const AddAddress = ({
                 onClick={close}
                 className="h-10"
                 data-testid="cancel-button"
-              >
-                Cancel
-              </Button>
-              <SubmitButton data-testid="save-button">Save</SubmitButton>
+              >Annuler</Button>
+              <SubmitButton data-testid="save-button">Enregistrer</SubmitButton>
             </div>
           </Modal.Footer>
         </form>

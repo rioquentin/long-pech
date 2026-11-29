@@ -1,5 +1,5 @@
 import { HttpTypes } from "@medusajs/types"
-import { Table, Text } from "@modules/common/components/ui"
+import { Table } from "@modules/common/components/ui"
 
 import LineItemOptions from "@modules/common/components/line-item-options"
 import LineItemPrice from "@modules/common/components/line-item-price"
@@ -21,21 +21,21 @@ const Item = ({ item, currencyCode }: ItemProps) => {
       </Table.Cell>
 
       <Table.Cell className="text-left">
-        <Text
-          className="txt-medium-plus text-ui-fg-base"
+        <p
+          className="text-[15px] font-semibold text-encre"
           data-testid="product-name"
         >
           {item.product_title}
-        </Text>
+        </p>
         <LineItemOptions variant={item.variant} data-testid="product-variant" />
       </Table.Cell>
 
       <Table.Cell className="pr-0!">
         <span className="pr-0! flex flex-col items-end h-full justify-center">
           <span className="flex gap-x-1 ">
-            <Text className="text-ui-fg-muted">
+            <p className="text-encre-2">
               <span data-testid="product-quantity">{item.quantity}</span>x{" "}
-            </Text>
+            </p>
             <LineItemUnitPrice
               item={item}
               style="tight"

@@ -4,17 +4,18 @@ import { Suspense } from "react"
 import VerifyAccount from "@modules/account/components/verify-account"
 
 export const metadata: Metadata = {
-  title: "Verify your email",
-  description: "Verify your email address to complete your registration.",
+  title: "Confirmation de l'adresse e-mail | Domaine de Long-Pech",
+  description:
+    "Confirmez votre adresse e-mail pour terminer votre inscription.",
 }
 
 export default function VerifyAccountPage() {
   return (
-    <div className="w-full flex justify-center px-8 py-12">
+    <div className="content-container bg-craie bg-grain py-20 font-text text-encre">
       <Suspense
         fallback={
-          <p className="text-base-regular text-ui-fg-base">
-            Verifying your email...
+          <p className="text-[15px] text-encre-2">
+            Vérification de votre adresse e-mail…
           </p>
         }
       >

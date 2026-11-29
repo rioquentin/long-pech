@@ -6,8 +6,8 @@ import { retrieveCustomer } from "@lib/data/customer"
 import { listOrders } from "@lib/data/orders"
 
 export const metadata: Metadata = {
-  title: "Account",
-  description: "Overview of your account activity.",
+  title: "Votre compte | Domaine de Long-Pech",
+  description: "Vos commandes, vos adresses et votre profil.",
 }
 
 export default async function OverviewTemplate() {

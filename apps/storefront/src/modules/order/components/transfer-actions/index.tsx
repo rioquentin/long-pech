@@ -1,7 +1,7 @@
 "use client"
 
 import { acceptTransferRequest, declineTransferRequest } from "@lib/data/orders"
-import { Button, Text } from "@modules/common/components/ui"
+import Button from "@modules/common/components/site-button"
 import { useState } from "react"
 
 type TransferStatus = "pending" | "success" | "error"
@@ -39,41 +39,31 @@ const TransferActions = ({ id, token }: { id: string; token: string }) => {
   return (
     <div className="flex flex-col gap-y-4">
       {status?.accept === "success" && (
-        <Text className="text-emerald-500">
-          Order transferred successfully!
-        </Text>
+        <p className="text-encre">Commande rattachée à votre compte.</p>
       )}
       {status?.decline === "success" && (
-        <Text className="text-emerald-500">
-          Order transfer declined successfully!
-        </Text>
+        <p className="text-encre">Rattachement refusé.</p>
       )}
       {status?.accept !== "success" && status?.decline !== "success" && (
         <div className="flex gap-x-4">
           <Button
-            size="large"
             onClick={acceptTransfer}
             isLoading={status?.accept === "pending"}
             disabled={
               status?.accept === "pending" || status?.decline === "pending"
             }
-          >
-            Accept transfer
-          </Button>
+          >Accepter</Button>
           <Button
-            size="large"
             variant="secondary"
             onClick={declineTransfer}
             isLoading={status?.decline === "pending"}
             disabled={
               status?.accept === "pending" || status?.decline === "pending"
             }
-          >
-            Decline transfer
-          </Button>
+          >Refuser</Button>
         </div>
       )}
-      {errorMessage && <Text className="text-red-500">{errorMessage}</Text>}
+      {errorMessage && <p className="text-brique">{errorMessage}</p>}
     </div>
   )
 }

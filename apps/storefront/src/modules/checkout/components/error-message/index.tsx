@@ -1,12 +1,23 @@
-const ErrorMessage = ({ error, 'data-testid': dataTestid }: { error?: string | null, 'data-testid'?: string }) => {
+/** An error under a form, in brick red. */
+const ErrorMessage = ({
+  error,
+  "data-testid": dataTestid,
+}: {
+  error?: string | null
+  "data-testid"?: string
+}) => {
   if (!error) {
     return null
   }
 
   return (
-    <div className="pt-2 text-rose-500 text-small-regular" data-testid={dataTestid}>
-      <span>{error}</span>
-    </div>
+    <p
+      role="alert"
+      className="pt-3 font-text text-[14px] text-brique"
+      data-testid={dataTestid}
+    >
+      {error}
+    </p>
   )
 }
 

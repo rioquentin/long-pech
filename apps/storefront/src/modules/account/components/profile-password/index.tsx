@@ -16,7 +16,7 @@ const ProfilePassword: React.FC<MyInformationProps> = ({ customer: _customer }) 
   // TODO: Add support for password updates
   const updatePassword = async () => {
     // TODO: Re-add toast notification when Toaster component is implemented
-    console.info("Password update is not implemented")
+    console.info("La modification du mot de passe n'est pas encore disponible")
   }
 
   const clearState = () => {
@@ -30,9 +30,9 @@ const ProfilePassword: React.FC<MyInformationProps> = ({ customer: _customer }) 
       className="w-full"
     >
       <AccountInfo
-        label="Password"
+        label="Mot de passe"
         currentInfo={
-          <span>The password is not shown for security reasons</span>
+          <span>Le mot de passe n&apos;est jamais affiché</span>
         }
         isSuccess={successState}
         isError={false}
@@ -42,21 +42,21 @@ const ProfilePassword: React.FC<MyInformationProps> = ({ customer: _customer }) 
       >
         <div className="grid grid-cols-2 gap-4">
           <Input
-            label="Old password"
+            label="Mot de passe actuel"
             name="old_password"
             required
             type="password"
             data-testid="old-password-input"
           />
           <Input
-            label="New password"
+            label="Nouveau mot de passe"
             type="password"
             name="new_password"
             required
             data-testid="new-password-input"
           />
           <Input
-            label="Confirm password"
+            label="Confirmer le mot de passe"
             type="password"
             name="confirm_password"
             required

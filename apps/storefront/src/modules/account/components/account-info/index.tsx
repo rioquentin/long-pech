@@ -1,9 +1,9 @@
-import { Disclosure } from "@headlessui/react"
-import { Badge, Button, clx } from "@modules/common/components/ui"
 import { useEffect } from "react"
+import { useFormStatus } from "react-dom"
 
 import useToggleState from "@lib/hooks/use-toggle-state"
-import { useFormStatus } from "react-dom"
+import SiteButton from "@modules/common/components/site-button"
+import { cn } from "@/lib/utils"
 
 type AccountInfoProps = {
   label: string
@@ -13,21 +13,24 @@ type AccountInfoProps = {
   errorMessage?: string
   clearState: () => void
   children?: React.ReactNode
-  'data-testid'?: string
+  "data-testid"?: string
 }
 
+/**
+ * One line of the profile: what is saved now, a « Modifier » button that
+ * unfolds the form, and the result of the last save.
+ */
 const AccountInfo = ({
   label,
   currentInfo,
   isSuccess,
   isError,
   clearState,
-  errorMessage = "An error occurred, please try again",
+  errorMessage = "La modification n'a pas pu être enregistrée. Réessayez.",
   children,
-  'data-testid': dataTestid
+  "data-testid": dataTestid,
 }: AccountInfoProps) => {
   const { state, close, toggle } = useToggleState()
-
   const { pending } = useFormStatus()
 
   const handleToggle = () => {
@@ -42,96 +45,76 @@ const AccountInfo = ({
   }, [isSuccess, close])
 
   return (
-    <div className="text-small-regular" data-testid={dataTestid}>
-      <div className="flex items-end justify-between">
-        <div className="flex flex-col">
-          <span className="uppercase text-ui-fg-base">{label}</span>
-          <div className="flex items-center flex-1 basis-0 justify-end gap-x-4">
+    <div className="font-text" data-testid={dataTestid}>
+      <div className="flex items-start justify-between gap-x-6">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-encre-2">
+            {label}
+          </p>
+          <div className="mt-1.5 text-[16px] text-encre">
             {typeof currentInfo === "string" ? (
-              <span className="font-semibold" data-testid="current-info">{currentInfo}</span>
+              <span data-testid="current-info">{currentInfo}</span>
             ) : (
               currentInfo
             )}
           </div>
         </div>
-        <div>
-          <Button
-            variant="secondary"
-            className="w-[100px] min-h-[25px] py-1"
-            onClick={handleToggle}
-            type={state ? "reset" : "button"}
-            data-testid="edit-button"
-            data-active={state}
-          >
-            {state ? "Cancel" : "Edit"}
-          </Button>
-        </div>
+        <SiteButton
+          variant="ghost"
+          onClick={handleToggle}
+          type={state ? "reset" : "button"}
+          className="shrink-0 text-[12px]"
+          data-testid="edit-button"
+          data-active={state}
+        >
+          {state ? "Annuler" : "Modifier"}
+        </SiteButton>
       </div>
 
-      {/* Success state */}
-      <Disclosure>
-        <Disclosure.Panel
-          static
-          className={clx(
-            "transition-[max-height,opacity] duration-300 ease-in-out overflow-hidden",
-            {
-              "max-h-[1000px] opacity-100": isSuccess,
-              "max-h-0 opacity-0": !isSuccess,
-            }
-          )}
-          data-testid="success-message"
-        >
-          <Badge className="p-2 my-4" color="green">
-            <span>{label} updated succesfully</span>
-          </Badge>
-        </Disclosure.Panel>
-      </Disclosure>
+      <p
+        role="status"
+        className={cn(
+          "overflow-hidden text-[14px] text-encre transition-all duration-300",
+          isSuccess ? "mt-3 max-h-20 opacity-100" : "max-h-0 opacity-0"
+        )}
+        data-testid="success-message"
+      >
+        {isSuccess ? "Enregistré." : ""}
+      </p>
+      <p
+        role="alert"
+        className={cn(
+          "overflow-hidden text-[14px] text-brique transition-all duration-300",
+          isError ? "mt-3 max-h-20 opacity-100" : "max-h-0 opacity-0"
+        )}
+        data-testid="error-message"
+      >
+        {isError ? errorMessage : ""}
+      </p>
 
-      {/* Error state  */}
-      <Disclosure>
-        <Disclosure.Panel
-          static
-          className={clx(
-            "transition-[max-height,opacity] duration-300 ease-in-out overflow-hidden",
-            {
-              "max-h-[1000px] opacity-100": isError,
-              "max-h-0 opacity-0": !isError,
-            }
-          )}
-          data-testid="error-message"
-        >
-          <Badge className="p-2 my-4" color="red">
-            <span>{errorMessage}</span>
-          </Badge>
-        </Disclosure.Panel>
-      </Disclosure>
-
-      <Disclosure>
-        <Disclosure.Panel
-          static
-          className={clx(
-            "transition-[max-height,opacity] duration-300 ease-in-out overflow-visible",
-            {
-              "max-h-[1000px] opacity-100": state,
-              "max-h-0 opacity-0": !state,
-            }
-          )}
-        >
-          <div className="flex flex-col gap-y-2 py-4">
-            <div>{children}</div>
-            <div className="flex items-center justify-end mt-2">
-              <Button
-                isLoading={pending}
-                className="w-full small:max-w-[140px]"
-                type="submit"
-                data-testid="save-button"
-              >
-                Save changes
-              </Button>
-            </div>
+      <div
+        className={cn(
+          "transition-[max-height,opacity] duration-300 ease-in-out",
+          state
+            ? "max-h-[1000px] overflow-visible opacity-100"
+            : "max-h-0 overflow-hidden opacity-0"
+        )}
+        inert={!state}
+      >
+        <div className="flex flex-col gap-y-5 pt-6">
+          {children}
+          <div className="flex justify-end">
+            <SiteButton
+              isLoading={pending}
+              type="submit"
+              className="w-full sm:w-auto"
+              data-testid="save-button"
+            >
+              Enregistrer
+            </SiteButton>
           </div>
-        </Disclosure.Panel>
-      </Disclosure>
+        </div>
+      </div>
     </div>
   )
 }

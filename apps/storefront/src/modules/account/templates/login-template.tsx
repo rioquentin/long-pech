@@ -1,25 +1,24 @@
 "use client"
 
-import { useState } from "react"
-
-import Register from "@modules/account/components/register"
 import Login from "@modules/account/components/login"
+import Register from "@modules/account/components/register"
 
 export enum LOGIN_VIEW {
   SIGN_IN = "sign-in",
   REGISTER = "register",
 }
 
+/**
+ * Account page for visitors: sign in on the left, create an account on the
+ * right (stacked on phones).
+ */
 const LoginTemplate = () => {
-  const [currentView, setCurrentView] = useState("sign-in")
-
   return (
-    <div className="w-full flex justify-start px-8 py-8">
-      {currentView === "sign-in" ? (
-        <Login setCurrentView={setCurrentView} />
-      ) : (
-        <Register setCurrentView={setCurrentView} />
-      )}
+    <div className="grid gap-y-16 lg:grid-cols-2 lg:gap-x-20">
+      <Login />
+      <div className="border-t border-pierre pt-16 lg:border-l lg:border-t-0 lg:pl-20 lg:pt-0">
+        <Register />
+      </div>
     </div>
   )
 }

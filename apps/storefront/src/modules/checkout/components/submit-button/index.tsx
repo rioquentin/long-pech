@@ -1,13 +1,15 @@
 "use client"
 
-import { Button } from "@modules/common/components/ui"
 import React from "react"
 import { useFormStatus } from "react-dom"
 
+import SiteButton from "@modules/common/components/site-button"
+
+/** Submit button of a form, busy while the form's action runs. */
 export function SubmitButton({
   children,
   variant = "primary",
-  size = "medium",
+  size: _size,
   className,
   "data-testid": dataTestId,
 }: {
@@ -20,15 +22,20 @@ export function SubmitButton({
   const { pending } = useFormStatus()
 
   return (
-    <Button
-      size={size}
-      className={className}
+    <SiteButton
       type="submit"
       isLoading={pending}
-      variant={variant || "primary"}
+      variant={
+        variant === "secondary"
+          ? "secondary"
+          : variant === "transparent"
+          ? "ghost"
+          : "primary"
+      }
+      className={className}
       data-testid={dataTestId}
     >
       {children}
-    </Button>
+    </SiteButton>
   )
 }

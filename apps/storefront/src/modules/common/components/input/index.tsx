@@ -1,5 +1,4 @@
-import { Label } from "@modules/common/components/ui"
-import React, { useEffect, useImperativeHandle, useState } from "react"
+import React, { useImperativeHandle, useState } from "react"
 
 import Eye from "@modules/common/icons/eye"
 import EyeOff from "@modules/common/icons/eye-off"
@@ -15,52 +14,72 @@ type InputProps = Omit<
   topLabel?: string
 }
 
+/**
+ * Text field of the site's forms: the label in small capitals above the
+ * field, a square field on the cream background, a show/hide toggle for
+ * passwords.
+ */
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ type, name, label, touched: _touched, required, topLabel, ...props }, ref) => {
+  (
+    {
+      type,
+      name,
+      label,
+      touched: _touched,
+      errors: _errors,
+      required,
+      topLabel,
+      id,
+      ...props
+    },
+    ref
+  ) => {
     const inputRef = React.useRef<HTMLInputElement>(null)
     const [showPassword, setShowPassword] = useState(false)
-    const [inputType, setInputType] = useState(type)
-
-    useEffect(() => {
-      if (type === "password" && showPassword) {
-        setInputType("text")
-      }
-
-      if (type === "password" && !showPassword) {
-        setInputType("password")
-      }
-    }, [type, showPassword])
+    const inputType =
+      type === "password" ? (showPassword ? "text" : "password") : type
+    const fieldId = id ?? name
 
     useImperativeHandle(ref, () => inputRef.current!)
 
     return (
-      <div className="flex flex-col w-full">
+      <div className="flex w-full flex-col font-text">
         {topLabel && (
-          <Label className="mb-2 txt-compact-medium-plus">{topLabel}</Label>
+          <span className="mb-2 font-display text-[1.05rem] text-encre">
+            {topLabel}
+          </span>
         )}
-        <div className="flex relative z-0 w-full txt-compact-medium">
+        <label
+          htmlFor={fieldId}
+          className="text-[11px] font-semibold uppercase tracking-[0.16em] text-encre-2"
+        >
+          {label}
+          {required ? (
+            <span className="ml-1 text-brique" aria-hidden="true">
+              *
+            </span>
+          ) : null}
+        </label>
+        <div className="relative mt-2">
           <input
+            id={fieldId}
             type={inputType}
             name={name}
-            placeholder=" "
             required={required}
-            className="pt-4 pb-1 block w-full h-11 px-4 mt-0 bg-ui-bg-field border rounded-md appearance-none focus:outline-hidden focus:ring-0 focus:shadow-borders-interactive-with-active border-ui-border-base hover:bg-ui-bg-field-hover"
+            className="h-12 w-full appearance-none border border-pierre bg-craie px-4 text-[15px] text-encre outline-none transition-colors hover:border-encre/50 focus:border-encre"
             {...props}
             ref={inputRef}
           />
-          <label
-            htmlFor={name}
-            onClick={() => inputRef.current?.focus()}
-            className="flex items-center justify-center mx-3 px-1 transition-all absolute duration-300 top-3 -z-1 origin-0 text-ui-fg-subtle"
-          >
-            {label}
-            {required && <span className="text-rose-500">*</span>}
-          </label>
           {type === "password" && (
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="text-ui-fg-subtle px-4 focus:outline-hidden transition-all duration-150 outline-hidden focus:text-ui-fg-base absolute right-0 top-3"
+              aria-label={
+                showPassword
+                  ? "Masquer le mot de passe"
+                  : "Afficher le mot de passe"
+              }
+              className="absolute right-0 top-0 grid h-12 w-12 place-items-center text-encre-2 transition-colors hover:text-encre"
             >
               {showPassword ? <Eye /> : <EyeOff />}
             </button>

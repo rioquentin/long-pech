@@ -1,12 +1,15 @@
 "use client"
-import { createTransferRequest } from "@lib/data/orders"
-import { CheckCircleMiniSolid, XCircleSolid } from "@medusajs/icons"
-import { Heading, IconButton, Input, Text } from "@modules/common/components/ui"
-import { useActionState } from "react"
-// TODO: Re-add Toaster component when needed
-import { SubmitButton } from "@modules/checkout/components/submit-button"
-import { useEffect, useState } from "react"
 
+import { useActionState, useEffect, useState } from "react"
+
+import { createTransferRequest } from "@lib/data/orders"
+import { SubmitButton } from "@modules/checkout/components/submit-button"
+import Input from "@modules/common/components/input"
+
+/**
+ * Attach an order placed without being signed in to the account: Medusa
+ * sends a confirmation e-mail to the order's address.
+ */
 export default function TransferRequestForm() {
   const [showSuccess, setShowSuccess] = useState(false)
 
@@ -23,59 +26,55 @@ export default function TransferRequestForm() {
   }, [state.success, state.order])
 
   return (
-    <div className="flex flex-col gap-y-4 w-full">
-      <div className="grid sm:grid-cols-2 items-center gap-x-8 gap-y-4 w-full">
-        <div className="flex flex-col gap-y-1">
-          <Heading level="h3" className="text-sm! font-semibold text-neutral-950">
-            Order transfers
-          </Heading>
-          <p className="text-small-regular text-neutral-500">
-            Can&apos;t find the order you are looking for?
-            <br /> Connect an order to your account.
+    <section
+      aria-labelledby="transfer-title"
+      className="mt-14 border-t border-pierre pt-10 font-text"
+    >
+      <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
+        <div>
+          <h2 id="transfer-title" className="font-display text-[1.35rem]">
+            Rattacher une commande
+          </h2>
+          <p className="mt-2 text-[14.5px] leading-relaxed text-encre-2">
+            Une commande passée sans être connecté ? Rattachez-la à votre compte
+            avec son numéro.
           </p>
         </div>
-        <form
-          action={formAction}
-          className="flex flex-col gap-y-1 sm:items-end"
-        >
-          <div className="flex flex-col gap-y-2 w-full">
-            <Input className="w-full" name="order_id" placeholder="Order ID" />
-            <SubmitButton
-              variant="secondary"
-              size="small"
-              className="w-fit whitespace-nowrap self-end"
-            >
-              Request transfer
-            </SubmitButton>
-          </div>
+        <form action={formAction} className="flex flex-col gap-y-4">
+          <Input
+            label="Numéro de commande"
+            name="order_id"
+            id="transfer-order-id"
+            required
+          />
+          <SubmitButton variant="secondary" className="self-start">
+            Demander le rattachement
+          </SubmitButton>
         </form>
       </div>
       {!state.success && state.error && (
-        <Text className="text-base-regular text-rose-500 text-right">
-          {state.error}
-        </Text>
+        <p role="alert" className="mt-4 text-[14px] text-brique">
+          Cette commande n&apos;a pas pu être rattachée. Vérifiez le numéro.
+        </p>
       )}
       {showSuccess && (
-        <div className="flex justify-between p-4 bg-neutral-50 shadow-borders-base w-full self-stretch items-center">
-          <div className="flex gap-x-2 items-center">
-            <CheckCircleMiniSolid className="w-4 h-4 text-emerald-500" />
-            <div className="flex flex-col gap-y-1">
-              <Text className="text-medim-pl text-neutral-950">
-                Transfer for order {state.order?.id} requested
-              </Text>
-              <Text className="text-base-regular text-neutral-600">
-                Transfer request email sent to {state.order?.email}
-              </Text>
-            </div>
-          </div>
-          <IconButton
-            className="h-fit"
+        <div
+          role="status"
+          className="mt-6 flex items-start justify-between gap-x-6 border border-pierre bg-calcaire/60 px-5 py-4"
+        >
+          <p className="text-[14.5px] text-encre">
+            Demande envoyée. Un e-mail de confirmation est parti à{" "}
+            <strong>{state.order?.email}</strong>.
+          </p>
+          <button
+            type="button"
             onClick={() => setShowSuccess(false)}
+            className="text-[12px] font-semibold uppercase tracking-[0.14em] text-encre-2 hover:text-brique"
           >
-            <XCircleSolid className="w-4 h-4 text-neutral-500" />
-          </IconButton>
+            Fermer
+          </button>
         </div>
       )}
-    </div>
+    </section>
   )
 }
