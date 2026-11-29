@@ -420,10 +420,10 @@ const toUcpCheckoutBody = async (request: Request, cart: HttpTypes.StoreCart) =>
         }
       : undefined,
     links: [
-      { type: "terms_of_service", url: `${base}/terms` },
-      { type: "privacy_policy", url: `${base}/privacy` },
-      { type: "refund_policy", url: `${base}/returns` },
-      { type: "shipping_policy", url: `${base}/shipping` },
+      { type: "terms_of_service", url: `${base}/cgv` },
+      { type: "privacy_policy", url: `${base}/confidentialite` },
+      { type: "refund_policy", url: `${base}/cgv#retractation` },
+      { type: "shipping_policy", url: `${base}/livraison` },
     ],
     order: order
       ? { id: order.id, permalink_url: `${base}/order/${order.id}/confirmed` }

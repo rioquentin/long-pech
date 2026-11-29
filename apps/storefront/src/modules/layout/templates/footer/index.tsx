@@ -13,10 +13,10 @@ const DOMAIN_LINKS: FooterLink[] = [
 ]
 
 const INFO_LINKS: FooterLink[] = [
-  { href: "/shipping", label: "Livraison" },
-  { href: "/returns", label: "Retours et rétractation" },
-  { href: "/terms", label: "Conditions générales de vente" },
-  { href: "/privacy", label: "Confidentialité" },
+  { href: "/livraison", label: "Livraison" },
+  { href: "/cgv#retractation", label: "Retours et rétractation" },
+  { href: "/cgv", label: "Conditions générales de vente" },
+  { href: "/confidentialite", label: "Confidentialité" },
   { href: "/mentions-legales", label: "Mentions légales" },
 ]
 

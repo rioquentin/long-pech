@@ -68,10 +68,10 @@ ${variantRows.join("\n")}
 
 ## Policies
 
-- [Shipping information](${base}/shipping)
-- [Return policy](${base}/returns)
-- [Terms of service](${base}/terms)
-- [Privacy policy](${base}/privacy)
+- [Shipping information](${base}/livraison)
+- [Return policy](${base}/cgv#retractation)
+- [Terms of service](${base}/cgv)
+- [Privacy policy](${base}/confidentialite)
 - [Contact](${base}/contact)
 `
 }

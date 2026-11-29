@@ -25,6 +25,31 @@ const nextConfig = {
       },
     ]
   },
+  // The starter's English policy URLs moved to French ones.
+  async redirects() {
+    return [
+      {
+        source: "/:countryCode/terms",
+        destination: "/:countryCode/cgv",
+        permanent: true,
+      },
+      {
+        source: "/:countryCode/privacy",
+        destination: "/:countryCode/confidentialite",
+        permanent: true,
+      },
+      {
+        source: "/:countryCode/shipping",
+        destination: "/:countryCode/livraison",
+        permanent: true,
+      },
+      {
+        source: "/:countryCode/returns",
+        destination: "/:countryCode/cgv#retractation",
+        permanent: true,
+      },
+    ]
+  },
   async rewrites() {
     return {
       beforeFiles: [

@@ -1,0 +1,35 @@
+# À compléter par le domaine
+
+Informations manquantes, affichées telles quelles sur le site dans un encadré « À compléter » tant qu'elles ne sont pas fournies. À rassembler avant la mise en ligne.
+
+## Mentions légales (`/mentions-legales`)
+
+- Capital social et numéro RCS de l'EARL Bastide.
+- Numéro de TVA intracommunautaire.
+- Nom du directeur ou de la directrice de la publication.
+- Hébergeur du site et de la boutique : nom, adresse, téléphone.
+- Crédits des photos du domaine, quand elles remplaceront la photo provisoire.
+
+## Conditions générales de vente (`/cgv`)
+
+- Médiateur de la consommation choisi par le domaine : nom, adresse, site (obligatoire, article L. 612-1 du Code de la consommation).
+- Relecture des CGV par le domaine, idéalement par un juriste : le texte a été rédigé par le développement, ce n'est pas un avis juridique.
+
+## Confidentialité (`/confidentialite`)
+
+- Transporteur retenu.
+- Hébergeur (nom et pays).
+- Prestataire d'envoi des e-mails de commande (nom et pays).
+
+## Livraison (`/livraison`)
+
+- Transporteur retenu, livraison ou non en Corse.
+- Grille des tarifs par carton (1, 3, 6, 12 bouteilles).
+- Délai de préparation au domaine et délai de transport.
+- Horaires de retrait au domaine et tarif éventuel.
+
+## Ailleurs sur le site
+
+- Horaires du caveau (section « Venir au domaine »).
+- Année de la reprise du domaine par Marius (section famille).
+- Prix des vins et photos des bouteilles.
