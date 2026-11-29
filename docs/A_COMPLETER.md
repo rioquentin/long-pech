@@ -28,6 +28,12 @@ Informations manquantes, affichées telles quelles sur le site dans un encadré 
 - Délai de préparation au domaine et délai de transport.
 - Horaires de retrait au domaine et tarif éventuel.
 
+## Le domaine (`/domaine`)
+
+- Prénoms et rôles des membres de l'équipe.
+- Certification HVE niveau 3 : année d'obtention (et confirmation qu'elle est toujours valide), pratiques concrètes à citer (enherbement, haies…).
+- Facultatif : exposition de chaque versant et cépages plantés, pour enrichir la coupe de la colline.
+
 ## Ailleurs sur le site
 
 - Horaires du caveau (section « Venir au domaine »).
