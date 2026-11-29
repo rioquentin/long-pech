@@ -6,9 +6,9 @@ import { useState } from "react"
 /**
  * - `full`: at the top of the page, the whole bar.
  * - `hidden`: scrolling down, the bar gets out of the way.
- * - `compact`: scrolling back up, a slim bar with the wordmark and the cart.
+ * - `floating`: scrolling back up, the whole bar over a translucent background.
  */
-export type NavMode = "full" | "compact" | "hidden"
+export type NavMode = "full" | "floating" | "hidden"
 
 /** Below this scroll offset the full bar is always shown. */
 const TOP_ZONE = 24
@@ -32,12 +32,12 @@ export function useNavMode(): [NavMode, () => void] {
     } else if (delta > DOWN_TOLERANCE && current > HIDE_AFTER) {
       setMode("hidden")
     } else if (delta < -UP_TOLERANCE) {
-      setMode("compact")
+      setMode("floating")
     }
   })
 
   const reveal = () =>
-    setMode((current) => (current === "hidden" ? "compact" : current))
+    setMode((current) => (current === "hidden" ? "floating" : current))
 
   return [mode, reveal]
 }

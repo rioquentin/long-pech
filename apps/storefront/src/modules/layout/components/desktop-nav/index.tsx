@@ -23,10 +23,9 @@ const NAV_LINKS = [
   { href: "/visites", label: "Visites" },
 ] as const
 
-/** Height of the full desktop bar, without the ridge band. */
+/** Height of the desktop bar, without the ridge band. */
 export const DESKTOP_NAV_HEIGHT = 76
 const FULL_HEIGHT = DESKTOP_NAV_HEIGHT
-const COMPACT_HEIGHT = 52
 const EASE_OUT = [0.22, 1, 0.36, 1] as const
 
 type DesktopNavProps = {
@@ -36,8 +35,8 @@ type DesktopNavProps = {
 
 /**
  * Desktop navigation: an editorial masthead whose bottom border is the real
- * Long Pech ridge. It hides while scrolling down and comes back compact on the
- * way up. Below the `lg` breakpoint it renders nothing (mobile has its own nav).
+ * Long Pech ridge. It hides while scrolling down and comes back whole on the
+ * way up, over a translucent background. Below the `lg` breakpoint it renders nothing (mobile has its own nav).
  */
 export default function DesktopNav({ search, cart }: DesktopNavProps) {
   const [mode, reveal] = useNavMode()
@@ -45,7 +44,7 @@ export default function DesktopNav({ search, cart }: DesktopNavProps) {
   const headerRef = useRef<HTMLElement>(null)
   const [markerAt, setMarkerAt] = useState(DOMAIN_FRACTION)
 
-  const compact = mode === "compact"
+  const floating = mode === "floating"
   const hidden = mode === "hidden"
 
   // The bar's background. It is applied to the bar and to the ridge band, which
@@ -53,7 +52,7 @@ export default function DesktopNav({ search, cart }: DesktopNavProps) {
   const surface = cn(
     "transition-[background-color,backdrop-filter] duration-300",
     "bg-grain",
-    compact ? "bg-craie/85 backdrop-blur-md" : "bg-craie"
+    floating ? "bg-craie/85 backdrop-blur-md" : "bg-craie"
   )
 
   // The ridge marker follows whichever link or button is hovered or focused.
@@ -74,9 +73,6 @@ export default function DesktopNav({ search, cart }: DesktopNavProps) {
   const slide = reduceMotion
     ? { duration: 0 }
     : { duration: 0.45, ease: EASE_OUT, delay: hidden ? 0.18 : 0 }
-  const resize = reduceMotion
-    ? { duration: 0 }
-    : { duration: 0.35, ease: EASE_OUT }
 
   return (
     <>
@@ -110,33 +106,23 @@ export default function DesktopNav({ search, cart }: DesktopNavProps) {
         onBlur={restMarker}
       >
         <div className={surface}>
-          <motion.div
+          <div
             className="content-container grid grid-cols-[1fr_auto_1fr] items-center"
-            initial={false}
-            animate={{ height: compact ? COMPACT_HEIGHT : FULL_HEIGHT }}
-            transition={resize}
+            style={{ height: FULL_HEIGHT }}
           >
             <nav aria-label="Navigation principale">
-              <motion.ul
-                className="flex items-center gap-x-8"
-                initial={false}
-                animate={{ opacity: compact ? 0 : 1 }}
-                transition={resize}
-                style={{ pointerEvents: compact ? "none" : "auto" }}
-                aria-hidden={compact}
-              >
+              <ul className="flex items-center gap-x-8">
                 {NAV_LINKS.map((link) => (
                   <li key={link.href}>
                     <LocalizedClientLink
                       href={link.href}
-                      tabIndex={compact ? -1 : undefined}
                       className="text-[11px] font-semibold uppercase tracking-[0.18em] text-encre-2 transition-colors hover:text-encre focus-visible:text-encre focus-visible:outline-none"
                     >
                       {link.label}
                     </LocalizedClientLink>
                   </li>
                 ))}
-              </motion.ul>
+              </ul>
             </nav>
 
             <div className="flex flex-col items-center">
@@ -144,54 +130,24 @@ export default function DesktopNav({ search, cart }: DesktopNavProps) {
                 href="/"
                 className="font-display leading-none text-encre focus-visible:outline-none"
               >
-                <motion.span
-                  className="block"
-                  initial={false}
-                  animate={{ fontSize: compact ? "19px" : "24px" }}
-                  transition={resize}
-                >
-                  Domaine de Long-Pech
-                </motion.span>
+                <span className="block text-[24px]">Domaine de Long-Pech</span>
               </LocalizedClientLink>
-              <motion.p
-                className="overflow-hidden whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.22em] text-encre-2"
-                initial={false}
-                animate={{
-                  opacity: compact ? 0 : 1,
-                  height: compact ? 0 : "auto",
-                  marginTop: compact ? 0 : 6,
-                }}
-                transition={resize}
-              >
+              <p className="mt-1.5 whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.22em] text-encre-2">
                 Lisle-sur-Tarn · AOP Gaillac · 43°53′ N 1°45′ E
-              </motion.p>
+              </p>
             </div>
 
             <div className="flex items-center justify-end gap-x-7">
-              <span
-                aria-hidden={compact}
-                inert={compact}
-                className={cn(
-                  "transition-opacity duration-300",
-                  compact && "pointer-events-none opacity-0"
-                )}
-              >
-                {search}
-              </span>
+              {search}
               <LocalizedClientLink
                 href="/account"
-                tabIndex={compact ? -1 : undefined}
-                aria-hidden={compact}
-                className={cn(
-                  "text-[11px] font-semibold uppercase tracking-[0.18em] text-encre-2 transition-[color,opacity] duration-300 hover:text-encre focus-visible:text-encre focus-visible:outline-none",
-                  compact && "pointer-events-none opacity-0"
-                )}
+                className="text-[11px] font-semibold uppercase tracking-[0.18em] text-encre-2 transition-colors hover:text-encre focus-visible:text-encre focus-visible:outline-none"
               >
                 Compte
               </LocalizedClientLink>
               {cart}
             </div>
-          </motion.div>
+          </div>
         </div>
 
         <RidgeLine
