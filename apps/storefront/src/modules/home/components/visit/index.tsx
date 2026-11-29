@@ -1,4 +1,6 @@
-import { DOMAIN_CONTACT, VISIT_OFFERS } from "./content"
+import { DOMAIN_CONTACT } from "@lib/domain"
+
+import { VISIT_OFFERS } from "./content"
 import { VISIT_MAP } from "./map-data"
 import VisitMap from "./visit-map"
 
