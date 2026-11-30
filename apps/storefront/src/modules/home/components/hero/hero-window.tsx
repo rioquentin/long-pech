@@ -1,6 +1,12 @@
 "use client"
 
-import { motion, useScroll, useTransform, type MotionValue } from "motion/react"
+import {
+  motion,
+  useMotionValueEvent,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from "motion/react"
 import { useReducedMotion } from "@lib/hooks/use-reduced-motion"
 import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
@@ -126,6 +132,15 @@ function useElementHeight(
   return height
 }
 
+/** Distance between torn outline points on phones (4 px on desktop). */
+const MOBILE_OUTLINE_STEP = 9
+/** Smallest scroll progress change worth re-cutting the print for. */
+const MIN_PROGRESS_STEP = 0.002
+
+/** The print's shadows, as stacked drop-shadow filters. */
+const PRINT_SHADOW =
+  "[filter:drop-shadow(0_0_0.6px_rgb(29_42_58/0.45))_drop-shadow(0_1px_1px_rgb(29_42_58/0.3))_drop-shadow(3px_10px_14px_rgb(29_42_58/0.28))_drop-shadow(8px_26px_36px_rgb(29_42_58/0.16))]"
+
 /** Where the print's sides end up once fully open: just past the viewport. */
 const OPEN_INSET = -40
 /** The print is laid slightly askew, as by hand, and straightens as it opens. */
@@ -167,18 +182,30 @@ function useTornPrint(
     }
 
     let size = { width: image.clientWidth, height: image.clientHeight }
+    let lastProgress = Number.NaN
+    // Re-cutting a full-screen polygon is a repaint: skip changes too small to see.
+    const update = (p: number) => {
+      if (Math.abs(p - lastProgress) < MIN_PROGRESS_STEP) {
+        return
+      }
+      apply(p)
+    }
     const apply = (p: number) => {
+      lastProgress = p
       const open = animate
         ? easeInOutCubic(Math.min(1, Math.max(0, p / OPEN_UNTIL)))
         : 0
       const start = windowInsets(size.width, isDesktop, mobileTextHeight)
       const inset = (from: number) => from + (OPEN_INSET - from) * open
-      const clips = tornPrintClips({
-        left: inset(start.left),
-        top: inset(start.top),
-        right: size.width - inset(start.right),
-        bottom: size.height - inset(start.bottom),
-      })
+      const clips = tornPrintClips(
+        {
+          left: inset(start.left),
+          top: inset(start.top),
+          right: size.width - inset(start.right),
+          bottom: size.height - inset(start.bottom),
+        },
+        isDesktop ? undefined : MOBILE_OUTLINE_STEP
+      )
       paper.style.clipPath = clips.paper
       image.style.clipPath = clips.image
     }
@@ -191,7 +218,7 @@ function useTornPrint(
       apply(progress.get())
     })
     observer.observe(image)
-    const unsubscribe = progress.on("change", apply)
+    const unsubscribe = progress.on("change", update)
     apply(progress.get())
 
     return () => {
@@ -250,6 +277,12 @@ export default function HeroWindow({ content }: { content: HeroContent }) {
   const closingOpacity = useTransform(scrollYProgress, [0.72, 0.92], [0, 1])
   const closingY = useTransform(scrollYProgress, [0.72, 0.92], [24, 0])
 
+  // Phones: the stacked shadow filters are repainted over the whole screen on
+  // every frame while the print opens, which stutters. They are shown only
+  // while the print rests on the page.
+  const [atRest, setAtRest] = useState(true)
+  useMotionValueEvent(scrollYProgress, "change", (p) => setAtRest(p < 0.01))
+
   return (
     <section
       ref={sectionRef}
@@ -266,7 +299,10 @@ export default function HeroWindow({ content }: { content: HeroContent }) {
           shadow on it. The white layer is the paper's core around the image.
         */}
         <motion.div
-          className="absolute inset-0 [filter:drop-shadow(0_0_0.6px_rgb(29_42_58/0.45))_drop-shadow(0_1px_1px_rgb(29_42_58/0.3))_drop-shadow(3px_10px_14px_rgb(29_42_58/0.28))_drop-shadow(8px_26px_36px_rgb(29_42_58/0.16))]"
+          className={cn(
+            "absolute inset-0",
+            (atRest || !animate || isDesktop) && PRINT_SHADOW
+          )}
           style={{ rotate: animate ? printTilt : PRINT_TILT_DEG }}
         >
           <div

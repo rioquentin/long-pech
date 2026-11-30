@@ -64,9 +64,9 @@ function fibres(x: number, seed: number): number {
   return (facetNoise(x / 3, seed + 13) - 0.5) * 2
 }
 
-/** Evenly spaced values from `from` to `to` (either direction), about `STEP` apart. */
-function range(from: number, to: number): number[] {
-  const count = Math.max(1, Math.ceil(Math.abs(to - from) / STEP))
+/** Evenly spaced values from `from` to `to` (either direction), about `step` apart. */
+function range(from: number, to: number, step: number): number[] {
+  const count = Math.max(1, Math.ceil(Math.abs(to - from) / step))
   return Array.from(
     { length: count + 1 },
     (_, i) => from + ((to - from) * i) / count
@@ -81,7 +81,8 @@ type Point = [number, number]
  */
 function tornOutline(
   rect: Rect,
-  inward: (coordinate: number, seed: number) => number
+  inward: (coordinate: number, seed: number) => number,
+  step: number
 ): Point[] {
   const r = Math.max(
     0,
@@ -114,19 +115,19 @@ function tornOutline(
 
   const { left: l, top: t, right: rt, bottom: b } = rect
 
-  for (const x of range(l + r, rt - r)) {
+  for (const x of range(l + r, rt - r, step)) {
     points.push([x, t + inward(x, 1)])
   }
   corner(rt - r, t + r, -Math.PI / 2, inward(rt - r, 1), inward(t + r, 2))
-  for (const y of range(t + r, b - r)) {
+  for (const y of range(t + r, b - r, step)) {
     points.push([rt - inward(y, 2), y])
   }
   corner(rt - r, b - r, 0, inward(b - r, 2), inward(rt - r, 3))
-  for (const x of range(rt - r, l + r)) {
+  for (const x of range(rt - r, l + r, step)) {
     points.push([x, b - inward(x, 3)])
   }
   corner(l + r, b - r, Math.PI / 2, inward(l + r, 3), inward(b - r, 4))
-  for (const y of range(b - r, t + r)) {
+  for (const y of range(b - r, t + r, step)) {
     points.push([l + inward(y, 4), y])
   }
   corner(l + r, t + r, Math.PI, inward(t + r, 4), inward(l + r, 1))
@@ -145,11 +146,16 @@ function toPolygon(points: Point[]): string {
  * `paper` is the whole torn piece (white core included), `image` the printed
  * area inside it.
  */
-export function tornPrintClips(rect: Rect): { paper: string; image: string } {
+export function tornPrintClips(
+  rect: Rect,
+  /** Distance between outline points: larger is cheaper to paint (phones). */
+  step = STEP
+): { paper: string; image: string } {
   const paper = tornOutline(
     rect,
-    (x, seed) => imageEdge(x, seed) - coreWidth(x, seed) + fibres(x, seed)
+    (x, seed) => imageEdge(x, seed) - coreWidth(x, seed) + fibres(x, seed),
+    step
   )
-  const image = tornOutline(rect, imageEdge)
+  const image = tornOutline(rect, imageEdge, step)
   return { paper: toPolygon(paper), image: toPolygon(image) }
 }
