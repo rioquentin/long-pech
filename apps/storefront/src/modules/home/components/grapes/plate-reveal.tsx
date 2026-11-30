@@ -1,13 +1,18 @@
 "use client"
 
-import { motion } from "motion/react"
+import { motion, useScroll, useTransform } from "motion/react"
+import { useRef, type ReactNode } from "react"
+
 import { useReducedMotion } from "@lib/hooks/use-reduced-motion"
-import type { ReactNode } from "react"
+
+/** How far (px) a plate drifts against the scroll, for a bit of depth. */
+const DRIFT = 26
 
 /**
- * Lifts a grape plate into place when it scrolls into view, one after the
- * other along the row. With reduced motion it appears at once. The same
- * element is rendered either way, so server and client HTML match.
+ * Lifts a grape plate into place when it comes into view, one after the
+ * other along the row, then lets it drift slightly slower than the page
+ * (parallax). With reduced motion it appears at once and stays still. The
+ * same elements are rendered either way, so server and client HTML match.
  */
 export default function PlateReveal({
   index,
@@ -16,9 +21,17 @@ export default function PlateReveal({
   index: number
   children: ReactNode
 }) {
+  const ref = useRef<HTMLDivElement>(null)
   const reduceMotion = useReducedMotion()
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  })
+  const drift = useTransform(scrollYProgress, [0, 1], [DRIFT, -DRIFT])
+
   return (
     <motion.div
+      ref={ref}
       initial={{ opacity: 0, y: 28 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -15% 0px" }}
@@ -29,7 +42,9 @@ export default function PlateReveal({
       }
       className="flex h-full items-end justify-center"
     >
-      {children}
+      <motion.div style={{ y: reduceMotion ? 0 : drift }}>
+        {children}
+      </motion.div>
     </motion.div>
   )
 }

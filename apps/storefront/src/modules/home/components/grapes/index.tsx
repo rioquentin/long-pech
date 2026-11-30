@@ -121,11 +121,18 @@ export default async function Grapes({ countryCode }: { countryCode: string }) {
           </p>
         </header>
 
-        <ul className="mt-20 grid gap-x-10 gap-y-20 sm:grid-cols-2 lg:mt-32 lg:grid-cols-4 lg:gap-x-14">
+        <p className="mt-12 text-[11px] font-semibold uppercase tracking-[0.16em] text-encre-2 sm:hidden">
+          Faites glisser →
+        </p>
+        {/* A row to swipe through on phones, a grid from `sm`. */}
+        <ul className="no-scrollbar -mx-6 mt-5 flex snap-x snap-mandatory gap-x-6 overflow-x-auto px-6 pb-2 sm:mx-0 sm:mt-20 sm:grid sm:grid-cols-2 sm:gap-x-10 sm:gap-y-20 sm:overflow-visible sm:px-0 lg:mt-32 lg:grid-cols-4 lg:gap-x-14">
           {withPlate.map((grape, index) => (
-            <li key={grape.variety} className="flex flex-col">
+            <li
+              key={grape.variety}
+              className="flex w-[80%] shrink-0 snap-start flex-col sm:w-auto"
+            >
               {grape.plate && (
-                <div className="mb-10 h-[300px] lg:h-[340px]">
+                <div className="mb-10 h-[260px] sm:h-[300px] lg:h-[340px]">
                   <PlateReveal index={index}>
                     <Image
                       src={grape.plate.src}
@@ -133,7 +140,7 @@ export default async function Grapes({ countryCode }: { countryCode: string }) {
                       height={grape.plate.height}
                       alt={`Grappe et feuille de ${grape.variety.toLowerCase()}, planche de l'Ampélographie de Viala et Vermorel`}
                       sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 90vw"
-                      className="mx-auto h-[300px] w-auto object-contain lg:h-[340px]"
+                      className="mx-auto h-[260px] w-auto object-contain sm:h-[300px] lg:h-[340px]"
                     />
                   </PlateReveal>
                 </div>

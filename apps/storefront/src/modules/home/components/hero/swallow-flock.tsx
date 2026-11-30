@@ -37,6 +37,14 @@ const FLOCK: Bird[] = [
   { x: 0.38, y: 0.03, size: 70, rotate: -18, climb: 180 },
 ]
 
+/** A few small birds for phones, beside the hero's main button. */
+export const MOBILE_FLOCK: Bird[] = [
+  { x: 0.2, y: 0.85, size: 10, rotate: -20, climb: 14 },
+  { x: 0.5, y: 0.6, size: 13, rotate: -40, mirror: true, climb: 22 },
+  { x: 0.74, y: 0.36, size: 17, rotate: -12, climb: 30 },
+  { x: 0.92, y: 0.1, size: 22, rotate: -34, climb: 40 },
+]
+
 function FlockBird({
   bird,
   progress,
@@ -82,17 +90,20 @@ function FlockBird({
 export default function SwallowFlock({
   progress,
   animate,
+  birds = FLOCK,
   className,
   style,
 }: {
   progress: MotionValue<number>
   animate: boolean
+  /** The birds to draw; the tall margin flock by default. */
+  birds?: Bird[]
   className?: string
   style?: React.ComponentProps<typeof motion.div>["style"]
 }) {
   return (
     <motion.div aria-hidden="true" className={className} style={style}>
-      {FLOCK.map((bird) => (
+      {birds.map((bird) => (
         <FlockBird
           key={`${bird.x}-${bird.y}`}
           bird={bird}
