@@ -73,6 +73,8 @@ pnpm exec tsc --noEmit                      # typecheck strict
 
 Installation sur une nouvelle machine : `pnpm install`, `pnpm db:up`, copier `apps/backend/.env.template` en `.env`, `pnpm exec medusa db:migrate` dans `apps/backend`, créer un admin, copier `apps/storefront/.env.template` en `.env.local` et y mettre la clé publishable (table `api_key`, ou admin > Settings > Publishable API Keys) dans `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY`.
 
+Tester sur un téléphone (même réseau) : mettre l'IP locale du PC dans `ALLOWED_DEV_ORIGINS` de `apps/storefront/.env.local` (Next 16 bloque sinon les ressources de dev venant d'une autre adresse), redémarrer le storefront, puis ouvrir `http://<IP du PC>:8000/fr` sur le téléphone. La recherche ne marche pas ainsi (le navigateur du téléphone appelle `localhost:9000`) ; le reste passe par le serveur Next.
+
 Compte admin local : `admin@long-pech.test`, mot de passe dans `apps/backend/.env` (`ADMIN_DEV_PASSWORD`).
 
 ## Contexte métier (à garder en tête, pas encore implémenté)
