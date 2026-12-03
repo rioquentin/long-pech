@@ -110,6 +110,7 @@ export default function WineProductTemplate({ wine }: { wine: WineProduct }) {
               <WinePurchase
                 product={product}
                 variantYears={wine.variantYears}
+                variantTiers={wine.variantTiers}
               />
               <p className="mt-3 text-[12px] text-encre-2">
                 L&apos;abus d&apos;alcool est dangereux pour la santé, à

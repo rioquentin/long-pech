@@ -31,6 +31,19 @@ const WINE_STORE_RELATIONS = [
   'variants.vintage',
 ]
 
+/**
+ * Carton price tiers (prices with a minimum quantity), requested as
+ * `fields=+variants.prices`. Only these fields are exposed: never price rules.
+ */
+const CARTON_PRICE_FIELDS = [
+  'variants.prices.amount',
+  'variants.prices.currency_code',
+  'variants.prices.min_quantity',
+  'variants.prices.max_quantity',
+  'variants.prices.price_list_id',
+  'variants.prices.rules_count',
+]
+
 function addRequestedWineFields(
   req: MedusaRequest,
   _res: MedusaResponse,
@@ -43,6 +56,9 @@ function addRequestedWineFields(
   const extra = WINE_STORE_RELATIONS.filter((relation) =>
     requested.includes(relation)
   ).map((relation) => `${relation}.*`)
+  if (requested.includes('variants.prices')) {
+    extra.push(...CARTON_PRICE_FIELDS)
+  }
   if (extra.length && req.queryConfig) {
     req.queryConfig.fields = [
       ...new Set([...req.queryConfig.fields, ...extra]),

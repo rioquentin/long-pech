@@ -49,6 +49,21 @@ export const getCacheOptions = async (
   return { tags: [`${cacheTag}`] }
 }
 
+/** How long catalogue data (products, prices, ranges) may be served from cache. */
+const CATALOG_REVALIDATE_SECONDS = 60
+
+/**
+ * Cache options for catalogue data: like `getCacheOptions`, but refreshed at
+ * least every minute, so price and product changes made in the admin show up
+ * without restarting the storefront.
+ */
+export const getCatalogCacheOptions = async (
+  tag: string
+): Promise<{ tags?: string[]; revalidate: number }> => ({
+  ...(await getCacheOptions(tag)),
+  revalidate: CATALOG_REVALIDATE_SECONDS,
+})
+
 // `sameSite: "lax"` rather than `"strict"`: the customer returns from a
 // redirect-based payment method (iDEAL, Bancontact, ...) via a cross-site
 // top-level navigation. A "strict" cookie is withheld on that navigation, so

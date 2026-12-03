@@ -5,6 +5,12 @@ import { useParams } from "next/navigation"
 import { useEffect, useMemo, useState, type FormEvent } from "react"
 
 import { addToCart } from "@lib/data/cart"
+import {
+  CARTON_SIZES,
+  discountPercent,
+  tierFor,
+  type CartonTier,
+} from "@lib/util/carton"
 import { notifyCartUpdated } from "@lib/util/cart-events"
 import { isVariantInStock } from "@lib/util/inventory"
 import { convertToLocale } from "@lib/util/money"
@@ -34,16 +40,19 @@ const defaultVariant = (product: HttpTypes.StoreProduct) =>
   product.variants?.find(isVariantInStock) ?? product.variants?.[0]
 
 /**
- * Purchase block of a cuvée: vintage and format, price per bottle, quantity in
- * bottles, add to cart. Cartons come with their own feature. Posts to the
- * cart route without JavaScript.
+ * Purchase block of a cuvée: vintage and format, carton (1, 3, 6 or 12
+ * bottles, cheaper per bottle as it grows), quantity in bottles, add to cart.
+ * The price shown is the cart's: the tier for the chosen quantity. Posts to
+ * the cart route without JavaScript.
  */
 export default function WinePurchase({
   product,
   variantYears,
+  variantTiers,
 }: {
   product: HttpTypes.StoreProduct
   variantYears: Record<string, number | null>
+  variantTiers: Record<string, CartonTier[]>
 }) {
   const countryCode = useParams().countryCode as string
   const { setYear } = useWineSelection()
@@ -66,10 +75,17 @@ export default function WinePurchase({
     sameOptions(keymapOf(candidate), selected)
   )
   const price = variant?.calculated_price
-  const unitPrice =
+  const basePrice =
     price?.calculated_amount != null && price.currency_code
       ? price.calculated_amount
       : null
+  const tiers = variant ? variantTiers[variant.id] ?? [] : []
+  const unitPrice =
+    basePrice == null ? null : tierFor(tiers, quantity)?.amount ?? basePrice
+  const discount =
+    unitPrice != null && basePrice != null
+      ? discountPercent(unitPrice, basePrice)
+      : 0
   const currency = price?.currency_code ?? ""
   const inStock = isVariantInStock(variant)
   const canBuy = !!variant && unitPrice != null && inStock
@@ -128,7 +144,10 @@ export default function WinePurchase({
     >
       <input type="hidden" name="product_id" value={product.id} />
       <input type="hidden" name="variant_id" value={variant?.id ?? ""} />
-      <input type="hidden" name="quantity" value={quantity} />
+      {/* Carton sizes post their own radio; other quantities this field. */}
+      {!(CARTON_SIZES as readonly number[]).includes(quantity) && (
+        <input type="hidden" name="quantity" value={quantity} />
+      )}
 
       <div className="divide-y divide-pierre">
         {options.map((option) => (
@@ -167,10 +186,78 @@ export default function WinePurchase({
           </fieldset>
         ))}
 
+        <fieldset className="px-6 py-4">
+          <legend className="float-left mb-3 w-full text-[11px] font-semibold uppercase tracking-[0.16em] text-encre-2">
+            Carton
+          </legend>
+          <div className="clear-left grid grid-cols-4 gap-2">
+            {CARTON_SIZES.map((size) => {
+              const active = quantity === size
+              const sizePrice =
+                basePrice == null
+                  ? null
+                  : tierFor(tiers, size)?.amount ?? basePrice
+              const sizeDiscount =
+                sizePrice != null && basePrice != null
+                  ? discountPercent(sizePrice, basePrice)
+                  : 0
+              return (
+                <label
+                  key={size}
+                  className={`flex cursor-pointer flex-col items-center border px-1 pb-2 pt-2.5 text-center transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-encre ${
+                    active
+                      ? "border-encre bg-encre text-craie"
+                      : "border-pierre text-encre hover:border-encre"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="quantity"
+                    value={size}
+                    checked={active}
+                    onChange={() => setQuantity(size)}
+                    className="sr-only"
+                  />
+                  <span className="font-display text-[1.375rem] leading-none tabular-nums">
+                    {size}
+                  </span>
+                  <span
+                    className={`mt-1 text-[11px] ${
+                      active ? "text-craie/75" : "text-encre-2"
+                    }`}
+                  >
+                    {size > 1 ? "bouteilles" : "bouteille"}
+                  </span>
+                  <span
+                    className={`mt-1.5 text-[11.5px] font-semibold tabular-nums ${
+                      sizeDiscount === 0
+                        ? "text-transparent"
+                        : active
+                        ? "text-craie"
+                        : "text-brique"
+                    }`}
+                    aria-hidden={sizeDiscount === 0}
+                  >
+                    {sizeDiscount > 0 ? `−${sizeDiscount} %` : "·"}
+                  </span>
+                </label>
+              )
+            })}
+          </div>
+        </fieldset>
+
         <div className="flex items-end justify-between gap-6 px-6 py-5">
           <div>
-            <p className="whitespace-nowrap font-display text-[1.5rem] leading-none tabular-nums text-encre sm:text-[1.75rem]">
-              {unitPrice != null ? money(unitPrice) : "Prix à venir"}
+            <p className="flex items-baseline gap-x-2.5 whitespace-nowrap">
+              <span className="font-display text-[1.5rem] leading-none tabular-nums text-encre sm:text-[1.75rem]">
+                {unitPrice != null ? money(unitPrice) : "Prix à venir"}
+              </span>
+              {discount > 0 && basePrice != null && (
+                <s className="text-[14px] tabular-nums text-encre-2">
+                  <span className="sr-only">au lieu de </span>
+                  {money(basePrice)}
+                </s>
+              )}
             </p>
             <p className="mt-2 text-[12px] text-encre-2">
               {unitPrice != null

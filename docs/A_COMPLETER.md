@@ -44,4 +44,24 @@ Informations manquantes, affichées telles quelles sur le site dans un encadré 
 
 - Horaires du caveau (section « Venir au domaine »).
 - Année de la reprise du domaine par Marius (section famille).
-- Prix des vins et photos des bouteilles.
+- Photos des bouteilles.
+
+## Prix des vins
+
+Les 13 cuvées ont des **prix provisoires** (TTC, à la bouteille), posés par `apps/backend/src/scripts/set-provisional-prices.ts`. Remises carton : −5 % dès 3 bouteilles, −10 % dès 6, −15 % dès 12, par vin (même cuvée, millésime et format). À remplacer par les vrais prix du domaine, dans l'admin (prix de la variante et ses paliers de quantité) ou en corrigeant le script puis en le relançant.
+
+| Cuvée | Prix provisoire |
+| --- | --- |
+| Jean-Gabriel | 22 € |
+| Michaël (vendange tardive) | 19 € |
+| Mon Occimore 1997 (50 cl) | 35 € |
+| Raphaël | 16 € |
+| La Boussole | 11,50 € |
+| Mathieu | 9,50 € |
+| Fraîcheur Perlé | 8,50 € |
+| Douceurs des Brumes | 10 € |
+| Méthode Ancestrale Brut | 12,50 € |
+| Miss Pink | 9,50 € |
+| L'Envol des Hirondelles Sauvignon | 7,50 € |
+| L'Envol des Hirondelles Colombard | 7 € |
+| L'Envol des Hirondelles Rosé | 7 € |

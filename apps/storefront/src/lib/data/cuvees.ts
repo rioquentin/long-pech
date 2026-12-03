@@ -3,7 +3,13 @@
 import { sdk } from "@lib/config"
 import { HttpTypes } from "@medusajs/types"
 
-import { getCacheOptions } from "./cookies"
+import {
+  cartonTiers,
+  type CartonTier,
+  type StoreTierPrice,
+} from "@lib/util/carton"
+
+import { getCatalogCacheOptions } from "./cookies"
 import { getRegion } from "./regions"
 
 /** Wine colours, as stored by the backend wine module. */
@@ -39,6 +45,7 @@ type StoreWineProduct = Omit<HttpTypes.StoreProduct, "variants"> & {
   variants:
     | (HttpTypes.StoreProductVariant & {
         vintage?: { year: number } | null
+        prices?: StoreTierPrice[]
       })[]
     | null
 }
@@ -142,7 +149,7 @@ export async function listCuveeRanges(
       fields:
         "id,title,handle,*collection,*variants.calculated_price,*cuvee,*cuvee.grapes,*cuvee.vintages",
     },
-    next: { ...(await getCacheOptions("products")) },
+    next: { ...(await getCatalogCacheOptions("products")) },
     cache: "force-cache",
   })
 
@@ -197,6 +204,8 @@ export type WineProduct = {
   vintages: WineVintage[]
   /** Vintage year of each variant, by variant id (null when not set). */
   variantYears: Record<string, number | null>
+  /** Carton price tiers of each variant, by variant id. */
+  variantTiers: Record<string, CartonTier[]>
   range: { handle: string; title: string; tagline: string | null } | null
   /** The other cuvées of the same range, as wine list lines. */
   siblings: CuveeLine[]
@@ -224,9 +233,9 @@ export async function getWineProduct(
       limit: 1,
       region_id: region.id,
       fields:
-        "*collection,*options,*options.values,*variants.options,*variants.calculated_price,+variants.inventory_quantity,*variants.vintage,*cuvee,*cuvee.grapes,*cuvee.vintages",
+        "*collection,*options,*options.values,*variants.options,*variants.calculated_price,+variants.prices,+variants.inventory_quantity,*variants.vintage,*cuvee,*cuvee.grapes,*cuvee.vintages",
     },
-    next: { ...(await getCacheOptions("products")) },
+    next: { ...(await getCatalogCacheOptions("products")) },
     cache: "force-cache",
   })
 
@@ -270,6 +279,12 @@ export async function getWineProduct(
       (product.variants ?? []).map((variant) => [
         variant.id,
         variant.vintage?.year ?? null,
+      ])
+    ),
+    variantTiers: Object.fromEntries(
+      (product.variants ?? []).map((variant) => [
+        variant.id,
+        cartonTiers(variant.prices, region.currency_code),
       ])
     ),
     range: collection
