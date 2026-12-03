@@ -6,7 +6,7 @@
  */
 
 /** Set once the visitor confirms they are of legal drinking age. */
-export const AGE_CONFIRMED_COOKIE = "lp_age_ok"
+export const AGE_CONFIRMED_COOKIE = "lp_adult"
 /** Set for the browser session when the visitor says they are under age. */
 export const AGE_REFUSED_COOKIE = "lp_age_refused"
 /** How long the confirmation is remembered: 12 months, below the CNIL's 13. */

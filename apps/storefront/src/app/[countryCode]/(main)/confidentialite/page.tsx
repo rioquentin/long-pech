@@ -27,7 +27,7 @@ const TOC = [
 /** Cookies the shop sets, all needed for it to work. */
 const COOKIES = [
   {
-    name: "lp_age_ok",
+    name: "lp_adult",
     purpose:
       "Retenir que vous avez confirmé avoir 18 ans ou plus, pour ne pas vous le redemander.",
     duration: "12 mois",
