@@ -3,9 +3,9 @@ import { listCartPaymentMethods } from "@lib/data/payment"
 import { HttpTypes } from "@medusajs/types"
 import Addresses from "@modules/checkout/components/addresses"
 import Payment from "@modules/checkout/components/payment"
-import Review from "@modules/checkout/components/review"
 import Shipping from "@modules/checkout/components/shipping"
 
+/** The three steps of the checkout: details, delivery, payment. */
 export default async function CheckoutForm({
   cart,
   customer,
@@ -17,22 +17,20 @@ export default async function CheckoutForm({
     return null
   }
 
-  const shippingMethods = await listCartShippingMethods(cart.id)
-  const paymentMethods = await listCartPaymentMethods(cart.region?.id ?? "")
+  const [shippingMethods, paymentMethods] = await Promise.all([
+    listCartShippingMethods(cart.id),
+    listCartPaymentMethods(cart.region?.id ?? ""),
+  ])
 
   if (!shippingMethods || !paymentMethods) {
     return null
   }
 
   return (
-    <div className="w-full grid grid-cols-1 gap-y-8">
+    <div className="flex w-full flex-col">
       <Addresses cart={cart} customer={customer} />
-
       <Shipping cart={cart} availableShippingMethods={shippingMethods} />
-
       <Payment cart={cart} availablePaymentMethods={paymentMethods} />
-
-      <Review cart={cart} />
     </div>
   )
 }

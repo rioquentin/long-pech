@@ -290,6 +290,18 @@ export async function submitPromotionForm(
   }
 }
 
+/**
+ * Records on the cart, then on the order, that the buyer certified being 18 or
+ * older and accepted the terms of sale, with the time. Only metadata changes,
+ * so the total and the payment session stay as they are.
+ */
+export async function recordCheckoutConsents() {
+  const now = new Date().toISOString()
+  await updateCart({
+    metadata: { age_confirmed_at: now, terms_accepted_at: now },
+  })
+}
+
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
@@ -307,7 +319,7 @@ function addressFromForm(
     first_name: field("first_name"),
     last_name: field("last_name"),
     address_1: field("address_1"),
-    address_2: "",
+    address_2: field("address_2") ?? "",
     company: field("company"),
     postal_code: field("postal_code"),
     city: field("city"),

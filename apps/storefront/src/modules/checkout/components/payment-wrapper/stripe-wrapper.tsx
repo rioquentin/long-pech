@@ -22,6 +22,20 @@ const StripeWrapper: React.FC<StripeWrapperProps> = ({
 }) => {
   const options: StripeElementsOptions = {
     clientSecret: paymentSession!.data?.client_secret as string | undefined,
+    locale: "fr",
+    // The site's ink, cream and brick on Stripe's card form.
+    appearance: {
+      theme: "stripe",
+      variables: {
+        colorPrimary: "#1d2a3a",
+        colorText: "#1d2a3a",
+        colorTextSecondary: "#4a5566",
+        colorDanger: "#a3432c",
+        colorBackground: "#fbf8f1",
+        borderRadius: "0px",
+        fontSizeBase: "15px",
+      },
+    },
   }
 
   if (!stripeKey) {

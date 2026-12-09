@@ -7,7 +7,8 @@ import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 export const metadata: Metadata = {
-  title: "Checkout",
+  title: "Commande | Domaine de Long-Pech",
+  robots: { index: false },
 }
 
 export default async function Checkout() {
@@ -20,11 +21,18 @@ export default async function Checkout() {
   const customer = await retrieveCustomer()
 
   return (
-    <div className="grid grid-cols-1 small:grid-cols-[1fr_416px] content-container gap-x-40 py-12">
-      <PaymentWrapper cart={cart}>
-        <CheckoutForm cart={cart} customer={customer} />
-      </PaymentWrapper>
-      <CheckoutSummary cart={cart} />
+    <div className="content-container pb-20 pt-10 lg:pt-14">
+      <h1 className="font-display text-[2.4rem] leading-tight lg:text-[3rem]">
+        Commande
+      </h1>
+      <div className="mt-8 grid grid-cols-1 gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_400px] xl:gap-x-24">
+        <PaymentWrapper cart={cart}>
+          <CheckoutForm cart={cart} customer={customer} />
+        </PaymentWrapper>
+        <div className="order-first lg:order-none">
+          <CheckoutSummary cart={cart} />
+        </div>
+      </div>
     </div>
   )
 }

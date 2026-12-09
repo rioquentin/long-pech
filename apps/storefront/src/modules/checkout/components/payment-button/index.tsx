@@ -1,210 +1,206 @@
 "use client"
 
-import { isAdyen, isManual, isStripeLike } from "@lib/constants"
-import { placeOrder } from "@lib/data/cart"
+import { isManual, isStripeLike } from "@lib/constants"
+import { placeOrder, recordCheckoutConsents } from "@lib/data/cart"
+import { convertToLocale } from "@lib/util/money"
+import { getPaymentErrorMessage } from "@lib/util/payment-error"
 import { HttpTypes } from "@medusajs/types"
-import { Button } from "@modules/common/components/ui"
+import SiteButton from "@modules/common/components/site-button"
 import { useElements, useStripe } from "@stripe/react-stripe-js"
 import { useParams } from "next/navigation"
-import React, { useState } from "react"
+import { useState } from "react"
+
 import ErrorMessage from "../error-message"
-import { getPaymentErrorMessage } from "@lib/util/payment-error"
-import AdyenPaymentButton from "./adyen-payment-button"
 
 type PaymentButtonProps = {
   cart: HttpTypes.StoreCart
+  /** True until the confirmations are ticked and the payment form filled. */
+  disabled: boolean
   "data-testid": string
 }
 
-const PaymentButton: React.FC<PaymentButtonProps> = ({
+const ORDER_FAILED = "La commande n’a pas pu être enregistrée"
+
+/**
+ * "Commander et payer": records the buyer's confirmations on the cart, takes
+ * the payment, then turns the cart into an order (which redirects to the
+ * confirmation page).
+ */
+const PaymentButton = ({
   cart,
+  disabled,
   "data-testid": dataTestId,
-}) => {
+}: PaymentButtonProps) => {
   const notReady =
-    !cart ||
     !cart.shipping_address ||
     !cart.billing_address ||
     !cart.email ||
     (cart.shipping_methods?.length ?? 0) < 1
+  const session = cart.payment_collection?.payment_sessions?.find(
+    (s) => s.status === "pending"
+  )
+  const label = `Commander et payer ${convertToLocale({
+    amount: cart.total ?? 0,
+    currency_code: cart.currency_code,
+    locale: "fr-FR",
+  })}`
 
-  const paymentSession = cart.payment_collection?.payment_sessions?.[0]
-
-  switch (true) {
-    case isStripeLike(paymentSession?.provider_id):
-      return (
-        <StripePaymentButton
-          notReady={notReady}
-          cart={cart}
-          data-testid={dataTestId}
-        />
-      )
-    case isAdyen(paymentSession?.provider_id):
-      return (
-        <AdyenPaymentButton
-          notReady={notReady}
-          cart={cart}
-          data-testid={dataTestId}
-        />
-      )
-    case isManual(paymentSession?.provider_id):
-      return (
-        <ManualTestPaymentButton notReady={notReady} data-testid={dataTestId} />
-      )
-    default:
-      return <Button disabled>Select a payment method</Button>
+  if (isStripeLike(session?.provider_id)) {
+    return (
+      <StripePaymentButton
+        cart={cart}
+        disabled={disabled || notReady}
+        label={label}
+        data-testid={dataTestId}
+      />
+    )
   }
+  if (isManual(session?.provider_id)) {
+    return (
+      <ManualPaymentButton
+        disabled={disabled || notReady}
+        label={label}
+        data-testid={dataTestId}
+      />
+    )
+  }
+  return (
+    <SiteButton disabled className="w-full sm:w-auto">
+      {label}
+    </SiteButton>
+  )
+}
+
+const completeOrder = async (setError: (message: string) => void) => {
+  await placeOrder().catch((err: Error) =>
+    setError(`${ORDER_FAILED} : ${err.message}`)
+  )
 }
 
 const StripePaymentButton = ({
   cart,
-  notReady,
+  disabled,
+  label,
   "data-testid": dataTestId,
 }: {
   cart: HttpTypes.StoreCart
-  notReady: boolean
-  "data-testid"?: string
+  disabled: boolean
+  label: string
+  "data-testid": string
 }) => {
   const [submitting, setSubmitting] = useState(false)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
-
-  const onPaymentCompleted = async () => {
-    await placeOrder()
-      .catch((err) => {
-        setErrorMessage(err.message)
-      })
-      .finally(() => {
-        setSubmitting(false)
-      })
-  }
-
+  const [error, setError] = useState<string | null>(null)
   const stripe = useStripe()
   const elements = useElements()
   const { countryCode } = useParams()
 
-  const disabled = !stripe || !elements ? true : false
-
   const handlePayment = async () => {
-    if (!stripe || !elements || !cart) {
+    if (!stripe || !elements) {
       return
     }
-
     setSubmitting(true)
-
-    await stripe
-      .confirmPayment({
-        elements,
-        confirmParams: {
-          return_url: `${window.location.origin}/api/payment-return?cart_id=${cart.id}&country_code=${countryCode}`,
-          payment_method_data: {
-            billing_details: {
-              name:
-                cart.billing_address?.first_name +
-                " " +
-                cart.billing_address?.last_name,
-              address: {
-                city: cart.billing_address?.city ?? undefined,
-                country: cart.billing_address?.country_code ?? undefined,
-                line1: cart.billing_address?.address_1 ?? undefined,
-                line2: cart.billing_address?.address_2 ?? undefined,
-                postal_code: cart.billing_address?.postal_code ?? undefined,
-                state: cart.billing_address?.province ?? undefined,
+    setError(null)
+    try {
+      await recordCheckoutConsents()
+      const billing = cart.billing_address
+      const { error: stripeError, paymentIntent } = await stripe.confirmPayment(
+        {
+          elements,
+          confirmParams: {
+            return_url: `${window.location.origin}/api/payment-return?cart_id=${cart.id}&country_code=${countryCode}`,
+            payment_method_data: {
+              billing_details: {
+                name: `${billing?.first_name ?? ""} ${
+                  billing?.last_name ?? ""
+                }`.trim(),
+                address: {
+                  city: billing?.city ?? undefined,
+                  country: billing?.country_code ?? undefined,
+                  line1: billing?.address_1 ?? undefined,
+                  line2: billing?.address_2 ?? undefined,
+                  postal_code: billing?.postal_code ?? undefined,
+                  state: billing?.province ?? undefined,
+                },
+                email: cart.email,
+                phone: billing?.phone ?? undefined,
               },
-              email: cart.email,
-              phone: cart.billing_address?.phone ?? undefined,
             },
           },
-        },
-        // Only leave the site when the selected method actually requires it, so
-        // card payments still complete inline.
-        redirect: "if_required",
-      })
-      .then(({ error, paymentIntent }) => {
-        if (error) {
-          const pi = error.payment_intent
-
-          if (
-            (pi && pi.status === "requires_capture") ||
-            (pi && pi.status === "succeeded")
-          ) {
-            onPaymentCompleted()
-            return
-          }
-
-          setErrorMessage(getPaymentErrorMessage(error))
-          setSubmitting(false)
-          return
+          // Card payments complete here; only methods that need it leave the site.
+          redirect: "if_required",
         }
-
-        if (
-          paymentIntent.status === "requires_capture" ||
-          paymentIntent.status === "succeeded"
-        ) {
-          onPaymentCompleted()
-          return
-        }
-
-        setSubmitting(false)
-      })
-      .catch((error) => {
-        setErrorMessage(getPaymentErrorMessage(error))
-        setSubmitting(false)
-      })
+      )
+      const status =
+        stripeError?.payment_intent?.status ?? paymentIntent?.status
+      if (status === "requires_capture" || status === "succeeded") {
+        await completeOrder(setError)
+      } else if (stripeError) {
+        setError(getPaymentErrorMessage(stripeError))
+      }
+    } catch (err) {
+      setError(
+        getPaymentErrorMessage(
+          err as Parameters<typeof getPaymentErrorMessage>[0]
+        )
+      )
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
     <>
-      <Button
-        disabled={disabled || notReady}
+      <SiteButton
         onClick={handlePayment}
-        size="large"
+        disabled={disabled || !stripe || !elements}
         isLoading={submitting}
+        className="w-full sm:w-auto"
         data-testid={dataTestId}
       >
-        Place order
-      </Button>
-      <ErrorMessage
-        error={errorMessage}
-        data-testid="stripe-payment-error-message"
-      />
+        {label}
+      </SiteButton>
+      <ErrorMessage error={error} data-testid="stripe-payment-error-message" />
     </>
   )
 }
 
-const ManualTestPaymentButton = ({ notReady }: { notReady: boolean }) => {
+const ManualPaymentButton = ({
+  disabled,
+  label,
+  "data-testid": dataTestId,
+}: {
+  disabled: boolean
+  label: string
+  "data-testid": string
+}) => {
   const [submitting, setSubmitting] = useState(false)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
-  const onPaymentCompleted = async () => {
-    await placeOrder()
-      .catch((err) => {
-        setErrorMessage(err.message)
-      })
-      .finally(() => {
-        setSubmitting(false)
-      })
-  }
-
-  const handlePayment = () => {
+  const handlePayment = async () => {
     setSubmitting(true)
-
-    onPaymentCompleted()
+    setError(null)
+    try {
+      await recordCheckoutConsents()
+      await completeOrder(setError)
+    } catch (err) {
+      setError(`${ORDER_FAILED} : ${(err as Error).message}`)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
     <>
-      <Button
-        disabled={notReady}
-        isLoading={submitting}
+      <SiteButton
         onClick={handlePayment}
-        size="large"
-        data-testid="submit-order-button"
+        disabled={disabled}
+        isLoading={submitting}
+        className="w-full sm:w-auto"
+        data-testid={dataTestId}
       >
-        Place order
-      </Button>
-      <ErrorMessage
-        error={errorMessage}
-        data-testid="manual-payment-error-message"
-      />
+        {label}
+      </SiteButton>
+      <ErrorMessage error={error} data-testid="manual-payment-error-message" />
     </>
   )
 }

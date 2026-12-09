@@ -1,43 +1,44 @@
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
-import ChevronDown from "@modules/common/icons/chevron-down"
-import MedusaCTA from "@modules/layout/components/medusa-cta"
 
+/**
+ * The checkout stands apart from the shop: a quiet bar with the way back to
+ * the cart, the domain's name and a word on secure payment.
+ */
 export default function CheckoutLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
   return (
-    <div className="w-full bg-white relative small:min-h-screen">
-      <div className="h-16 bg-white border-b ">
-        <nav className="flex h-full items-center content-container justify-between">
+    <div className="relative min-h-screen w-full bg-craie bg-grain font-text text-encre">
+      <header className="border-b border-encre/80">
+        <nav className="content-container flex h-16 items-center justify-between gap-4">
           <LocalizedClientLink
             href="/cart"
-            className="text-small-semi text-ui-fg-base flex items-center gap-x-2 uppercase flex-1 basis-0"
+            className="flex-1 basis-0 text-[12px] font-semibold uppercase tracking-[0.16em] text-encre-2 transition-colors hover:text-brique"
             data-testid="back-to-cart-link"
           >
-            <ChevronDown className="rotate-90" size={16} />
-            <span className="mt-px hidden small:block txt-compact-plus text-ui-fg-subtle hover:text-ui-fg-base ">
-              Back to shopping cart
-            </span>
-            <span className="mt-px block small:hidden txt-compact-plus text-ui-fg-subtle hover:text-ui-fg-base">
-              Back
-            </span>
+            ← <span className="hidden sm:inline">Retour au </span>panier
           </LocalizedClientLink>
           <LocalizedClientLink
             href="/"
-            className="txt-compact-xlarge-plus text-ui-fg-subtle hover:text-ui-fg-base uppercase"
+            className="whitespace-nowrap text-center font-display text-[1.1rem] leading-none sm:text-[1.45rem]"
             data-testid="store-link"
           >
-            Medusa Store
+            Domaine de Long-Pech
           </LocalizedClientLink>
-          <div className="flex-1 basis-0" />
+          <span className="flex-1 basis-0 text-right text-[11px] font-semibold uppercase tracking-[0.16em] text-encre-2">
+            <span className="hidden sm:inline">Paiement </span>sécurisé
+          </span>
         </nav>
+      </header>
+      <div className="relative" data-testid="checkout-container">
+        {children}
       </div>
-      <div className="relative" data-testid="checkout-container">{children}</div>
-      <div className="py-4 w-full flex items-center justify-center">
-        <MedusaCTA />
-      </div>
+      <footer className="content-container pb-10 pt-4 text-center text-[12px] text-encre-2">
+        L&apos;abus d&apos;alcool est dangereux pour la santé, à consommer avec
+        modération. Vente interdite aux mineurs.
+      </footer>
     </div>
   )
 }

@@ -1,54 +1,38 @@
+import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
 import { Table } from "@modules/common/components/ui"
-
-import LineItemOptions from "@modules/common/components/line-item-options"
-import LineItemPrice from "@modules/common/components/line-item-price"
-import LineItemUnitPrice from "@modules/common/components/line-item-unit-price"
-import Thumbnail from "@modules/products/components/thumbnail"
 
 type ItemProps = {
   item: HttpTypes.StoreCartLineItem | HttpTypes.StoreOrderLineItem
   currencyCode: string
 }
 
+/** A wine of an order: name, vintage · format, quantity × price, total. */
 const Item = ({ item, currencyCode }: ItemProps) => {
-  return (
-    <Table.Row className="w-full" data-testid="product-row">
-      <Table.Cell className="pl-0! p-4 w-24">
-        <div className="flex w-16">
-          <Thumbnail thumbnail={item.thumbnail} size="square" />
-        </div>
-      </Table.Cell>
+  const money = (amount: number) =>
+    convertToLocale({ amount, currency_code: currencyCode, locale: "fr-FR" })
 
-      <Table.Cell className="text-left">
+  return (
+    <Table.Row className="w-full font-text" data-testid="product-row">
+      <Table.Cell className="py-4 pl-0! text-left">
         <p
           className="text-[15px] font-semibold text-encre"
           data-testid="product-name"
         >
           {item.product_title}
         </p>
-        <LineItemOptions variant={item.variant} data-testid="product-variant" />
+        <p className="text-[13px] text-encre-2" data-testid="product-variant">
+          {item.variant_title}
+        </p>
       </Table.Cell>
-
-      <Table.Cell className="pr-0!">
-        <span className="pr-0! flex flex-col items-end h-full justify-center">
-          <span className="flex gap-x-1 ">
-            <p className="text-encre-2">
-              <span data-testid="product-quantity">{item.quantity}</span>x{" "}
-            </p>
-            <LineItemUnitPrice
-              item={item}
-              style="tight"
-              currencyCode={currencyCode}
-            />
-          </span>
-
-          <LineItemPrice
-            item={item}
-            style="tight"
-            currencyCode={currencyCode}
-          />
-        </span>
+      <Table.Cell className="pr-0! text-right">
+        <p className="text-[13px] text-encre-2">
+          <span data-testid="product-quantity">{item.quantity}</span> ×{" "}
+          {money(item.unit_price)}
+        </p>
+        <p className="tabular-nums text-[15px] text-encre">
+          {money(item.total ?? item.unit_price * item.quantity)}
+        </p>
       </Table.Cell>
     </Table.Row>
   )

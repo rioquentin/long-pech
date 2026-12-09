@@ -7,8 +7,8 @@ type Props = {
   params: Promise<{ id: string }>
 }
 export const metadata: Metadata = {
-  title: "Order Confirmed",
-  description: "You purchase was successful",
+  title: "Commande enregistrée | Domaine de Long-Pech",
+  robots: { index: false },
 }
 
 export default async function OrderConfirmedPage(props: Props) {
