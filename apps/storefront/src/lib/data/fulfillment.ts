@@ -66,3 +66,20 @@ export const calculatePriceForShippingOption = async (
       return null
     })
 }
+
+/**
+ * Price of home delivery for the cart as it is, before the shopper picks a
+ * delivery method: the calculated option (the wine carrier). Null when it
+ * cannot be priced (no such option, or an address that is not delivered).
+ */
+export const estimateHomeDelivery = async (
+  cartId: string
+): Promise<number | null> => {
+  const options = await listCartShippingMethods(cartId)
+  const home = options?.find((option) => option.price_type === "calculated")
+  if (!home) {
+    return null
+  }
+  const priced = await calculatePriceForShippingOption(home.id, cartId)
+  return priced?.amount ?? null
+}

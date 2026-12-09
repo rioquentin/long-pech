@@ -1,5 +1,7 @@
 "use client"
 
+import { FREE_SHIPPING_FROM_BOTTLES } from "@lib/util/shipping"
+import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
 import CartTotals from "@modules/common/components/cart-totals"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
@@ -16,9 +18,20 @@ function getCheckoutStep(cart: HttpTypes.StoreCart) {
   }
 }
 
-/** Totals, promotion code and the way to checkout. */
-const Summary = ({ cart }: { cart: HttpTypes.StoreCart }) => {
+/**
+ * Totals, delivery estimate, promotion code and the way to checkout. Until a
+ * delivery method is chosen, the price of home delivery for these bottles is
+ * shown under the totals.
+ */
+const Summary = ({
+  cart,
+  homeDelivery,
+}: {
+  cart: HttpTypes.StoreCart
+  homeDelivery: number | null
+}) => {
   const step = getCheckoutStep(cart)
+  const showEstimate = !cart.shipping_methods?.length
 
   return (
     <div>
@@ -27,6 +40,28 @@ const Summary = ({ cart }: { cart: HttpTypes.StoreCart }) => {
         <div className="mt-6">
           <CartTotals totals={cart} />
         </div>
+        {showEstimate && (
+          <div className="mt-5 border-t border-pierre pt-4 text-[13px] leading-relaxed text-encre-2">
+            {homeDelivery != null && (
+              <p className="flex justify-between gap-4 text-encre">
+                <span>Estimation, livraison à domicile</span>
+                <span className="tabular-nums">
+                  {homeDelivery === 0
+                    ? "Offerte"
+                    : convertToLocale({
+                        amount: homeDelivery,
+                        currency_code: cart.currency_code,
+                        locale: "fr-FR",
+                      })}
+                </span>
+              </p>
+            )}
+            <p className="mt-1">
+              Offerte dès {FREE_SHIPPING_FROM_BOTTLES} bouteilles. Retrait au
+              domaine gratuit.
+            </p>
+          </div>
+        )}
         <div className="mt-6 border-t border-pierre pt-5">
           <PromoCode cart={cart} />
         </div>

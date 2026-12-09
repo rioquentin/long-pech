@@ -36,6 +36,23 @@ module.exports = defineConfig({
     { resolve: "./src/modules/wine" },
     // Visit requests sent from the storefront (see src/modules/visit).
     { resolve: "./src/modules/visit" },
+    // Delivery: the wine carrier (price by number of bottles, see
+    // src/modules/wine-carrier) and the manual provider (pickup at the domain).
+    {
+      resolve: "@medusajs/medusa/fulfillment",
+      options: {
+        providers: [
+          {
+            resolve: "@medusajs/medusa/fulfillment-manual",
+            id: "manual",
+          },
+          {
+            resolve: "./src/modules/wine-carrier",
+            id: "wine-carrier",
+          },
+        ],
+      },
+    },
     // Notifications: the admin feed, and e-mails. Until an e-mail provider is
     // chosen, the local provider handles the "email" channel by logging.
     {

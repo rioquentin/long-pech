@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 import { retrieveCart } from "@lib/data/cart"
 import { listCuveeRanges, type WineColor } from "@lib/data/cuvees"
 import { retrieveCustomer } from "@lib/data/customer"
+import { estimateHomeDelivery } from "@lib/data/fulfillment"
 import CartTemplate from "@modules/cart/templates"
 
 export const metadata: Metadata = {
@@ -19,9 +20,10 @@ export default async function Cart(props: {
     console.error(error)
     return notFound()
   })
-  const [customer, ranges] = await Promise.all([
+  const [customer, ranges, homeDelivery] = await Promise.all([
     retrieveCustomer(),
     listCuveeRanges(countryCode),
+    cart?.items?.length ? estimateHomeDelivery(cart.id) : null,
   ])
   const colors: Record<string, WineColor> = Object.fromEntries(
     ranges.flatMap((range) =>
@@ -29,5 +31,12 @@ export default async function Cart(props: {
     )
   )
 
-  return <CartTemplate cart={cart} customer={customer} colors={colors} />
+  return (
+    <CartTemplate
+      cart={cart}
+      customer={customer}
+      colors={colors}
+      homeDelivery={homeDelivery}
+    />
+  )
 }

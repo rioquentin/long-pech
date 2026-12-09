@@ -23,10 +23,11 @@ Informations manquantes, affichées telles quelles sur le site dans un encadré 
 
 ## Livraison (`/livraison`)
 
-- Transporteur retenu, livraison ou non en Corse.
-- Grille des tarifs par carton (1, 3, 6, 12 bouteilles).
-- Délai de préparation au domaine et délai de transport.
-- Horaires de retrait au domaine et tarif éventuel.
+- Transporteur retenu.
+- **Tarifs provisoires à confirmer** (TTC) : carton de 1 = 9 €, 3 = 12 €, 6 = 15 €, 12 = 19 €, offerte dès 24 bouteilles. Ils sont dans `apps/backend/src/modules/wine-carrier/rates.ts` (le calcul réel) et `apps/storefront/src/lib/util/shipping.ts` (la page et le panier) : changer les deux.
+- Corse non livrée (choix provisoire, à confirmer avec le transporteur).
+- Délai de préparation au domaine et délai de transport (le type de livraison annonce « sous 2 à 5 jours » dans l'admin : à corriger si besoin).
+- Horaires de retrait au domaine (retrait gratuit).
 
 ## Le domaine (`/domaine`)
 

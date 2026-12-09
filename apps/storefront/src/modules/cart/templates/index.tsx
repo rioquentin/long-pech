@@ -17,11 +17,14 @@ const CartTemplate = ({
   cart,
   customer,
   colors,
+  homeDelivery,
 }: {
   cart: HttpTypes.StoreCart | null
   customer: HttpTypes.StoreCustomer | null
   /** Colour of each cuvée in the catalogue, by product handle. */
   colors: Record<string, WineColor>
+  /** Home delivery price for this cart, if it can be priced. */
+  homeDelivery: number | null
 }) => {
   if (!cart?.items?.length) {
     return <EmptyCartMessage />
@@ -70,7 +73,7 @@ const CartTemplate = ({
           {cart.region && (
             <div className="lg:col-span-4 lg:col-start-9">
               <div className="lg:sticky lg:top-28">
-                <Summary cart={cart} />
+                <Summary cart={cart} homeDelivery={homeDelivery} />
               </div>
             </div>
           )}

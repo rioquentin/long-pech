@@ -8,6 +8,11 @@ import {
   ToComplete,
 } from "@modules/legal/components/legal-page"
 
+import {
+  FREE_SHIPPING_FROM_BOTTLES,
+  SHIPPING_CARTON_RATES,
+} from "@lib/util/shipping"
+
 export const dynamic = "force-static"
 
 export const metadata: Metadata = {
@@ -31,27 +36,58 @@ export default function LivraisonPage() {
   )
 
   return (
-    <LegalPage title="Livraison" updated="29 novembre 2026" toc={TOC}>
+    <LegalPage title="Livraison" updated="9 décembre 2026" toc={TOC}>
       <LegalSection id="zones" title="Où le domaine livre">
         <p>
-          En France métropolitaine, par un transporteur spécialisé dans le vin,
-          dans des cartons conçus pour protéger les bouteilles.
+          En France continentale, par un transporteur spécialisé dans le vin,
+          dans des cartons conçus pour protéger les bouteilles. Le domaine ne
+          livre pas la Corse, les départements et régions d&apos;outre-mer ni
+          l&apos;étranger.
         </p>
         <p>
-          <ToComplete>
-            transporteur retenu, et livraison ou non en Corse
-          </ToComplete>
+          <ToComplete>transporteur retenu</ToComplete>
         </p>
       </LegalSection>
 
       <LegalSection id="tarifs" title="Tarifs et cartons">
         <p>
-          Les vins voyagent en cartons de 1, 3, 6 ou 12 bouteilles. Les frais
-          dépendent du carton et du poids ; ils sont calculés dans le panier et
-          affichés avant le paiement.
+          Les vins voyagent en cartons de 1, 3, 6 ou 12 bouteilles. Votre
+          commande est emballée dans la combinaison de cartons la moins chère
+          pour vous : 18 bouteilles partent dans un carton de 12 et un carton de
+          6, 4 bouteilles dans un carton de 6. Un magnum compte pour deux
+          bouteilles.
         </p>
+        <table className="w-full max-w-md border-collapse text-left text-[14px]">
+          <thead>
+            <tr className="border-b border-encre/60">
+              <th className="py-2 pr-4 font-semibold text-encre">Carton</th>
+              <th className="py-2 text-right font-semibold text-encre">
+                Frais de livraison TTC
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {SHIPPING_CARTON_RATES.map((rate) => (
+              <tr key={rate.bottles} className="border-b border-pierre">
+                <td className="py-2.5 pr-4">
+                  {rate.bottles} bouteille{rate.bottles > 1 ? "s" : ""}
+                </td>
+                <td className="py-2.5 text-right tabular-nums">
+                  {rate.price} €
+                </td>
+              </tr>
+            ))}
+            <tr className="border-b border-pierre">
+              <td className="py-2.5 pr-4">
+                {FREE_SHIPPING_FROM_BOTTLES} bouteilles et plus
+              </td>
+              <td className="py-2.5 text-right">Offerte</td>
+            </tr>
+          </tbody>
+        </table>
         <p>
-          <ToComplete>grille des tarifs par carton</ToComplete>
+          Les frais exacts sont affichés dans le panier, puis au moment de
+          choisir la livraison, avant le paiement.
         </p>
       </LegalSection>
 
@@ -75,10 +111,11 @@ export default function LivraisonPage() {
         <p>
           Vous pouvez choisir de retirer votre commande au domaine,{" "}
           {DOMAIN_CONTACT.street}, {DOMAIN_CONTACT.postalCode}{" "}
-          {DOMAIN_CONTACT.city}. Le domaine vous prévient quand elle est prête.
+          {DOMAIN_CONTACT.city}. Le retrait est gratuit ; le domaine vous
+          prévient quand votre commande est prête.
         </p>
         <p>
-          <ToComplete>horaires de retrait et tarif éventuel</ToComplete>
+          <ToComplete>horaires de retrait</ToComplete>
         </p>
       </LegalSection>
 
