@@ -27,24 +27,55 @@ export function bottleEquivalent(variantTitle: string | null | undefined) {
   return bottleFormatByLabel(label)?.bottle_equivalent ?? 1
 }
 
+/** Cartons of one size in a packing: `count` cartons of `bottles` bottles. */
+export type CartonCount = { bottles: number; count: number }
+
 /**
- * Cheapest price to ship `bottles` bottles: the cartons are combined freely
- * (e.g. 18 = 12 + 6, 4 = 3 + 1 or one 6 if cheaper). Zero bottles cost nothing.
+ * The cheapest set of cartons holding `bottles` bottles (e.g. 18 = 12 + 6,
+ * 4 = one 6 when cheaper than 3 + 1), largest cartons first, with its price.
+ * The packing is the same past the free delivery threshold; only the price
+ * the customer pays changes (see `shippingPrice`).
+ */
+export function cartonPlan(bottles: number): {
+  cartons: CartonCount[]
+  price: number
+} {
+  if (bottles <= 0) {
+    return { cartons: [], price: 0 }
+  }
+  // cheapest[n]: price of the cheapest cartons holding at least n bottles;
+  // last[n]: the carton that ends that packing.
+  const cheapest = [0]
+  const last: number[] = [0]
+  for (let n = 1; n <= bottles; n++) {
+    cheapest[n] = Infinity
+    for (const carton of CARTON_RATES) {
+      const price = carton.price + cheapest[Math.max(0, n - carton.bottles)]
+      if (price < cheapest[n]) {
+        cheapest[n] = price
+        last[n] = carton.bottles
+      }
+    }
+  }
+  const counts = new Map<number, number>()
+  for (let n = bottles; n > 0; n -= last[n]) {
+    counts.set(last[n], (counts.get(last[n]) ?? 0) + 1)
+  }
+  const cartons = [...counts]
+    .map(([size, count]) => ({ bottles: size, count }))
+    .sort((a, b) => b.bottles - a.bottles)
+  return { cartons, price: cheapest[bottles] }
+}
+
+/**
+ * What the customer pays to ship `bottles` bottles: the cheapest set of
+ * cartons, or nothing from the free delivery threshold on.
  */
 export function shippingPrice(bottles: number): number {
   if (bottles <= 0 || bottles >= FREE_SHIPPING_FROM_BOTTLES) {
     return 0
   }
-  // cheapest[n]: cheapest cartons holding at least n bottles.
-  const cheapest = [0]
-  for (let n = 1; n <= bottles; n++) {
-    cheapest[n] = Math.min(
-      ...CARTON_RATES.map(
-        (carton) => carton.price + cheapest[Math.max(0, n - carton.bottles)],
-      ),
-    )
-  }
-  return cheapest[bottles]
+  return cartonPlan(bottles).price
 }
 
 /** French postal codes of Corsica (2A and 2B), not delivered. */

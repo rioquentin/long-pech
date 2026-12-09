@@ -27,7 +27,7 @@ export type VintagePayload = {
 async function request(
   method: "GET" | "POST" | "DELETE",
   path: string,
-  body?: unknown
+  body?: unknown,
 ): Promise<AdminProductWineResponse> {
   const response = await fetch(path, {
     method,
@@ -56,24 +56,27 @@ export const wineApi = {
   updateVintage: (
     productId: string,
     vintageId: string,
-    payload: VintagePayload
+    payload: VintagePayload,
   ) =>
     request(
       "POST",
       `/admin/products/${productId}/cuvee/vintages/${vintageId}`,
-      payload
+      payload,
     ),
   deleteVintage: (productId: string, vintageId: string) =>
-    request("DELETE", `/admin/products/${productId}/cuvee/vintages/${vintageId}`),
+    request(
+      "DELETE",
+      `/admin/products/${productId}/cuvee/vintages/${vintageId}`,
+    ),
   setVariantVintage: (
     productId: string,
     variantId: string,
-    vintageId: string | null
+    vintageId: string | null,
   ) =>
     request(
       "POST",
       `/admin/products/${productId}/variants/${variantId}/vintage`,
-      { vintage_id: vintageId }
+      { vintage_id: vintageId },
     ),
 }
 

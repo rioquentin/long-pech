@@ -13,6 +13,7 @@ import {
   AdminUpdateVintage,
   AdminUpsertCuvee,
 } from './admin/products/[id]/cuvee/validators'
+import { AdminShipOrder } from './admin/preparation/validators'
 import { AdminUpdateVisitRequest } from './admin/visit-requests/validators'
 import { StoreCreateVisitRequest } from './store/visit-requests/validators'
 
@@ -123,6 +124,11 @@ export default defineMiddlewares({
       method: ['POST'],
       matcher: '/admin/visit-requests/:id',
       middlewares: [validateAndTransformBody(AdminUpdateVisitRequest)],
+    },
+    {
+      method: ['POST'],
+      matcher: '/admin/preparation/:id/ship',
+      middlewares: [validateAndTransformBody(AdminShipOrder)],
     },
   ],
 })
