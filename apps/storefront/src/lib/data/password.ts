@@ -5,10 +5,11 @@ import { FetchError } from "@medusajs/js-sdk"
 import { revalidateTag } from "next/cache"
 
 import { getCacheTag, removeAuthToken } from "./cookies"
+import { getVisitorSdk } from "./visitor-sdk"
 
 export type ForgotPasswordState =
   | { state: "sent"; email: string }
-  | { state: "error" }
+  | { state: "error"; error: string }
   | null
 
 /**
@@ -21,16 +22,23 @@ export async function requestPasswordReset(
 ): Promise<ForgotPasswordState> {
   const email = String(formData.get("email") ?? "").trim()
   if (!email) {
-    return { state: "error" }
+    return { state: "error", error: "Saisissez votre adresse e-mail." }
   }
   try {
-    await sdk.auth.resetPassword("customer", "emailpass", {
+    const visitorSdk = await getVisitorSdk()
+    await visitorSdk.auth.resetPassword("customer", "emailpass", {
       identifier: email,
       metadata: {},
     })
     return { state: "sent", email }
-  } catch {
-    return { state: "error" }
+  } catch (error) {
+    return {
+      state: "error",
+      error:
+        error instanceof FetchError && error.status === 429
+          ? error.message
+          : "Une erreur est survenue. Réessayez.",
+    }
   }
 }
 

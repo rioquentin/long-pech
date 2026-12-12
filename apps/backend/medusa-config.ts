@@ -57,6 +57,8 @@ module.exports = defineConfig({
     { resolve: "./src/modules/wine" },
     // Visit requests sent from the storefront (see src/modules/visit).
     { resolve: "./src/modules/visit" },
+    // Limits on repeated requests (see src/api/rate-limit.ts).
+    { resolve: "./src/modules/rate-limit", options: { redisUrl } },
     // Delivery: the wine carrier (price by number of bottles, see
     // src/modules/wine-carrier) and the manual provider (pickup at the domain).
     {

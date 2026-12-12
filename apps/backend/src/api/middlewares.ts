@@ -15,6 +15,7 @@ import {
 } from './admin/products/[id]/cuvee/validators'
 import { AdminShipOrder } from './admin/preparation/validators'
 import { AdminUpdateVisitRequest } from './admin/visit-requests/validators'
+import { limitLogin, limitPasswordReset, limitVisitRequest } from './rate-limit'
 import { StoreCreateVisitRequest } from './store/visit-requests/validators'
 
 /**
@@ -93,6 +94,17 @@ export default defineMiddlewares({
       matcher: '/store/products/:id',
       middlewares: [addRequestedWineFields],
     },
+    // Repeated requests (see ./rate-limit).
+    {
+      method: ['POST'],
+      matcher: '/auth/:actor_type/emailpass',
+      middlewares: [limitLogin],
+    },
+    {
+      method: ['POST'],
+      matcher: '/auth/:actor_type/emailpass/reset-password',
+      middlewares: [limitPasswordReset],
+    },
     // Wine data of a product (admin routes are authenticated by default).
     {
       method: ['POST'],
@@ -118,7 +130,10 @@ export default defineMiddlewares({
     {
       method: ['POST'],
       matcher: '/store/visit-requests',
-      middlewares: [validateAndTransformBody(StoreCreateVisitRequest)],
+      middlewares: [
+        validateAndTransformBody(StoreCreateVisitRequest),
+        limitVisitRequest,
+      ],
     },
     {
       method: ['POST'],

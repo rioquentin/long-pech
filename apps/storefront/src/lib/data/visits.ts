@@ -1,6 +1,6 @@
 "use server"
 
-import { sdk } from "@lib/config"
+import { getVisitorSdk } from "./visitor-sdk"
 
 /** Visit formulas, as the backend's visit module names them. */
 export type VisitFormula = "tasting" | "pass_vigneron" | "group"
@@ -24,6 +24,7 @@ export async function sendVisitRequest(
   input: VisitRequestInput
 ): Promise<VisitRequestResult> {
   try {
+    const sdk = await getVisitorSdk()
     await sdk.client.fetch("/store/visit-requests", {
       method: "POST",
       body: input,

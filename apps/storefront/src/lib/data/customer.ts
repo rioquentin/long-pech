@@ -18,6 +18,7 @@ import {
   setAuthToken,
   setPendingCustomer,
 } from "./cookies"
+import { getVisitorSdk } from "./visitor-sdk"
 
 export type CustomerAuthState =
   | { state: "error"; error: string }
@@ -141,10 +142,14 @@ async function completeLogin(
   email: string,
   password: string
 ): Promise<CustomerAuthState> {
+  const visitorSdk = await getVisitorSdk()
   let result: Awaited<ReturnType<typeof sdk.auth.login>>
 
   try {
-    result = await sdk.auth.login("customer", "emailpass", { email, password })
+    result = await visitorSdk.auth.login("customer", "emailpass", {
+      email,
+      password,
+    })
   } catch (error) {
     return { state: "error", error: String(error) }
   }
@@ -207,7 +212,7 @@ async function completeLogin(
         { authorization: `Bearer ${token}` }
       )
 
-      token = (await sdk.auth.login("customer", "emailpass", {
+      token = (await visitorSdk.auth.login("customer", "emailpass", {
         email,
         password,
       })) as string

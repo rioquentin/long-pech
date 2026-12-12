@@ -15,6 +15,11 @@ export function accountErrorMessage(error: string | null | undefined) {
   if (!error) {
     return null
   }
+  // Already in French: the backend's limit on repeated sign-ins.
+  const tooMany = error.match(/Trop de tentatives.*/)
+  if (tooMany) {
+    return tooMany[0]
+  }
   const known = KNOWN_ERRORS.find(([pattern]) => pattern.test(error))
   return known ? known[1] : "Une erreur est survenue. Réessayez."
 }

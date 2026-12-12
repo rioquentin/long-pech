@@ -42,11 +42,7 @@ const ForgotPassword = () => {
               data-testid="email-input"
             />
             <ErrorMessage
-              error={
-                result?.state === "error"
-                  ? "Une erreur est survenue. Réessayez."
-                  : null
-              }
+              error={result?.state === "error" ? result.error : null}
               data-testid="forgot-password-error"
             />
             <SubmitButton
