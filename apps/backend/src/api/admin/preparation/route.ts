@@ -4,10 +4,7 @@ import type {
 } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 
-import {
-  bottleEquivalent,
-  cartonPlan,
-} from "../../../modules/wine-carrier/rates"
+import { cartonPlaces, cartonPlan } from "../../../modules/wine-carrier/rates"
 import type {
   AdminPreparationListResponse,
   AdminPreparationOrder,
@@ -123,13 +120,7 @@ export const GET = async (
           ]
         : [],
     )
-    const bottles = Math.ceil(
-      items.reduce(
-        (sum, item) =>
-          sum + item.quantity * bottleEquivalent(item.variant_title),
-        0,
-      ),
-    )
+    const bottles = cartonPlaces(items)
     const address = order.shipping_address
 
     result.push({

@@ -24,6 +24,7 @@ Les conventions Medusa (où placer quoi, commandes détaillées, zones interdite
 | Storefront | Starter Next.js officiel de Medusa (Next 16, App Router, Tailwind), `apps/storefront` |
 | Base de données | PostgreSQL 17 (Docker Compose) |
 | Redis | Redis 7 (Docker Compose) : event bus, workflow engine, locking |
+| E-mails | SMTP (nodemailer) ; en local, boîte de test Mailpit (Docker Compose), http://localhost:8025 |
 | Paiement | Stripe (mode test), provider `pp_stripe_stripe`, chargé seulement si `STRIPE_API_KEY` est défini |
 | Monorepo | pnpm 11 workspaces + Turborepo |
 
@@ -33,7 +34,7 @@ Node ≥ 22.23 requis (testé avec Node 24).
 
 ```text
 .
-├── docker-compose.yml        # Postgres (5432) + Redis (6379)
+├── docker-compose.yml        # Postgres (5432) + Redis (6379) + Mailpit (8025)
 ├── package.json              # scripts racine (turbo)
 ├── pnpm-workspace.yaml       # workspaces, overrides, builds autorisés
 ├── apps/
@@ -53,7 +54,7 @@ Depuis la racine du repo.
 
 ```bash
 pnpm install                 # dépendances
-pnpm db:up                   # démarre Postgres + Redis (Docker Desktop doit tourner)
+pnpm db:up                   # démarre Postgres + Redis + Mailpit (Docker Desktop doit tourner)
 pnpm backend:dev             # backend sur http://localhost:9000, admin sur http://localhost:9000/app
 pnpm storefront:dev          # storefront sur http://localhost:8000 (le backend doit tourner)
 pnpm dev                     # les deux à la fois
@@ -134,7 +135,7 @@ Compte admin local : `admin@long-pech.test`, mot de passe dans `apps/backend/.en
 - **2026-11-29 — Page « Visites » et demandes de visite.**
   - Storefront (`/visites`, `src/modules/visits`) : les trois formules (Dégustation au caveau, Pass Vigneron, Visite de groupe) en cartes, chacune avec « Demander une date » (descend au formulaire, formule présélectionnée), « Appeler » (`tel:`) et « Écrire » (`mailto:` prérempli). Formulaire : formule, nom, e-mail, téléphone et date (facultatifs), nombre de personnes, message ; validation en français côté client, champ piège anti-robots `website`. Envoi par l'action serveur `sendVisitRequest` (`src/lib/data/visits.ts`). Puis « À savoir » et « Venir au domaine ».
   - Backend : module `visit` (`VisitRequest` : `formula` tasting | pass_vigneron | group, `name`, `email`, `phone`, `preferred_date` AAAA-MM-JJ, `party_size`, `message`, `status` new | confirmed | declined). Workflows `createVisitRequestWorkflow` (émet `visit_request.created`) et `updateVisitRequestStatusWorkflow`. Routes `POST /store/visit-requests` (zod, messages en français, groupe de 6 à 20, date à venir ; un champ piège rempli renvoie 201 sans rien enregistrer), `GET /admin/visit-requests`, `POST /admin/visit-requests/:id` (`{ status }`).
-  - Notifications : module Notification configuré avec le fournisseur local sur les canaux `feed` et `email`. Chaque demande crée une notification dans la cloche de l'admin et un e-mail vers `VISIT_REQUESTS_EMAIL` (`.env`), **seulement journalisé** tant qu'aucun service d'envoi n'est choisi (à remplacer par un vrai fournisseur sur le canal `email`).
+  - Notifications : module Notification configuré avec le fournisseur local sur les canaux `feed` et `email`. Chaque demande crée une notification dans la cloche de l'admin et un e-mail vers le domaine (voir « E-mails » du 2026-12-12).
   - Admin : page « Demandes de visite » (`src/admin/routes/visites/page.tsx`) avec la liste, le compteur « à traiter » et les boutons Confirmée / Refusée / Remettre à traiter.
   - Formatage du backend : `prettier --no-semi` sur les fichiers touchés (le code backend existant n'a pas de points-virgules).
 - **2026-11-29 — Page « Le domaine »** (`/domaine`, `src/app/[countryCode]/(main)/domaine`, textes dans `src/modules/domain/content.ts`). Titre « La longue colline. », puis un récit en cinq chapitres numérotés (I à V), avec un sommaire collant à gauche qui marque le chapitre lu (`domain/components/chapter-nav.tsx`) : I La colline, avec la **coupe de la colline** (`domain/components/hill-section`) ; II La famille (la frise de l'accueil, extraite dans `home/components/family/family-register.tsx`, plus Sandra et l'équipe) ; III À la vigne et au chai (liens vers Jean-Gabriel et Mon Occimore) ; IV Au fil des saisons ; V L'engagement (HVE niveau 3). Fin de page : « La colline se visite. » vers `/#venir` (ancre posée sur la section « Venir au domaine ») et la cave.
@@ -196,4 +197,8 @@ Compte admin local : `admin@long-pech.test`, mot de passe dans `apps/backend/.en
   - API : `GET /admin/preparation`, `POST /admin/preparation/:id/ship` (`{ tracking_number? }`), `/ready`, `/picked-up`. Le retrait se reconnaît à l'option de livraison d'un ensemble de type `pickup`.
   - L'encaissement reste celui de Medusa : un paiement autorisé s'encaisse depuis la fiche de la commande (« Capture »).
   - Helper `request` partagé des extensions admin : `src/admin/lib/http.ts`.
-
+- **2026-12-12 — E-mails en SMTP, boîte de test en local.**
+  - Fournisseur de notification maison `smtp-email` (`apps/backend/src/modules/smtp-email`, nodemailer) sur le canal `email`, chargé si `SMTP_HOST` est défini (sinon le fournisseur local journalise). En local, **Mailpit** attrape tout et n'envoie rien : http://localhost:8025. En ligne : `SMTP_HOST/PORT/USER/PASSWORD` du service choisi et `EMAIL_FROM` sur le nom de domaine du site. Changer ces variables ou `DOMAIN_EMAIL` demande un redémarrage.
+  - E-mails envoyés : confirmation au client et alerte au domaine (`order.placed`), « partie » avec le numéro de suivi (`shipment.created`, à domicile seulement), « prête » (`order.fulfillment_created`, retrait seulement), alerte de demande de visite. Ce sont les événements natifs : ils partent aussi depuis la fiche de commande de Medusa. Pas d'e-mail de réponse aux visites (choix de Quentin).
+  - Modèles en TypeScript dans `src/emails` (HTML + texte). Toute valeur insérée passe par la balise `html`, qui l'échappe : ne jamais concaténer du HTML à la main. Workflows dans `src/workflows/notifications` ; `idempotency_key` par e-mail (jamais deux fois le même), et pour les commandes nouvel essai chaque minute, 10 fois, si le serveur ne répond pas.
+  - `DOMAIN_EMAIL` (ex `VISIT_REQUESTS_EMAIL`) reçoit les alertes ; répondre à une alerte écrit au client. Coordonnées du domaine recopiées dans `src/lib/domain.ts` (même contenu que le storefront : changer les deux). Liens : `STOREFRONT_URL` et `MEDUSA_BACKEND_URL`.

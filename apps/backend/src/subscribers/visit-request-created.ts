@@ -1,6 +1,8 @@
 import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 
+import { visitRequestEmail } from "../emails/visits"
+import { adminUrl } from "../lib/urls"
 import { VISIT_MODULE } from "../modules/visit"
 import {
   VISIT_FORMULA_LABELS,
@@ -10,8 +12,7 @@ import type VisitModuleService from "../modules/visit/service"
 
 /**
  * Tells the domain a visit request came in: a notification in the admin's
- * feed, and an e-mail to the domain's address (VISIT_REQUESTS_EMAIL). Until an
- * e-mail provider is set up, the "email" channel only logs the message.
+ * feed, and an e-mail to the domain's address (DOMAIN_EMAIL).
  */
 export default async function visitRequestCreatedHandler({
   event: { data },
@@ -40,27 +41,35 @@ export default async function visitRequestCreatedHandler({
     },
   })
 
-  const to = process.env.VISIT_REQUESTS_EMAIL
+  const to = process.env.DOMAIN_EMAIL
   if (!to) {
-    logger.warn(
-      "VISIT_REQUESTS_EMAIL is not set: no e-mail for this visit request.",
-    )
+    logger.warn("DOMAIN_EMAIL is not set: no e-mail for this visit request.")
     return
   }
   await notifications.createNotifications({
     to,
     channel: "email",
     template: "visit-request-created",
-    data: {
-      subject: `Demande de visite : ${formula}`,
-      formula,
-      name: request.name,
-      email: request.email,
-      phone: request.phone,
-      preferred_date: when,
-      party_size: request.party_size,
-      message: request.message,
-    },
+    content: visitRequestEmail(
+      {
+        formula,
+        when,
+        party_size: request.party_size,
+        name: request.name,
+        email: request.email,
+        phone: request.phone,
+        message: request.message,
+      },
+      {
+        adminUrl: adminUrl(),
+      },
+    ),
+    // Answering the e-mail answers the visitor.
+    provider_data: { reply_to: request.email },
+    trigger_type: VISIT_REQUEST_CREATED,
+    resource_type: "visit_request",
+    resource_id: request.id,
+    idempotency_key: `visit-request-created-${request.id}`,
   })
 }
 

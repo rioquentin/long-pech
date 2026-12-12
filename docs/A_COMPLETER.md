@@ -39,7 +39,12 @@ Informations manquantes, affichées telles quelles sur le site dans un encadré 
 
 - Pour chaque formule : durée et tarif. Dégustation : avec ou sans rendez-vous. Pass Vigneron : nombre de personnes. Groupes : autres prestations.
 - À savoir : langues parlées, accessibilité aux personnes à mobilité réduite, accueil des enfants, des chiens, des camping-cars.
-- Service d'envoi des e-mails (pour recevoir les demandes de visite par e-mail, et plus tard les e-mails de commande).
+
+## E-mails
+
+- Service d'envoi (identifiants SMTP) et adresse d'expédition sur le nom de domaine du site : une adresse Gmail comme expéditeur finirait en indésirables. Aucun e-mail ne part pour de vrai d'ici là.
+- Adresse qui reçoit les alertes de commande et de visite (aujourd'hui longpech81@gmail.com).
+- Relecture des textes des e-mails, en particulier le rappel du droit de rétractation.
 
 ## Ailleurs sur le site
 

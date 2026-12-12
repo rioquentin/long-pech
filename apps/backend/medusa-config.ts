@@ -19,6 +19,27 @@ const stripeProviders = process.env.STRIPE_API_KEY
     ]
   : []
 
+// E-mails go through SMTP when a server is configured: the Mailpit test inbox
+// in development, the sending service in production. Without one, the local
+// provider only logs them.
+const smtpHost = process.env.SMTP_HOST
+const emailProviders = smtpHost
+  ? [
+      {
+        resolve: "./src/modules/smtp-email",
+        id: "smtp-email",
+        options: {
+          channels: ["email"],
+          host: smtpHost,
+          port: Number(process.env.SMTP_PORT || 587),
+          user: process.env.SMTP_USER,
+          password: process.env.SMTP_PASSWORD,
+          from: process.env.EMAIL_FROM,
+        },
+      },
+    ]
+  : []
+
 module.exports = defineConfig({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
@@ -53,8 +74,7 @@ module.exports = defineConfig({
         ],
       },
     },
-    // Notifications: the admin feed, and e-mails. Until an e-mail provider is
-    // chosen, the local provider handles the "email" channel by logging.
+    // Notifications: the admin feed, and e-mails (see src/modules/smtp-email).
     {
       resolve: "@medusajs/medusa/notification",
       options: {
@@ -64,9 +84,10 @@ module.exports = defineConfig({
             id: "local",
             options: {
               name: "Local Notification Provider",
-              channels: ["feed", "email"],
+              channels: smtpHost ? ["feed"] : ["feed", "email"],
             },
           },
+          ...emailProviders,
         ],
       },
     },

@@ -27,6 +27,18 @@ export function bottleEquivalent(variantTitle: string | null | undefined) {
   return bottleFormatByLabel(label)?.bottle_equivalent ?? 1
 }
 
+/** Carton places taken by the lines of an order, rounded up. */
+export function cartonPlaces(
+  items: { variant_title?: string | null; quantity: number }[],
+) {
+  return Math.ceil(
+    items.reduce(
+      (sum, item) => sum + item.quantity * bottleEquivalent(item.variant_title),
+      0,
+    ),
+  )
+}
+
 /** Cartons of one size in a packing: `count` cartons of `bottles` bottles. */
 export type CartonCount = { bottles: number; count: number }
 
