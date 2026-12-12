@@ -7,7 +7,7 @@ import {
 } from "./steps/compose-password-reset-email"
 
 /**
- * Sends a customer the link to choose a new password. Retries stop well
+ * Sends a customer or an admin user the link to choose a new password. Retries stop well
  * before the link expires (15 minutes).
  */
 export const sendPasswordResetEmailWorkflow = createWorkflow(

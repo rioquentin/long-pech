@@ -4,18 +4,19 @@ import { AuthWorkflowEvents } from "@medusajs/framework/utils"
 import { sendPasswordResetEmailWorkflow } from "../workflows/notifications/password-reset-email"
 
 /**
- * A customer asked for a new password. Medusa only emits this for an address
- * that has an account. Admin users ("user") are not handled here.
+ * A customer or an admin user asked for a new password. Medusa only emits
+ * this for an address that has an account.
  */
 export default async function passwordResetHandler({
   event: { data },
   container,
 }: SubscriberArgs<{ entity_id: string; token: string; actor_type: string }>) {
-  if (data.actor_type !== "customer") {
+  const { actor_type, entity_id, token } = data
+  if (actor_type !== "customer" && actor_type !== "user") {
     return
   }
   await sendPasswordResetEmailWorkflow(container).run({
-    input: { email: data.entity_id, token: data.token },
+    input: { actor_type, email: entity_id, token },
   })
 }
 

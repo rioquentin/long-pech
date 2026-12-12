@@ -8,12 +8,17 @@ import {
 } from "./layout"
 
 /**
- * To a customer who forgot their password. The link works once, for the 15
+ * To a customer or an admin user who forgot their password. The link works once, for the 15
  * minutes Medusa gives a reset token.
  */
-export const passwordResetEmail = (resetUrl: string): EmailContent => {
-  const intro =
-    "Vous avez demandé à changer le mot de passe de votre compte. Choisissez-en un nouveau avec le lien ci-dessous : il est valable 15 minutes et ne sert qu'une fois."
+export const passwordResetEmail = (
+  resetUrl: string,
+  { admin }: { admin: boolean },
+): EmailContent => {
+  const account = admin
+    ? "de votre accès à l'administration de la boutique"
+    : "de votre compte"
+  const intro = `Vous avez demandé à changer le mot de passe ${account}. Choisissez-en un nouveau avec le lien ci-dessous : il est valable 15 minutes et ne sert qu'une fois.`
   const ignore =
     "Vous n'avez rien demandé ? Ignorez ce message, votre mot de passe ne change pas."
 
@@ -22,7 +27,7 @@ export const passwordResetEmail = (resetUrl: string): EmailContent => {
     html: layout({
       title: "Choisissez un nouveau mot de passe.",
       preview: "Le lien est valable 15 minutes.",
-      toCustomer: true,
+      toCustomer: !admin,
       content: [
         paragraph("Bonjour,"),
         paragraph(intro),
@@ -30,6 +35,6 @@ export const passwordResetEmail = (resetUrl: string): EmailContent => {
         smallPrint(ignore),
       ],
     }),
-    text: textLayout(["Bonjour,", intro, resetUrl, ignore], true),
+    text: textLayout(["Bonjour,", intro, resetUrl, ignore], !admin),
   }
 }
