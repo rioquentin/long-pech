@@ -5,6 +5,7 @@ import { accountErrorMessage } from "@lib/util/account-errors"
 import ErrorMessage from "@modules/checkout/components/error-message"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
 import Input from "@modules/common/components/input"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
 /** Sign in with e-mail and password. */
 const Login = () => {
@@ -58,6 +59,13 @@ const Login = () => {
           }
           data-testid="login-error-message"
         />
+        <LocalizedClientLink
+          href="/mot-de-passe-oublie"
+          className="mt-4 inline-block text-[14px] text-encre-2 underline decoration-pierre underline-offset-4 hover:text-brique"
+          data-testid="forgot-password-link"
+        >
+          Mot de passe oublié ?
+        </LocalizedClientLink>
         <SubmitButton data-testid="sign-in-button" className="mt-8 w-full">
           Se connecter
         </SubmitButton>
