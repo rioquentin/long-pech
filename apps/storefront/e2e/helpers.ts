@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 
-import { expect, type BrowserContext, type Page } from "@playwright/test"
+import { expect, type Page } from "@playwright/test"
 
 export const STORE_URL = process.env.E2E_STORE_URL ?? "http://localhost:8000"
 export const API_URL = process.env.E2E_API_URL ?? "http://localhost:9000"
@@ -38,11 +38,6 @@ export const adminCredentials = () => ({
     fromEnvFile("../../backend/.env", "ADMIN_DEV_PASSWORD") ??
     "",
 })
-
-/** Skips the age screen, as an adult who already answered it. */
-export async function enterAsAdult(context: BrowserContext) {
-  await context.addCookies([{ name: "lp_adult", value: "1", url: STORE_URL }])
-}
 
 type Json = Record<string, unknown>
 

@@ -1,15 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import {
-  addToCart,
-  api,
-  checkout,
-  enterAsAdult,
-  uniqueEmail,
-  waitForMail,
-} from "./helpers"
-
-test.beforeEach(async ({ context }) => enterAsAdult(context))
+import { addToCart, api, checkout, uniqueEmail, waitForMail } from "./helpers"
 
 test("home delivery: order, confirmation and both e-mails @mobile", async ({
   page,

@@ -28,18 +28,6 @@ const TOC = [
 /** Cookies the shop sets, all needed for it to work. */
 const COOKIES = [
   {
-    name: "lp_adult",
-    purpose:
-      "Retenir que vous avez confirmé avoir 18 ans ou plus, pour ne pas vous le redemander.",
-    duration: "12 mois",
-  },
-  {
-    name: "lp_age_refused",
-    purpose:
-      "Retenir que vous avez indiqué avoir moins de 18 ans, le temps de la visite.",
-    duration: "Fin de la visite",
-  },
-  {
     name: "_medusa_cart_id",
     purpose: "Retrouver votre panier d'une page à l'autre.",
     duration: "7 jours",

@@ -1,6 +1,6 @@
 # Tests de bout en bout
 
-Parcours testés : écran d'âge, cave et filtres, prix par carton, 404, commande livrée et commande retirée (avec e-mails), Corse refusée, checkout vide, refus d'une commande sans confirmations par l'API, compte (inscription, mot de passe oublié, lien à usage unique, connexion), demande de visite, préparation et expédition depuis l'admin (avec e-mail). Le parcours d'achat est aussi joué sur téléphone (projet `mobile`).
+Parcours testés : accueil sans écran d'âge, cave et filtres, prix par carton, 404, commande livrée et commande retirée (avec e-mails), Corse refusée, checkout vide, refus d'une commande sans confirmations par l'API, compte (inscription, mot de passe oublié, lien à usage unique, connexion), demande de visite, préparation et expédition depuis l'admin (avec e-mail). Le parcours d'achat est aussi joué sur téléphone (projet `mobile`).
 
 ## Lancer
 

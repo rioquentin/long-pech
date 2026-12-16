@@ -29,7 +29,7 @@ Pour changer : paliers de prix de chaque variante dans l'admin, ou `set-provisio
 ## Âge et légal
 
 **8. Majorité : déclaration de l'acheteur, pas de contrôle d'identité.**
-Écran d'âge à l'entrée du site, puis case « Je certifie avoir 18 ans ou plus » obligatoire à la commande, horodatée et conservée sur la commande (et vérifiée par le serveur, pas seulement par le navigateur). C'est la pratique courante des sites de vente de vin. Un contrôle à la livraison peut être demandé au transporteur (option « remise contre signature / vérification d'âge » chez certains).
+Case « Je certifie avoir 18 ans ou plus » obligatoire à la commande, horodatée et conservée sur la commande (et vérifiée par le serveur, pas seulement par le navigateur), et « La vente d'alcool est interdite aux mineurs » affiché sur tout le site. **Pas d'écran d'âge à l'entrée** (retiré le 2026-12-16, choix de Quentin) : aucun texte ne l'impose, la loi vise la vente (vente à distance = vente à emporter, art. L3331-4 du Code de la santé publique), et un clic « J'ai 18 ans » à l'entrée ne prouve rien de plus que la case au paiement. Le guide de l'UGVC (2021) recommande pourtant un filtre à l'entrée de la boutique : à confirmer par un juriste ou la fédération si le domaine veut être couvert au maximum ; le remettre est simple (commit qui l'a retiré, dans l'historique git). Un contrôle à la livraison peut être demandé au transporteur (option « remise contre signature / vérification d'âge » chez certains).
 
 **9. Textes légaux (CGV, mentions légales, confidentialité, livraison)** rédigés par le développement à partir de l'ancien site et du Code de la consommation. À faire relire par le domaine, idéalement par un juriste.
 

@@ -1,25 +1,20 @@
 import { expect, test } from "@playwright/test"
 
-import { addToCart, enterAsAdult } from "./helpers"
+import { addToCart } from "./helpers"
 
-test("the age screen lets adults in and keeps minors out", async ({ page }) => {
+test("the shop opens without an age screen and states the ban on minors", async ({
+  page,
+}) => {
+  // The age is confirmed at checkout (and checked by the backend), not at the door.
   await page.goto("/fr")
-  const gate = page.getByText("Avant d’entrer")
-  await expect(gate).toBeVisible()
-  await page.getByRole("button", { name: "Non" }).click()
-  await expect(page.getByText("À bientôt, alors.")).toBeVisible()
-
-  await page.context().clearCookies()
-  await page.goto("/fr")
-  await page.getByRole("button", { name: /Oui, j.ai 18 ans/ }).click()
-  await expect(gate).toBeHidden()
-  await page.reload()
-  await expect(gate).toBeHidden()
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+  await expect(page.getByText("Avant d’entrer")).toHaveCount(0)
+  await expect(
+    page.getByText(/vente d.alcool est interdite aux mineurs/i).first()
+  ).toBeVisible()
 })
 
 test.describe("catalogue", () => {
-  test.beforeEach(async ({ context }) => enterAsAdult(context))
-
   test("the cellar lists every cuvée and filters by colour", async ({
     page,
   }) => {

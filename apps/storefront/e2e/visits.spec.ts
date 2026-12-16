@@ -1,8 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { enterAsAdult, uniqueEmail, waitForMail } from "./helpers"
-
-test.beforeEach(async ({ context }) => enterAsAdult(context))
+import { uniqueEmail, waitForMail } from "./helpers"
 
 test("a visit request reaches the domain", async ({ page }) => {
   const email = uniqueEmail("visit")

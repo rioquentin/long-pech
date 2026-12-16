@@ -5,7 +5,6 @@ import {
   adminCredentials,
   API_URL,
   checkout,
-  enterAsAdult,
   uniqueEmail,
   waitForMail,
 } from "./helpers"
@@ -15,7 +14,6 @@ test("the domain prepares and ships an order from « À préparer »", async ({
 }) => {
   // A customer orders...
   const shop = await browser.newContext()
-  await enterAsAdult(shop)
   const customer = await shop.newPage()
   const email = uniqueEmail("admin")
   await addToCart(customer, "jean-gabriel-rouge", 3)
