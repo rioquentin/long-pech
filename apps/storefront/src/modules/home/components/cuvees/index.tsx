@@ -18,7 +18,7 @@ export default async function Cuvees({ countryCode }: { countryCode: string }) {
   return (
     <section
       aria-labelledby="cuvees-title"
-      className="relative bg-craie bg-grain font-text text-encre"
+      className="relative bg-calcaire bg-grain font-text text-encre"
     >
       <div className="content-container py-24 lg:py-36">
         <header className="max-w-2xl">

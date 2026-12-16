@@ -90,8 +90,9 @@ export default async function Home(props: {
         dangerouslySetInnerHTML={{ __html: toJsonLd(structuredData) }}
       />
       <Hero />
-      <Terroir />
+      {/* The wines first, right under the hero; the domain's story follows. */}
       <Cuvees countryCode={countryCode} />
+      <Terroir />
       <Grapes countryCode={countryCode} />
       <Family countryCode={countryCode} />
       <Visit />

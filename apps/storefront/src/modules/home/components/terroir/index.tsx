@@ -30,7 +30,7 @@ export default function Terroir() {
   return (
     <section
       aria-labelledby="terroir-title"
-      className="relative bg-calcaire bg-grain font-text text-encre"
+      className="relative bg-craie bg-grain font-text text-encre"
     >
       <div className="content-container grid gap-y-14 py-24 lg:grid-cols-12 lg:items-center lg:gap-x-12 lg:py-36">
         <div className="lg:col-span-5">

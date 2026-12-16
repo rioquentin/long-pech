@@ -290,7 +290,9 @@ export default function HeroWindow({ content }: { content: HeroContent }) {
       className={cn(
         // Pulled up under the navbar so the hero fills the first screen.
         "relative -mt-14 bg-craie font-text text-encre lg:-mt-[76px]",
-        animate && "h-[210vh] lg:h-[240vh]"
+        // About half a screen of scrolling to open the print on phones, 0.7 on
+        // desktop: enough for the effect, short enough to reach the wines.
+        animate && "h-[155vh] lg:h-[170vh]"
       )}
     >
       <div className="sticky top-0 h-svh overflow-hidden bg-craie bg-grain">
@@ -459,7 +461,7 @@ export default function HeroWindow({ content }: { content: HeroContent }) {
       {/*
         Horizon: the top of the next section, cut along the ridge. It sits at the
         very end of the hero, so once the scene unpins it rises over the photo.
-        Its colour is the next section's (the terroir, on `calcaire`).
+        Its colour is the next section's (the wine list, on `calcaire`).
       */}
       {animate && (
         <div
