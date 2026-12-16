@@ -15,6 +15,7 @@ import {
   PICKUP_DELAY,
   SHIPPING_CARTON_RATES,
 } from "@lib/util/shipping"
+import { canonicalPath } from "@lib/util/site"
 
 export const dynamic = "force-static"
 
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
   title: `Livraison | ${DOMAIN_CONTACT.name}`,
   description:
     "Livraison des vins du Domaine de Long-Pech en France métropolitaine, tarifs, délais, retrait au domaine et retours.",
+  alternates: { canonical: canonicalPath("/livraison") },
 }
 
 const TOC = [

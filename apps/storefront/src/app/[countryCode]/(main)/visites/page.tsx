@@ -6,6 +6,7 @@ import { ToComplete } from "@modules/legal/components/legal-page"
 import { VISIT_MAP } from "@modules/home/components/visit/map-data"
 import VisitBooking from "@modules/visits/components/visit-booking"
 import { VISIT_PRACTICAL_MISSING } from "@modules/visits/content"
+import { canonicalPath } from "@lib/util/site"
 
 export const dynamic = "force-static"
 
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
   title: `Visites et dégustations | ${DOMAIN_CONTACT.name}`,
   description:
     "Dégustation au caveau, Pass Vigneron, visites de groupe de 6 à 20 personnes : venez découvrir le Domaine de Long-Pech à Lisle-sur-Tarn, dans le vignoble de Gaillac.",
+  alternates: { canonical: canonicalPath("/visites") },
 }
 
 const routeUrl = `https://www.google.com/maps/dir/?api=1&destination=${DOMAIN_CONTACT.coordinates.lat},${DOMAIN_CONTACT.coordinates.lon}`

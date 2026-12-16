@@ -7,6 +7,7 @@ import {
   SiteLink,
   ToComplete,
 } from "@modules/legal/components/legal-page"
+import { canonicalPath } from "@lib/util/site"
 
 export const dynamic = "force-static"
 
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
   title: `Mentions légales | ${DOMAIN_CONTACT.name}`,
   description:
     "Éditeur, hébergeur, propriété intellectuelle et crédits du site du Domaine de Long-Pech.",
+  alternates: { canonical: canonicalPath("/mentions-legales") },
 }
 
 const TOC = [

@@ -7,6 +7,7 @@ import {
   LegalSection,
   ToComplete,
 } from "@modules/legal/components/legal-page"
+import { canonicalPath } from "@lib/util/site"
 
 export const dynamic = "force-static"
 
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
   title: `Confidentialité | ${DOMAIN_CONTACT.name}`,
   description:
     "Les données que la boutique du Domaine de Long-Pech traite, pourquoi, combien de temps, et comment exercer vos droits.",
+  alternates: { canonical: canonicalPath("/confidentialite") },
 }
 
 const TOC = [

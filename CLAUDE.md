@@ -266,3 +266,9 @@ Compte admin local : `admin@long-pech.test`, mot de passe dans `apps/backend/.en
   - Nom de la boutique « Domaine de Long-Pech » en haut de l'admin (`setup-france-region.ts`).
   - Guide pour le domaine : `docs/guide-domaine/guide.html` (source) et `guide-du-domaine.pdf` (deux pages A4 : commandes au recto, cave au verso), captures dans `images/`. Pour le refaire après un changement de l'admin : reprendre les captures, puis imprimer le HTML en PDF (Playwright, `page.pdf`).
   - `pnpm test:clean` remet aussi en stock les bouteilles des commandes de test expédiées.
+- **2026-12-16 — Suites du second audit.**
+  - **Données pour Google** (JSON-LD des fiches et de l'accueil) : les conditions de la région ne sont plus celles du starter (retour 30 jours, livraison 10 €, 0-1 + 2-3 jours) mais celles du domaine : rétractation 14 jours (CGV), retour à la charge du client, livraison d'une bouteille au prix du plus petit carton (`shippingPrice(1)`), préparation 1-2 jours et transport 2-4 (« 3 à 6 jours ouvrés »). Source : `DEFAULT_REGION_STORE_POLICIES` (`apps/backend/src/lib/region-store-policies.ts`), écrite dans les métadonnées de la région par `setup-france-region.ts`. À garder en phase avec `DELIVERY_DAYS` du storefront et les CGV.
+  - **Fiche vin sur téléphone** : bouteille moins haute (38svh) et bloc d'achat juste sous le nom, avant l'histoire (ordre CSS sous `lg`, inchangé sur desktop).
+  - **Après un ajout** : « n bouteilles ajoutées au panier. Voir le panier » sous le bouton, jusqu'au prochain changement de vin. Dans le panier, tant que la livraison est payante : « Plus que n bouteilles pour la livraison offerte. »
+  - **Paiement sur téléphone** : « Votre commande » replié sur une ligne avec le total (`checkout-summary/summary-disclosure.tsx`), ouvert d'office à partir de `lg`.
+  - **Adresse canonique** sur la cave, les pages de gamme et les pages d'information (`canonicalPath`, `src/lib/util/site.ts`, résolue par `metadataBase`).

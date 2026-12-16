@@ -3,6 +3,7 @@ import { Metadata } from "next"
 import { DOMAIN_CONTACT } from "@lib/domain"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { ToComplete } from "@modules/legal/components/legal-page"
+import { canonicalPath } from "@lib/util/site"
 
 export const dynamic = "force-static"
 export const revalidate = 60
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
   title: "Contact | Domaine de Long-Pech",
   description:
     "Joindre le Domaine de Long-Pech à Lisle-sur-Tarn : téléphone, e-mail, adresse. Une question sur une commande, une visite ou un retrait au domaine.",
+  alternates: { canonical: canonicalPath("/contact") },
 }
 
 const { street, postalCode, city, phones, email, coordinates } = DOMAIN_CONTACT

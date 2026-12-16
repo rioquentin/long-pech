@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 
 import { listCuveeRanges } from "@lib/data/cuvees"
 import CaveTemplate from "@modules/cave/templates"
+import { canonicalPath } from "@lib/util/site"
 
 type Props = {
   params: Promise<{ handle: string; countryCode: string }>
@@ -23,6 +24,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     description:
       range.description ??
       `${range.title} : les vins de cette gamme du Domaine de Long-Pech.`,
+    alternates: { canonical: canonicalPath(`/collections/${range.handle}`) },
   }
 }
 

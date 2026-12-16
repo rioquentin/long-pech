@@ -7,6 +7,12 @@ export const DEFAULT_COUNTRY_CODE = (
   process.env.NEXT_PUBLIC_DEFAULT_REGION || "dk"
 ).toLowerCase()
 
+/**
+ * Canonical path of a page of the shop (`/store` → `/fr/store`), resolved
+ * against the layout's `metadataBase`.
+ */
+export const canonicalPath = (path: string) => `/${DEFAULT_COUNTRY_CODE}${path}`
+
 const configuredUrl = () => process.env.NEXT_PUBLIC_BASE_URL?.replace(/\/$/, "")
 
 const originFromHeaders = (get: (name: string) => string | null) => {
@@ -30,7 +36,10 @@ export const getSiteOrigin = async (): Promise<string> => {
     return configured
   }
   const requestHeaders = await headers()
-  return originFromHeaders((name) => requestHeaders.get(name)) || "http://localhost:8000"
+  return (
+    originFromHeaders((name) => requestHeaders.get(name)) ||
+    "http://localhost:8000"
+  )
 }
 
 export const listCountryCodes = (

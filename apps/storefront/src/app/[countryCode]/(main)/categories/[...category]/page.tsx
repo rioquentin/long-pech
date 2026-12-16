@@ -5,6 +5,7 @@ import { getCategoryByHandle } from "@lib/data/categories"
 import CategoryTemplate from "@modules/categories/templates"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 import { parseOptionValueIds } from "@lib/util/product-option-filters"
+import { canonicalPath } from "@lib/util/site"
 
 type Props = {
   params: Promise<{ category: string[]; countryCode: string }>
@@ -30,7 +31,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       title: title,
       description,
       alternates: {
-        canonical: `${params.category.join("/")}`,
+        canonical: canonicalPath(`/categories/${params.category.join("/")}`),
       },
     }
   } catch {

@@ -16,11 +16,13 @@ import {
 } from "@modules/domain/content"
 import FamilyRegister from "@modules/home/components/family/family-register"
 import { ToComplete } from "@modules/legal/components/legal-page"
+import { canonicalPath } from "@lib/util/site"
 
 export const metadata: Metadata = {
   title: `Le domaine | ${DOMAIN_CONTACT.name}`,
   description:
     "Une longue colline d'argile et de calcaire au-dessus du Tarn, quatre générations de vignerons depuis 1930, le travail à la vigne et au chai.",
+  alternates: { canonical: canonicalPath("/domaine") },
 }
 
 function Chapter({

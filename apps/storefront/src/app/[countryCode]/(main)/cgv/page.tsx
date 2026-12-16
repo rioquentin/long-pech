@@ -7,6 +7,7 @@ import {
   SiteLink,
   ToComplete,
 } from "@modules/legal/components/legal-page"
+import { canonicalPath } from "@lib/util/site"
 
 export const dynamic = "force-static"
 
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
   title: `Conditions générales de vente | ${DOMAIN_CONTACT.name}`,
   description:
     "Conditions de vente en ligne des vins du Domaine de Long-Pech : commande, prix, paiement, livraison, droit de rétractation et garanties.",
+  alternates: { canonical: canonicalPath("/cgv") },
 }
 
 const TOC = [
