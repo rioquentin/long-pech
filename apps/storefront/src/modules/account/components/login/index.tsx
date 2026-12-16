@@ -1,6 +1,5 @@
-import { useActionState } from "react"
-
 import { login } from "@lib/data/customer"
+import { useFormActionState } from "@lib/hooks/use-form-action-state"
 import { accountErrorMessage } from "@lib/util/account-errors"
 import ErrorMessage from "@modules/checkout/components/error-message"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
@@ -9,7 +8,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 
 /** Sign in with e-mail and password. */
 const Login = () => {
-  const [message, formAction] = useActionState(login, null)
+  const [message, formAction, values] = useFormActionState(login, null)
 
   return (
     <section aria-labelledby="login-title" data-testid="login-page">
@@ -34,6 +33,7 @@ const Login = () => {
           <Input
             label="E-mail"
             name="email"
+            defaultValue={values.email}
             id="login-email"
             type="email"
             title="Saisissez une adresse e-mail valide."

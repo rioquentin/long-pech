@@ -1,8 +1,7 @@
 "use client"
 
-import { useActionState } from "react"
-
 import { signup } from "@lib/data/customer"
+import { useFormActionState } from "@lib/hooks/use-form-action-state"
 import { accountErrorMessage } from "@lib/util/account-errors"
 import ErrorMessage from "@modules/checkout/components/error-message"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
@@ -11,7 +10,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 
 /** Create a customer account. */
 const Register = () => {
-  const [message, formAction] = useActionState(signup, null)
+  const [message, formAction, values] = useFormActionState(signup, null)
 
   return (
     <section aria-labelledby="register-title" data-testid="register-page">
@@ -40,6 +39,7 @@ const Register = () => {
             <Input
               label="Prénom"
               name="first_name"
+              defaultValue={values.first_name}
               id="register-first_name"
               required
               autoComplete="given-name"
@@ -48,6 +48,7 @@ const Register = () => {
             <Input
               label="Nom"
               name="last_name"
+              defaultValue={values.last_name}
               id="register-last_name"
               required
               autoComplete="family-name"
@@ -57,6 +58,7 @@ const Register = () => {
           <Input
             label="E-mail"
             name="email"
+            defaultValue={values.email}
             id="register-email"
             required
             type="email"
@@ -66,6 +68,7 @@ const Register = () => {
           <Input
             label="Téléphone"
             name="phone"
+            defaultValue={values.phone}
             id="register-phone"
             type="tel"
             autoComplete="tel"
