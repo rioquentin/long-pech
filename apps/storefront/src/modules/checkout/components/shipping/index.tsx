@@ -4,7 +4,11 @@ import { setShippingMethod } from "@lib/data/cart"
 import { calculatePriceForShippingOption } from "@lib/data/fulfillment"
 import { DOMAIN_CONTACT } from "@lib/domain"
 import { convertToLocale } from "@lib/util/money"
-import { FREE_SHIPPING_FROM_BOTTLES } from "@lib/util/shipping"
+import {
+  FREE_SHIPPING_FROM_BOTTLES,
+  HOME_DELIVERY_DELAY,
+  PICKUP_DELAY,
+} from "@lib/util/shipping"
 import { HttpTypes } from "@medusajs/types"
 import SiteButton from "@modules/common/components/site-button"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
@@ -25,8 +29,8 @@ const isPickup = (option: ShippingOption) =>
 
 const describe = (option: ShippingOption) =>
   isPickup(option)
-    ? `Au domaine, ${DOMAIN_CONTACT.street}, ${DOMAIN_CONTACT.city}. Nous vous prévenons dès que votre commande est prête.`
-    : `Par un transporteur spécialisé vin, en cartons protégés. Offerte dès ${FREE_SHIPPING_FROM_BOTTLES} bouteilles.`
+    ? `Au domaine, ${DOMAIN_CONTACT.street}, ${DOMAIN_CONTACT.city}. Prête sous ${PICKUP_DELAY} : nous vous prévenons par e-mail.`
+    : `Livrée chez vous en ${HOME_DELIVERY_DELAY}, par un transporteur spécialisé vin, en cartons protégés. Offerte dès ${FREE_SHIPPING_FROM_BOTTLES} bouteilles.`
 
 /** Step 2: home delivery (calculated price) or pickup at the domain. */
 const Shipping = ({

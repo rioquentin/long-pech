@@ -9,7 +9,10 @@ import {
 } from "@modules/legal/components/legal-page"
 
 import {
+  DELIVERY_DAYS,
   FREE_SHIPPING_FROM_BOTTLES,
+  HOME_DELIVERY_DELAY,
+  PICKUP_DELAY,
   SHIPPING_CARTON_RATES,
 } from "@lib/util/shipping"
 
@@ -94,9 +97,12 @@ export default function LivraisonPage() {
 
       <LegalSection id="delais" title="Délais">
         <p>
-          <ToComplete>
-            délai de préparation au domaine et délai de transport
-          </ToComplete>
+          Votre commande est préparée au domaine sous{" "}
+          {DELIVERY_DAYS.preparation} jours ouvrés, puis le transporteur la
+          livre en {DELIVERY_DAYS.transit.min} à {DELIVERY_DAYS.transit.max}{" "}
+          jours ouvrés : <strong>{HOME_DELIVERY_DELAY}</strong> en tout, en
+          France continentale. Pour un retrait, elle est prête sous{" "}
+          {PICKUP_DELAY} et nous vous prévenons par e-mail.
         </p>
         <p>
           Dans tous les cas, une commande est livrée au plus tard 30 jours après

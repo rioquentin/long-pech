@@ -1,6 +1,9 @@
 "use client"
 
-import { FREE_SHIPPING_FROM_BOTTLES } from "@lib/util/shipping"
+import {
+  FREE_SHIPPING_FROM_BOTTLES,
+  HOME_DELIVERY_DELAY,
+} from "@lib/util/shipping"
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
 import CartTotals from "@modules/common/components/cart-totals"
@@ -57,8 +60,9 @@ const Summary = ({
               </p>
             )}
             <p className="mt-1">
-              Offerte dès {FREE_SHIPPING_FROM_BOTTLES} bouteilles. Retrait au
-              domaine gratuit.
+              Livrée en {HOME_DELIVERY_DELAY}, offerte dès{" "}
+              {FREE_SHIPPING_FROM_BOTTLES} bouteilles. Retrait au domaine
+              gratuit.
             </p>
           </div>
         )}

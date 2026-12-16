@@ -159,7 +159,7 @@ export default async function setupShipping({ container }: ExecArgs) {
           shipping_profile_id: profile.id,
           type: {
             label: "Transporteur vin",
-            description: "Livraison en cartons protégés, sous 2 à 5 jours.",
+            description: "Livraison en cartons protégés, sous 3 à 6 jours ouvrés.",
             code: "home-delivery",
           },
           data: { id: "wine-carrier-home" },

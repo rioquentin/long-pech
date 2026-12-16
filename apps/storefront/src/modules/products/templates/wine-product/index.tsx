@@ -11,6 +11,10 @@ import WineLine from "@modules/home/components/cuvees/wine-line"
 import SelectedBottle from "./selected-bottle"
 import GrapeBlend from "./grape-blend"
 import WinePurchase from "./purchase"
+import {
+  FREE_SHIPPING_FROM_BOTTLES,
+  HOME_DELIVERY_DELAY,
+} from "@lib/util/shipping"
 import { WineSelectionProvider } from "./selection"
 import SheetSection, { SheetRow } from "./sheet-section"
 import VintageNotes from "./vintage-notes"
@@ -112,6 +116,17 @@ export default function WineProductTemplate({ wine }: { wine: WineProduct }) {
                 variantYears={wine.variantYears}
                 variantTiers={wine.variantTiers}
               />
+              <p className="mt-4 text-[13px] leading-relaxed text-encre">
+                Livrée chez vous en {HOME_DELIVERY_DELAY}, offerte dès{" "}
+                {FREE_SHIPPING_FROM_BOTTLES} bouteilles. Ou retrait gratuit au
+                domaine.{" "}
+                <LocalizedClientLink
+                  href="/livraison"
+                  className="text-encre-2 underline decoration-pierre underline-offset-4 hover:text-brique"
+                >
+                  Livraison et retours
+                </LocalizedClientLink>
+              </p>
               <p className="mt-3 text-[12px] text-encre-2">
                 L&apos;abus d&apos;alcool est dangereux pour la santé, à
                 consommer avec modération. Vente interdite aux mineurs.
