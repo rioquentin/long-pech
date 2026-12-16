@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Guide de la boutique — Domaine de Long-Pech</title>
+<style>
+  @font-face { font-family: "Source Serif 4"; src: url("../../apps/storefront/src/fonts/source-serif-4-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Manrope"; src: url("../../apps/storefront/src/fonts/manrope-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; }
+  @page { size: A4; margin: 16mm 16mm 14mm; }
+  :root { --craie: #fbf8f1; --calcaire: #f3eee3; --encre: #1d2a3a; --encre-2: #4a5566; --brique: #a3432c; --pierre: #d8cfbd; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Manrope", system-ui, sans-serif; font-size: 10.5pt; line-height: 1.45; color: var(--encre); background: var(--craie); }
+  main { max-width: 178mm; margin: 0 auto; padding: 12mm 0; }
+  @media print { body { background: white; } main { padding: 0; } }
+  h1, h2 { font-family: "Source Serif 4", Georgia, serif; font-weight: 400; margin: 0; }
+  h1 { font-size: 24pt; line-height: 1.1; }
+  h2 { font-size: 14.5pt; margin-top: 5mm; padding-top: 3mm; border-top: 1px solid var(--pierre); break-after: avoid; }
+  h2 .num { color: var(--brique); margin-right: 2mm; }
+  .eyebrow { font-size: 8.5pt; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--brique); margin: 0 0 2mm; }
+  .intro { color: var(--encre-2); margin: 3mm 0 0; max-width: 150mm; }
+  p { margin: 2mm 0; }
+  ol, ul { margin: 2mm 0; padding-left: 6mm; }
+  li { margin: 1mm 0; }
+  b, strong { font-weight: 700; }
+  .btn { display: inline-block; padding: 0 1.6mm; border: 1px solid var(--pierre); border-radius: 1.2mm; background: white; font-size: 10pt; font-weight: 600; white-space: nowrap; }
+  .btn.dark { background: var(--encre); color: white; border-color: var(--encre); }
+  figure { margin: 3mm 0 1mm; break-inside: avoid; }
+  figure img { width: 100%; border: 1px solid var(--pierre); border-radius: 1.5mm; display: block; }
+  figure.narrow img { width: 84%; margin: 0 auto; }
+  .tip { background: var(--calcaire); border-left: 3px solid var(--brique); padding: 2.5mm 4mm; margin: 3mm 0; break-inside: avoid; }
+  .tip p { margin: 1mm 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .page-break { break-before: page; }
+  .small { font-size: 9.5pt; color: var(--encre-2); }
+  .keep { break-inside: avoid; }
+</style>
+</head>
+<body>
+<main>
+
+<p class="eyebrow">Domaine de Long-Pech · Boutique en ligne</p>
+<h1>Le guide du domaine</h1>
+<p class="intro">Tout ce qu'il faut pour faire vivre la boutique au quotidien. Deux pages comptent : <b>À préparer</b> pour les commandes, <b>Cave</b> pour les bouteilles. Le reste du menu peut être ignoré.</p>
+
+<h2><span class="num">1</span>Se connecter</h2>
+<p>Ouvrez l'adresse de l'administration (Quentin vous la donne, gardez-la en favori), puis entrez votre e-mail et votre mot de passe.</p>
+<p>Mot de passe oublié ? Lien « Mot de passe oublié » sous le formulaire : un e-mail arrive avec un lien valable 15 minutes.</p>
+<p class="small">Ça marche aussi sur téléphone, pratique au caveau. Le menu est derrière le bouton en haut à gauche.</p>
+
+<h2><span class="num">2</span>Une commande arrive</h2>
+<p>Vous recevez un e-mail « Nouvelle commande ». Ouvrez <b>À préparer</b> dans le menu.</p>
+<figure><img src="images/a-preparer.png" alt="La page À préparer, une commande à livrer"></figure>
+<ol>
+  <li>Chaque commande indique les vins, le nombre de bouteilles et <b>les cartons à utiliser</b>, puis le client et son adresse.</li>
+  <li><b>Livraison à domicile</b> : préparez le colis, donnez-le au transporteur, puis cliquez sur <span class="btn dark">Expédiée</span>. Si vous avez un numéro de suivi, collez-le avant : le client le reçoit par e-mail.</li>
+  <li><b>Retrait au domaine</b> : préparez les bouteilles, cliquez sur <span class="btn dark">Prête au retrait</span> (le client est prévenu par e-mail), puis sur <span class="btn dark">Retirée par le client</span> quand il est passé.</li>
+</ol>
+<div class="tip">
+  <p>Les bouteilles d'une commande du site sortent du stock <b>toutes seules</b> à l'envoi ou au retrait. Rien à faire dans la Cave pour elles.</p>
+  <p>« Paiement autorisé, à encaisser » : rare. Ouvrez la commande (« Voir la commande ») et cliquez sur « Capture » dans les 7 jours, ou appelez Quentin.</p>
+</div>
+
+<h2 class="page-break"><span class="num">3</span>J'ai vendu au caveau ou par téléphone</h2>
+<p>Le site ne voit pas ces ventes : <b>retirez les bouteilles dans la Cave</b>, sinon il vendra des bouteilles que vous n'avez plus. Ouvrez <b>Cave</b> dans le menu : chaque vin a son nombre de bouteilles en grand.</p>
+<figure class="narrow"><img src="images/cave-retirer.png" alt="La page Cave, 6 bouteilles de Mathieu retirées"></figure>
+<ul>
+  <li>Une bouteille : <span class="btn">−1</span>. Un carton de 6 : <span class="btn">−6</span>.</li>
+  <li>Un autre nombre : tapez-le dans la case <b>Nombre</b>, puis <span class="btn">Retirer</span>.</li>
+  <li>Une erreur ? Cliquez sur <b>Annuler</b> dans le message qui s'affiche en bas à droite : le stock revient comme avant.</li>
+</ul>
+
+<div class="grid">
+  <div class="keep">
+    <h2><span class="num">4</span>Mise en bouteille, recomptage</h2>
+    <p>Des bouteilles en plus : tapez le nombre, puis <span class="btn">Ajouter</span>.</p>
+    <p>Après un inventaire, tapez le nombre exact de bouteilles disponibles et cliquez sur <b>C'est le total</b>.</p>
+    <p class="small">« dont 6 pour des commandes » : ces bouteilles sont promises à des commandes pas encore préparées. Le stock ne peut pas descendre en dessous.</p>
+  </div>
+  <div class="keep">
+    <h2><span class="num">5</span>Un vin épuisé</h2>
+    <p>À 0 bouteille, le site affiche « Épuisé » tout seul et n'en vend plus. Il revient en vente dès que vous en ajoutez.</p>
+    <p>Pour <b>cacher</b> un vin du site (fin de millésime, réservé au caveau…), décochez <b>En vente sur le site</b>. Recochez pour le remettre.</p>
+  </div>
+</div>
+
+<h2><span class="num">6</span>Changer un prix</h2>
+<p>Dans la Cave, cliquez sur <b>Modifier</b> à côté du prix, tapez le prix d'une bouteille (par exemple 9,50), puis <span class="btn dark">OK</span>. Les prix par carton suivent tout seuls : −5 % dès 3 bouteilles, −10 % dès 6, −15 % dès 12. Le site affiche le nouveau prix en une minute.</p>
+
+<div class="tip">
+  <p><b>Ce qui reste pour Quentin</b> : ajouter un millésime ou une cuvée, changer les tarifs de livraison, rembourser une commande, et tout ce qui vous semble bizarre. Dans le doute, ne touchez à rien et appelez.</p>
+</div>
+
+</main>
+</body>
+</html>

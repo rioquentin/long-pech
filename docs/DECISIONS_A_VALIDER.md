@@ -11,7 +11,7 @@ Medusa ne fait par défaut qu'autoriser le paiement, à encaisser ensuite à la 
 Pour changer : `STRIPE_AUTOMATIC_CAPTURE=false` (voir `MISE_EN_LIGNE.md`).
 
 **2. Le stock de chaque vin est suivi** (depuis le 2026-12-16, demande de Quentin). Chaque vin (cuvée × millésime × format) a un nombre de bouteilles au domaine. Le site ne vend jamais plus que ce nombre : quantités limitées sur la fiche, « Plus que n bouteilles » sous 12, « Épuisé » sur la fiche et dans la carte des vins, refus en français dans le panier. Une commande réserve les bouteilles ; elles sortent du stock à l'expédition ou au retrait, et reviennent si la commande est annulée.
-**À savoir :** les ventes au caveau et par téléphone ne passent pas par le site. Le domaine doit retirer ces bouteilles du stock dans l'admin (Inventaire), sinon le site vend des bouteilles qui n'existent plus. À l'inverse, un stock oublié à 0 bloque les ventes. Stock de départ **provisoire : 60 bouteilles par vin** (`docs/A_COMPLETER.md`).
+**À savoir :** les ventes au caveau et par téléphone ne passent pas par le site. Le domaine doit retirer ces bouteilles du stock dans l'admin, page **Cave** (boutons −1, −6, ou un nombre ; guide `docs/guide-domaine/guide-du-domaine.pdf`), sinon le site vend des bouteilles qui n'existent plus. À l'inverse, un stock oublié à 0 bloque les ventes. Stock de départ **provisoire : 60 bouteilles par vin** (`docs/A_COMPLETER.md`).
 Pour revenir en arrière : décocher « Gérer le stock » sur une variante dans l'admin (elle reste alors toujours en vente).
 
 **3. Remises par carton : −5 % dès 3 bouteilles, −10 % dès 6, −15 % dès 12, par vin.**

@@ -196,10 +196,13 @@ Après un changement de catalogue dans l'admin, rien à faire : le site se met �
 
 ## 11. Au quotidien, pour le domaine
 
+À remettre au domaine, imprimé recto verso : **`docs/guide-domaine/guide-du-domaine.pdf`** (deux pages, avec captures), avec l'adresse de l'admin (`https://API_DOMAIN/app`) à mettre en favori et un compte admin à son nom.
+
 - Les commandes arrivent par e-mail (`DOMAIN_EMAIL`) et dans l'admin, page **À préparer** : vins, cartons à utiliser, adresse. « Expédiée » (avec le numéro de suivi) envoie l'e-mail au client ; pour un retrait, « Prête au retrait » puis « Retirée par le client ».
 - Rembourser ou annuler : depuis la fiche de la commande dans l'admin (l'annulation envoie un e-mail au client).
 - Demandes de visite : page **Demandes de visite** de l'admin.
-- Prix, stock, descriptions, photos des bouteilles : fiche produit dans l'admin (bloc « Fiche vin » pour la cuvée et les millésimes). Un prix changé apparaît sur le site en une minute.
+- Stock, prix, mise en vente : page **Cave** de l'admin (ventes au caveau et par téléphone à y retirer). Un changement apparaît sur le site en une minute.
+- Descriptions, photos des bouteilles, nouveau millésime : fiche produit dans l'admin (bloc « Fiche vin » pour la cuvée et les millésimes).
 
 ## 12. En cas de problème
 

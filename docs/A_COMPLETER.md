@@ -84,5 +84,5 @@ Les 13 cuvées ont des **prix provisoires** (TTC, à la bouteille), posés par `
 
 ## Stock
 
-- **Stock réel de chaque vin** (cuvée, millésime, format) à saisir dans l'admin, Inventaire. En attendant : **60 bouteilles par vin, provisoire** (`setup-inventory.ts`, qui ne remplace jamais un stock déjà saisi).
+- **Stock réel de chaque vin** (cuvée, millésime, format) à saisir dans l'admin, page **Cave** (« C'est le total »). En attendant : **60 bouteilles par vin, provisoire** (`setup-inventory.ts`, qui ne remplace jamais un stock déjà saisi).
 - Qui, au domaine, retire du stock les bouteilles vendues au caveau et par téléphone.
