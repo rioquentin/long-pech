@@ -83,6 +83,19 @@ export default function ContactPage() {
             </a>
 
             <h2 className="mt-10 text-[11px] font-semibold uppercase tracking-[0.22em] text-encre-2">
+              Instagram
+            </h2>
+            <a
+              href={DOMAIN_CONTACT.instagram.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-block font-display text-[1.5rem] leading-tight underline-offset-4 hover:text-brique hover:underline"
+            >
+              @{DOMAIN_CONTACT.instagram.handle}
+              <span className="sr-only"> (nouvel onglet)</span>
+            </a>
+
+            <h2 className="mt-10 text-[11px] font-semibold uppercase tracking-[0.22em] text-encre-2">
               Adresse
             </h2>
             <address className="mt-4 not-italic leading-relaxed">

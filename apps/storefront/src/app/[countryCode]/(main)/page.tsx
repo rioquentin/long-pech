@@ -7,6 +7,7 @@ import Visit from "@modules/home/components/visit"
 import Hero from "@modules/home/components/hero"
 import Terroir from "@modules/home/components/terroir"
 import { getRegion, listRegions } from "@lib/data/regions"
+import { DOMAIN_CONTACT } from "@lib/domain"
 import { toJsonLd } from "@lib/util/product-structured-data"
 import { getSiteOrigin, listCountryCodes, STORE_NAME } from "@lib/util/site"
 import { buildRegionsReturnPolicies } from "@lib/util/store-policies"
@@ -61,6 +62,7 @@ export default async function Home(props: {
       "@type": "Organization",
       name: STORE_NAME,
       url: origin,
+      sameAs: [DOMAIN_CONTACT.instagram.url],
       ...(returnPolicies.length
         ? { hasMerchantReturnPolicy: returnPolicies }
         : {}),

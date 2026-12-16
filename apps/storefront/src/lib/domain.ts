@@ -13,6 +13,11 @@ export const DOMAIN_CONTACT = {
     { label: "Mobile", display: "06 31 85 66 93", tel: "+33631856693" },
   ],
   email: "longpech81@gmail.com",
+  /** Sandra Bastide's account for the domain. */
+  instagram: {
+    handle: "domaine_de_long_pech",
+    url: "https://www.instagram.com/domaine_de_long_pech/",
+  },
   /** Geocoded address (IGN), for the route link. */
   coordinates: { lat: 43.894592, lon: 1.752598 },
 }

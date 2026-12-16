@@ -115,6 +115,16 @@ export default async function Footer() {
               >
                 {DOMAIN_CONTACT.email}
               </a>
+              <br />
+              <a
+                href={DOMAIN_CONTACT.instagram.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-craie/90 underline decoration-craie/25 underline-offset-4 transition-colors hover:text-craie hover:decoration-craie"
+              >
+                Instagram · @{DOMAIN_CONTACT.instagram.handle}
+                <span className="sr-only"> (nouvel onglet)</span>
+              </a>
             </address>
           </div>
 
