@@ -21,15 +21,15 @@ export async function generateMetadata(props: {
   const [origin, regions] = await Promise.all([getSiteOrigin(), listRegions()])
 
   return {
-    title: "Medusa Next.js Starter Template",
+    title: "Domaine de Long-Pech · Vins AOP Gaillac à Lisle-sur-Tarn",
     description:
-      "A performant frontend ecommerce starter template with Next.js 16 and Medusa.",
+      "Une vigneronne, une longue colline, tous les gaillacs. Les vins du Domaine de Long-Pech en direct : rouges, blancs, rosés et bulles, livrés en France ou à retirer au domaine.",
     alternates: {
       canonical: `${origin}/${countryCode}`,
       languages: {
         ...Object.fromEntries(
           listCountryCodes(regions).map((code) => [
-            `en-${code.toUpperCase()}`,
+            `fr-${code.toUpperCase()}`,
             `${origin}/${code}`,
           ])
         ),

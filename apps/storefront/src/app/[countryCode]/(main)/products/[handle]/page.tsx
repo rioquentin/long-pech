@@ -51,7 +51,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       canonical: productUrl,
       languages: Object.fromEntries(
         listCountryCodes(regions).map((code) => [
-          `en-${code.toUpperCase()}`,
+          `fr-${code.toUpperCase()}`,
           `${origin}/${code}${path}`,
         ])
       ),
@@ -61,7 +61,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       title: `${product.title} | ${STORE_NAME}`,
       description,
       url: productUrl,
-      images: product.thumbnail ? [product.thumbnail] : [],
+      // No bottle photo yet: the site's share image.
+      images: [product.thumbnail ?? "/opengraph-image.jpg"],
     },
   }
 }

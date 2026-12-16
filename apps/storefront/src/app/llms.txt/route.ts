@@ -33,7 +33,7 @@ export async function GET(request: Request) {
 
   const body = `# ${STORE_NAME}
 
-> Online store. Ships to ${countries.length} countries. Prices in ${currencies.join(", ")}.
+> Online shop of a family wine estate in Lisle-sur-Tarn, France (AOP Gaillac). Sells its own wines to adults only (18+), delivered in mainland France or picked up at the estate. Prices in ${currencies.join(", ")}, VAT included. The buyer confirms their age and accepts the terms of sale at checkout.
 
 URLs are prefixed with a two-letter country code that sets currency and pricing, for example \`${base}\`. Available country codes: ${countries.join(", ")}.
 
