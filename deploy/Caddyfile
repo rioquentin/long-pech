@@ -1,0 +1,10 @@
+# HTTPS for both addresses, certificates from Let's Encrypt (automatic).
+{$SHOP_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy storefront:8000
+}
+
+{$API_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy backend:9000
+}

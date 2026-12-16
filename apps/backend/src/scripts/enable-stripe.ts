@@ -4,6 +4,7 @@ import {
   MedusaError,
 } from "@medusajs/framework/utils"
 import { updateRegionsWorkflow } from "@medusajs/medusa/core-flows"
+import { hasFlag } from "./args"
 
 const STRIPE_PROVIDER = "pp_stripe_stripe"
 const TEST_PROVIDER = "pp_system_default"
@@ -13,8 +14,8 @@ const TEST_PROVIDER = "pp_system_default"
  * Needs STRIPE_API_KEY in .env, so that the Stripe provider is loaded.
  *
  * The test payment (no card, no charge) stays available for development;
- * pass `--without-test-payment` to remove it, as must be done before launch:
- *   pnpm exec medusa exec ./src/scripts/enable-stripe.ts --without-test-payment
+ * pass `without-test-payment` to remove it, as must be done before launch:
+ *   pnpm exec medusa exec ./src/scripts/enable-stripe.ts without-test-payment
  */
 export default async function enableStripe({ container, args }: ExecArgs) {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
@@ -52,7 +53,7 @@ export default async function enableStripe({ container, args }: ExecArgs) {
     )
   }
 
-  const keepTestPayment = !args?.includes("--without-test-payment")
+  const keepTestPayment = !hasFlag(args, "without-test-payment")
   const paymentProviders = keepTestPayment
     ? [STRIPE_PROVIDER, TEST_PROVIDER]
     : [STRIPE_PROVIDER]

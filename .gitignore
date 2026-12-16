@@ -62,3 +62,4 @@ deploy/.env
 # Playwright
 apps/storefront/test-results
 apps/storefront/playwright-report
+deploy/backups

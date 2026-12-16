@@ -11,15 +11,19 @@ export function SubmitButton({
   variant = "primary",
   size: _size,
   className,
+  pending: pendingProp,
   "data-testid": dataTestId,
 }: {
   children: React.ReactNode
   variant?: "primary" | "secondary" | "transparent" | null
   size?: "small" | "medium" | "large"
   className?: string
+  /** For forms sent by `onSubmit`, which `useFormStatus` does not see. */
+  pending?: boolean
   "data-testid"?: string
 }) {
-  const { pending } = useFormStatus()
+  const status = useFormStatus()
+  const pending = pendingProp ?? status.pending
 
   return (
     <SiteButton

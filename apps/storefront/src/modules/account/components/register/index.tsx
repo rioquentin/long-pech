@@ -10,7 +10,10 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 
 /** Create a customer account. */
 const Register = () => {
-  const [message, formAction, values] = useFormActionState(signup, null)
+  const [message, formAction, onSubmit, pending] = useFormActionState(
+    signup,
+    null
+  )
 
   return (
     <section aria-labelledby="register-title" data-testid="register-page">
@@ -33,13 +36,16 @@ const Register = () => {
           connectez-vous.
         </p>
       )}
-      <form className="mt-8 flex max-w-md flex-col" action={formAction}>
+      <form
+        className="mt-8 flex max-w-md flex-col"
+        action={formAction}
+        onSubmit={onSubmit}
+      >
         <div className="flex flex-col gap-y-5">
           <div className="grid gap-5 sm:grid-cols-2">
             <Input
               label="Prénom"
               name="first_name"
-              defaultValue={values.first_name}
               id="register-first_name"
               required
               autoComplete="given-name"
@@ -48,7 +54,6 @@ const Register = () => {
             <Input
               label="Nom"
               name="last_name"
-              defaultValue={values.last_name}
               id="register-last_name"
               required
               autoComplete="family-name"
@@ -58,7 +63,6 @@ const Register = () => {
           <Input
             label="E-mail"
             name="email"
-            defaultValue={values.email}
             id="register-email"
             required
             type="email"
@@ -68,7 +72,6 @@ const Register = () => {
           <Input
             label="Téléphone"
             name="phone"
-            defaultValue={values.phone}
             id="register-phone"
             type="tel"
             autoComplete="tel"
@@ -110,7 +113,11 @@ const Register = () => {
           </LocalizedClientLink>
           .
         </p>
-        <SubmitButton className="mt-6 w-full" data-testid="register-button">
+        <SubmitButton
+          pending={pending}
+          className="mt-6 w-full"
+          data-testid="register-button"
+        >
           Créer mon compte
         </SubmitButton>
       </form>

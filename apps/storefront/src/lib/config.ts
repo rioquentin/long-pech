@@ -1,12 +1,13 @@
 import { getLocaleHeader } from "@lib/util/get-locale-header"
 import Medusa, { FetchArgs, FetchInput } from "@medusajs/js-sdk"
 
-// Defaults to standard port for Medusa server
-let MEDUSA_BACKEND_URL = "http://localhost:9000"
-
-if (process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL) {
-  MEDUSA_BACKEND_URL = process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL
-}
+// The browser calls the backend's public address. The storefront's server may
+// use a shorter way in (MEDUSA_BACKEND_INTERNAL_URL, e.g. http://backend:9000
+// between containers).
+const MEDUSA_BACKEND_URL =
+  (typeof window === "undefined" && process.env.MEDUSA_BACKEND_INTERNAL_URL) ||
+  process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL ||
+  "http://localhost:9000"
 
 export const SDK_CONFIG = {
   baseUrl: MEDUSA_BACKEND_URL,

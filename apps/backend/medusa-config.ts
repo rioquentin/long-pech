@@ -31,6 +31,11 @@ const stripeProviders = process.env.STRIPE_API_KEY
         options: {
           apiKey: process.env.STRIPE_API_KEY,
           webhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
+          // Card payments are taken when the order is placed (a card
+          // authorisation lapses after about 7 days). A refund is made from
+          // the order in the admin. STRIPE_AUTOMATIC_CAPTURE=false only
+          // authorises them, to capture by hand.
+          capture: process.env.STRIPE_AUTOMATIC_CAPTURE !== "false",
         },
       },
     ]
@@ -70,6 +75,22 @@ module.exports = defineConfig({
     },
   },
   modules: [
+    // Uploaded images (bottle photos): kept on the server's disk, under
+    // `static/`, and served at the backend's public address.
+    {
+      resolve: "@medusajs/medusa/file",
+      options: {
+        providers: [
+          {
+            resolve: "@medusajs/medusa/file-local",
+            id: "local",
+            options: {
+              backend_url: `${process.env.MEDUSA_BACKEND_URL || "http://localhost:9000"}/static`,
+            },
+          },
+        ],
+      },
+    },
     // Wine data: cuvées, grape blends, vintages (see src/modules/wine).
     { resolve: "./src/modules/wine" },
     // Visit requests sent from the storefront (see src/modules/visit).

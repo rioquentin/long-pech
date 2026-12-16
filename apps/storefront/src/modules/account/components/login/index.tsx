@@ -8,7 +8,10 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 
 /** Sign in with e-mail and password. */
 const Login = () => {
-  const [message, formAction, values] = useFormActionState(login, null)
+  const [message, formAction, onSubmit, pending] = useFormActionState(
+    login,
+    null
+  )
 
   return (
     <section aria-labelledby="login-title" data-testid="login-page">
@@ -28,12 +31,11 @@ const Login = () => {
           connectez-vous.
         </p>
       )}
-      <form className="mt-8 max-w-md" action={formAction}>
+      <form className="mt-8 max-w-md" action={formAction} onSubmit={onSubmit}>
         <div className="flex flex-col gap-y-5">
           <Input
             label="E-mail"
             name="email"
-            defaultValue={values.email}
             id="login-email"
             type="email"
             title="Saisissez une adresse e-mail valide."
@@ -66,7 +68,11 @@ const Login = () => {
         >
           Mot de passe oublié ?
         </LocalizedClientLink>
-        <SubmitButton data-testid="sign-in-button" className="mt-8 w-full">
+        <SubmitButton
+          pending={pending}
+          data-testid="sign-in-button"
+          className="mt-8 w-full"
+        >
           Se connecter
         </SubmitButton>
       </form>

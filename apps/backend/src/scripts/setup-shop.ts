@@ -1,6 +1,7 @@
 import type { ExecArgs } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 
+import { hasFlag } from "./args"
 import enableStripe from "./enable-stripe"
 import importArchiveCuvees from "./import-archive-cuvees"
 import removeDemoCatalog from "./remove-demo-catalog"
@@ -14,7 +15,7 @@ import setupShipping from "./setup-shipping"
  * idempotent: running it again changes nothing.
  *
  *   pnpm setup:shop                        # local, test payment kept
- *   pnpm setup:shop --without-test-payment # production
+ *   pnpm setup:shop without-test-payment   # production
  *
  * Stripe is switched on for France only when STRIPE_API_KEY is set.
  */
@@ -27,9 +28,9 @@ export default async function setupShop({ container, args }: ExecArgs) {
     ["Make France the only market", setupFranceRegion],
     ["Set up delivery and pickup", setupShipping],
   ]
-  if (args?.includes("--without-test-payment") && !process.env.STRIPE_API_KEY) {
+  if (hasFlag(args, "without-test-payment") && !process.env.STRIPE_API_KEY) {
     throw new Error(
-      "--without-test-payment needs STRIPE_API_KEY: the shop would have no way to pay.",
+      "without-test-payment needs STRIPE_API_KEY: the shop would have no way to pay.",
     )
   }
   if (process.env.STRIPE_API_KEY) {
