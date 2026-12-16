@@ -1,10 +1,29 @@
 # HTTPS for both addresses, certificates from Let's Encrypt (automatic).
+
+# While the shop or the admin restarts, a French page instead of an error.
+(maintenance) {
+	handle_errors 502 503 504 {
+		root * /srv/maintenance
+		rewrite * /index.html
+		header Cache-Control "no-store"
+		file_server
+	}
+}
+
 {$SHOP_DOMAIN} {
 	encode zstd gzip
 	reverse_proxy storefront:8000
+	import maintenance
 }
 
 {$API_DOMAIN} {
 	encode zstd gzip
 	reverse_proxy backend:9000
+	import maintenance
+}
+
+# Visit statistics (optional). Without STATS_DOMAIN, a local name nobody uses.
+{$STATS_DOMAIN:stats.localhost} {
+	encode zstd gzip
+	reverse_proxy umami:3000
 }

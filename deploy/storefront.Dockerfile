@@ -10,10 +10,14 @@ COPY apps/storefront/package.json apps/storefront/
 RUN pnpm install --frozen-lockfile --filter @dtc/storefront...
 
 COPY apps/storefront apps/storefront
+COPY deploy/storefront-start.sh /storefront-start.sh
+# Version of the code, part of the name of the build folder.
+RUN find apps/storefront -type f -not -path "*/node_modules/*" -not -path "*/.builds/*" -print0 \
+  | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16 > /source-hash
 WORKDIR /repo/apps/storefront
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 REQUIRE_PRODUCTION_ENV=true
 EXPOSE 8000
-# Built when the container starts, not in the image: the static pages
-# (home, wine pages, legal pages) are rendered from the backend's catalogue,
-# which is only reachable once the stack runs. A start takes 1 to 3 minutes.
-CMD ["sh", "-c", "pnpm build && pnpm start"]
+# The site is built on first start, from the running backend, and kept in the
+# `storefront-builds` volume (see storefront-start.sh).
+ENTRYPOINT ["sh", "/storefront-start.sh"]
+CMD ["start"]

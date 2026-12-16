@@ -1,8 +1,14 @@
 import { displayFont, textFont } from "@lib/fonts"
 import { AGE_STATUS_SCRIPT } from "@lib/util/age-gate"
+import {
+  analyticsEnabled,
+  UMAMI_URL,
+  UMAMI_WEBSITE_ID,
+} from "@lib/util/analytics"
 import { getBaseURL } from "@lib/util/env"
 import AgeGate from "@modules/age-gate"
 import { Metadata } from "next"
+import Script from "next/script"
 import "styles/globals.css"
 
 export const metadata: Metadata = {
@@ -37,6 +43,13 @@ export default function RootLayout(props: { children: React.ReactNode }) {
       <body>
         <main className="relative">{props.children}</main>
         <AgeGate />
+        {analyticsEnabled && (
+          <Script
+            src={`${UMAMI_URL}/script.js`}
+            data-website-id={UMAMI_WEBSITE_ID}
+            strategy="afterInteractive"
+          />
+        )}
       </body>
     </html>
   )

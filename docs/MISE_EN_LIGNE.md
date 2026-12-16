@@ -1,6 +1,6 @@
 # Mise en ligne de la boutique
 
-Tout ce qu'il faut pour passer de ce dépôt à la boutique en ligne. Testé de bout en bout le 2026-12-16 sur une répétition générale (la pile de production complète en local, HTTPS compris, clés Stripe de test) : installation, réglage de la boutique, commandes, e-mails, admin, sauvegarde et restauration.
+Tout ce qu'il faut pour passer de ce dépôt à la boutique en ligne. Testé de bout en bout le 2026-12-16 sur une répétition générale (la pile de production complète en local, HTTPS compris, clés Stripe de test) : installation, réglage de la boutique, commandes, e-mails, admin, sauvegarde et restauration ; puis mise à jour sans coupure, page de maintenance, alertes, copie hors site et statistiques.
 
 ## 1. Ce qu'il faut créer (comptes)
 
@@ -10,6 +10,8 @@ Tout ce qu'il faut pour passer de ce dépôt à la boutique en ligne. Testé de 
 | **Un nom de domaine** | Adresse de la boutique | Deux adresses : la boutique (`SHOP_DOMAIN`, ex. `boutique.domaine-long-pech.fr` ou le domaine nu) et l'API + admin (`API_DOMAIN`, ex. `api.domaine-long-pech.fr`). |
 | **Stripe** (compte du domaine, au nom de l'EARL) | Paiement par carte | Activer le compte (pièces d'identité, IBAN). Clés « live » à la fin. |
 | **Un service d'envoi d'e-mails** (SMTP) | Confirmations, alertes, mots de passe | Brevo (français), Mailjet, Postmark… Il faut l'accès SMTP et pouvoir envoyer depuis une adresse **sur le nom de domaine** du site (pas Gmail : indésirables). |
+| **Une surveillance externe** (gratuite) | Prévient si le serveur entier tombe (le chien de garde de l'étape 7 tourne sur le serveur : il ne peut pas le dire) | UptimeRobot ou Better Stack, offre gratuite : surveiller `https://SHOP_DOMAIN/fr` et `https://API_DOMAIN/health` toutes les 5 minutes, alerte par e-mail ou SMS. |
+| **Un stockage hors du serveur** | Copie des sauvegardes si le serveur est perdu | Stockage objet S3 chez un autre fournisseur ou une autre région (Scaleway Object Storage, OVHcloud Object Storage, Backblaze B2…), quelques centimes par mois. |
 
 Les noms de l'hébergeur, du service d'e-mails et du transporteur vont ensuite dans les pages légales (`docs/A_COMPLETER.md`).
 
@@ -41,6 +43,9 @@ Chaque ligne est expliquée dans le fichier. Résumé :
 | `EMAIL_FROM` | `Domaine de Long-Pech <boutique@nom-de-domaine.fr>` (adresse vérifiée chez le service) |
 | `DOMAIN_EMAIL` | Reçoit les alertes de commande et de visite |
 | `ALLOW_TEST_PAYMENT` | `false` (seulement `true` pour une répétition avec des clés de test) |
+| `ALERT_EMAIL` | Facultatif : reçoit les alertes techniques (sinon `DOMAIN_EMAIL`). Idéalement la personne qui s'occupe du serveur |
+| `BACKUP_REMOTE` | Copie hors site des sauvegardes (étape 8) ; vide : pas de copie |
+| `COMPOSE_PROFILES`, `STATS_*` | Statistiques de visite (étape 9) ; vides : pas de statistiques |
 
 Le backend **refuse de démarrer** s'il manque une variable, si un secret est trop court ou vaut `supersecret`, ou si la clé Stripe est une clé de test : le message dit quoi corriger (`docker compose … logs backend`).
 
@@ -79,7 +84,7 @@ alias shop='docker compose -f deploy/docker-compose.yml --env-file deploy/.env'
 
    ```bash
    shop up -d --build storefront caddy
-   shop logs -f storefront  # le site se construit au démarrage (1 à 3 minutes) : attendre « Ready »
+   shop logs -f storefront  # le premier démarrage construit le site (1 à 3 minutes) : attendre « Ready »
    ```
 
 5. Vérifier : `https://SHOP_DOMAIN/fr` (la boutique), `https://API_DOMAIN/app` (l'admin).
@@ -102,10 +107,26 @@ Sans webhook, une carte qui demande une validation 3D Secure peut laisser la com
 - [ ] Une **vraie commande** avec une vraie carte, petite somme : e-mail de confirmation reçu par le client, alerte reçue par le domaine, commande visible dans « À préparer », paiement « Payée » ; puis remboursement depuis la commande dans l'admin.
 - [ ] Mot de passe oublié testé (e-mail reçu).
 - [ ] Une demande de visite testée (alerte reçue).
-- [ ] Sauvegarde automatique en place (étape 7), et une copie hors du serveur.
+- [ ] Sauvegarde automatique en place, avec sa copie hors du serveur (étape 8), et une restauration essayée.
+- [ ] Chien de garde en place et surveillance externe créée (étape 7) ; une alerte de test reçue.
 - [ ] Les données de test sont supprimées (aucune s'il n'y a eu que la commande réelle remboursée).
 
-## 7. Sauvegardes
+## 7. Surveillance et alertes
+
+- **Chien de garde** (`deploy/watchdog.sh`), toutes les 5 minutes : services arrêtés ou en mauvaise santé, boutique ou API qui ne répondent pas, disque rempli à plus de 85 %, aucune sauvegarde depuis 26 heures, erreurs en série dans le backend. Il envoie **un e-mail quand un problème apparaît, puis quand tout est rentré dans l'ordre**, pas à chaque passage (`ALERT_EMAIL`, sinon `DOMAIN_EMAIL`, par le même SMTP).
+
+  ```bash
+  crontab -e
+  # ajouter :
+  */5 * * * * cd /opt/long-pech && sh deploy/watchdog.sh >> deploy/watchdog.log 2>&1
+  ```
+
+  Pour tester : `shop stop storefront`, lancer `sh deploy/watchdog.sh` (e-mail « Problème détecté »), `shop start storefront`, relancer (e-mail « Tout est rentré dans l'ordre »).
+- **Surveillance externe** (étape 1) : elle seule voit une panne du serveur entier.
+- **Page de maintenance** : si le site ou l'API ne répondent pas (redémarrage, panne), Caddy affiche « La boutique revient dans un instant. » avec les téléphones du domaine (`deploy/maintenance/index.html`), au lieu d'une page d'erreur.
+- Les journaux de chaque service sont plafonnés (5 fichiers de 10 Mo) : ils ne remplissent pas le disque.
+
+## 8. Sauvegardes
 
 `deploy/backup.sh` sauvegarde la base et les images envoyées dans `deploy/backups/` et garde 30 jours. Toutes les nuits :
 
@@ -115,7 +136,24 @@ crontab -e
 30 3 * * * cd /opt/long-pech && sh deploy/backup.sh >> deploy/backups/backup.log 2>&1
 ```
 
-Copier aussi `deploy/backups/` **hors du serveur** (stockage objet de l'hébergeur, `rclone`, ou la sauvegarde automatique du VPS proposée par l'hébergeur).
+**Copie hors du serveur** (indispensable : une sauvegarde sur le serveur disparaît avec lui). `backup.sh` l'envoie avec rclone (lancé par Docker, rien à installer) et y garde 90 jours :
+
+1. Chez le fournisseur de stockage (étape 1) : créer un bucket et une clé d'accès.
+2. Créer `deploy/rclone.conf` (jamais versionné), par exemple pour un stockage S3 :
+
+   ```ini
+   [offsite]
+   type = s3
+   provider = Scaleway
+   access_key_id = …
+   secret_access_key = …
+   region = fr-par
+   endpoint = s3.fr-par.scw.cloud
+   ```
+
+   (Autres fournisseurs : https://rclone.org/s3/ ; `provider = Other` convient à la plupart.)
+3. Dans `deploy/.env` : `BACKUP_REMOTE=offsite:nom-du-bucket/long-pech`.
+4. Lancer `sh deploy/backup.sh` une fois et vérifier que les deux fichiers sont arrivés dans le bucket.
 
 Restaurer une base (boutique arrêtée) :
 
@@ -127,26 +165,40 @@ shop exec -T postgres pg_restore -U medusa -d medusa < deploy/backups/medusa_AAA
 shop up -d backend storefront
 ```
 
-## 8. Mettre à jour
+## 9. Statistiques de visite (facultatif)
+
+Umami, hébergé sur le serveur : pages vues, provenance, appareils, **sans cookie ni donnée personnelle** (dispense de consentement de la CNIL, pas de bandeau). La page Confidentialité le mentionne d'elle-même dès que c'est activé.
+
+1. DNS : une troisième adresse, `STATS_DOMAIN` (ex. `stats.domaine-long-pech.fr`), vers le serveur.
+2. Dans `deploy/.env` : `COMPOSE_PROFILES=stats`, `STATS_DOMAIN`, `STATS_ADMIN_PASSWORD` (12 caractères ou plus).
+3. `sh deploy/stats-setup.sh` : crée la base, démarre Umami, remplace son mot de passe par défaut et enregistre la boutique. Il affiche `STATS_WEBSITE_ID=…` : le copier dans `deploy/.env`.
+4. Reconstruire le site (étape 10) : le suivi n'est actif qu'ensuite.
+5. Les chiffres : `https://STATS_DOMAIN`, utilisateur `admin`.
+
+## 10. Mettre à jour
 
 ```bash
 cd /opt/long-pech && git pull
-shop up -d --build backend storefront
+shop build backend storefront
+shop run --rm storefront prebuild   # construit le site pendant que l'ancien tourne (1 à 3 minutes)
+shop up -d backend storefront       # bascule : quelques secondes
 ```
 
-Les migrations passent au démarrage du backend ; le site se reconstruit au démarrage du storefront (1 à 3 minutes pendant lesquelles Caddy répond une erreur 502 : faire les mises à jour hors des heures de vente).
+Les migrations passent au démarrage du backend (quelques secondes de page de maintenance côté boutique si l'API redémarre). Le site n'est reconstruit que si son code ou ses réglages publics (`SHOP_DOMAIN`, `API_DOMAIN`, clés publiques, statistiques) ont changé ; un simple redémarrage repart en quelques secondes. Les deux dernières versions construites sont gardées.
 
-## 9. Au quotidien, pour le domaine
+Après un changement de catalogue dans l'admin, rien à faire : le site se met à jour seul en une minute.
+
+## 11. Au quotidien, pour le domaine
 
 - Les commandes arrivent par e-mail (`DOMAIN_EMAIL`) et dans l'admin, page **À préparer** : vins, cartons à utiliser, adresse. « Expédiée » (avec le numéro de suivi) envoie l'e-mail au client ; pour un retrait, « Prête au retrait » puis « Retirée par le client ».
 - Rembourser ou annuler : depuis la fiche de la commande dans l'admin (l'annulation envoie un e-mail au client).
 - Demandes de visite : page **Demandes de visite** de l'admin.
 - Prix, stock, descriptions, photos des bouteilles : fiche produit dans l'admin (bloc « Fiche vin » pour la cuvée et les millésimes). Un prix changé apparaît sur le site en une minute.
 
-## 10. En cas de problème
+## 12. En cas de problème
 
 - `shop ps` : quels services tournent ; `shop logs --tail 200 backend` (ou `storefront`, `caddy`).
-- Le site affiche 502 : le storefront se construit encore, ou s'est arrêté (`shop logs storefront`).
+- La page « La boutique revient dans un instant » reste affichée : le storefront se construit encore ou s'est arrêté (`shop logs storefront`), ou le backend (`shop logs backend`).
 - Pas d'e-mails : vérifier `SMTP_*`, l'adresse `EMAIL_FROM` validée chez le service, puis les journaux du backend (chaque échec y est écrit, et l'envoi est retenté 10 fois).
 - Paiements bloqués « en attente » : webhook Stripe (étape 5), onglet « Webhooks » de Stripe pour voir les erreurs.
 

@@ -5,8 +5,16 @@
 # See docs/MISE_EN_LIGNE.md.
 name: long-pech-prod
 
+# Logs of every service: 5 files of 10 MB at most, so they never fill the disk.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 services:
   postgres:
+    logging: *logging
     image: postgres:17-alpine
     restart: unless-stopped
     command: ["postgres", "-c", "max_connections=300"]
@@ -23,6 +31,7 @@ services:
       retries: 20
 
   redis:
+    logging: *logging
     image: redis:7-alpine
     restart: unless-stopped
     volumes:
@@ -34,6 +43,7 @@ services:
       retries: 20
 
   backend:
+    logging: *logging
     build:
       context: ..
       dockerfile: deploy/backend.Dockerfile
@@ -74,6 +84,7 @@ services:
       start_period: 60s
 
   storefront:
+    logging: *logging
     build:
       context: ..
       dockerfile: deploy/storefront.Dockerfile
@@ -87,9 +98,42 @@ services:
       NEXT_PUBLIC_BASE_URL: https://${SHOP_DOMAIN}
       NEXT_PUBLIC_DEFAULT_REGION: fr
       NEXT_PUBLIC_STRIPE_KEY: ${STRIPE_PUBLISHABLE_KEY}
+      NEXT_PUBLIC_UMAMI_URL: ${STATS_DOMAIN:+https://${STATS_DOMAIN}}
+      NEXT_PUBLIC_UMAMI_WEBSITE_ID: ${STATS_WEBSITE_ID:-}
       STOREFRONT_SECRET: ${STOREFRONT_SECRET}
+    volumes:
+      # Built versions of the site (see storefront-start.sh).
+      - storefront-builds:/repo/apps/storefront/.builds
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8000/robots.txt >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      # The first start builds the site.
+      start_period: 300s
+
+  # Visit statistics, optional: COMPOSE_PROFILES=stats in deploy/.env, then
+  # deploy/stats-setup.sh (see docs/MISE_EN_LIGNE.md).
+  umami:
+    logging: *logging
+    image: ghcr.io/umami-software/umami:3.5.1
+    profiles: ["stats"]
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgresql://medusa:${POSTGRES_PASSWORD}@postgres:5432/umami
+      APP_SECRET: ${JWT_SECRET}
+      DISABLE_TELEMETRY: 1
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/heartbeat >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
 
   caddy:
+    logging: *logging
     image: caddy:2-alpine
     restart: unless-stopped
     depends_on: [storefront, backend]
@@ -100,8 +144,10 @@ services:
     environment:
       SHOP_DOMAIN: ${SHOP_DOMAIN}
       API_DOMAIN: ${API_DOMAIN}
+      STATS_DOMAIN: ${STATS_DOMAIN:-}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./maintenance:/srv/maintenance:ro
       - caddy-data:/data
       - caddy-config:/config
 
@@ -109,5 +155,6 @@ volumes:
   postgres-data:
   redis-data:
   uploads:
+  storefront-builds:
   caddy-data:
   caddy-config:

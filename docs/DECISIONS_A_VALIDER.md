@@ -54,3 +54,7 @@ Pour changer : `wine-carrier/rates.ts` et `storefront/src/lib/util/shipping.ts`.
 **16. Un serveur privé (VPS) en France, avec Docker**, plutôt qu'un hébergement « plateforme » (Vercel, Railway…) : un seul abonnement mensuel modeste, données des clients en France, et tout (site, admin, base, sauvegardes) au même endroit. Compter un VPS de 2 vCPU et 4 Go de RAM. Il faut quelqu'un pour les mises à jour (une commande, voir `MISE_EN_LIGNE.md`).
 
 **17. Deux adresses** : la boutique (ex. `domaine-long-pech.fr`) et l'admin + API sur un sous-domaine (ex. `api.domaine-long-pech.fr`). L'adresse de l'admin pour le domaine est donc `https://api.…/app`.
+
+**18. Statistiques de visite : Umami, sur le même serveur, désactivé par défaut.** Sans cookie ni donnée personnelle, donc sans bandeau de consentement (exemption de la CNIL pour la mesure d'audience). Plutôt que Google Analytics, qui exigerait un bandeau et enverrait les données hors de l'UE. À activer si le domaine veut savoir d'où viennent ses visiteurs (une troisième adresse, `stats.…`). Alternative sans serveur : Plausible (payant, ~9 €/mois, hébergé en UE).
+
+**19. Alertes techniques par e-mail, à une personne qui sait intervenir** (`ALERT_EMAIL`), et une surveillance externe gratuite (UptimeRobot ou Better Stack) à créer. Sans cela, une panne la nuit n'est vue qu'au premier client qui appelle.

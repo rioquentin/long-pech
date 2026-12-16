@@ -13,6 +13,9 @@ const S3_PATHNAME = process.env.MEDUSA_CLOUD_S3_PATHNAME
  */
 const nextConfig = {
   reactStrictMode: true,
+  // The production image keeps each build in a volume, one folder per version
+  // (deploy/storefront-start.sh).
+  ...(process.env.NEXT_DIST_DIR && { distDir: process.env.NEXT_DIST_DIR }),
   // Dev only: other hosts allowed to load the dev server's resources, e.g. a
   // phone on the local network (comma-separated, set in .env.local).
   allowedDevOrigins: (process.env.ALLOWED_DEV_ORIGINS ?? "")

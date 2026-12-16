@@ -63,3 +63,8 @@ deploy/.env
 apps/storefront/test-results
 apps/storefront/playwright-report
 deploy/backups
+**/.builds/
+deploy/.watchdog-state
+deploy/watchdog.log
+deploy/.watchdog-mail
+deploy/rclone.conf

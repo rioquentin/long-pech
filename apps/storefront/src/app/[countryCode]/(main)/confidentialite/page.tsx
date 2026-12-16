@@ -1,6 +1,7 @@
 import { Metadata } from "next"
 
 import { DOMAIN_COMPANY, DOMAIN_CONTACT } from "@lib/domain"
+import { analyticsEnabled } from "@lib/util/analytics"
 import {
   LegalPage,
   LegalSection,
@@ -164,7 +165,22 @@ export default function ConfidentialitePage() {
           d&apos;audience. Les seuls cookies sont ceux sans lesquels la boutique
           ne fonctionne pas ; ils ne demandent pas votre consentement.
         </p>
-        <div className="overflow-x-auto">
+        {analyticsEnabled && (
+          <p>
+            Pour savoir quelles pages sont lues, le site compte les visites avec
+            un outil installé sur son propre serveur, sans cookie et sans
+            conserver votre adresse IP : les visites sont comptées de façon
+            anonyme, ne sont pas croisées avec d&apos;autres sites et ne servent
+            qu&apos;aux statistiques du domaine. Cette mesure ne demande pas
+            votre consentement (exemption prévue par la CNIL).
+          </p>
+        )}
+        <div
+          className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-encre"
+          tabIndex={0}
+          role="region"
+          aria-label="Cookies de la boutique"
+        >
           <table className="w-full border-collapse text-left text-[14px]">
             <thead>
               <tr className="border-b border-encre/40">
