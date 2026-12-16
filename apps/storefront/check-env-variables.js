@@ -9,9 +9,10 @@ const requiredEnvs = [
   },
 ];
 
-// Production builds also need the public addresses and the Stripe key: they
-// are written into the pages at build time.
-if (process.env.NODE_ENV === "production") {
+// The production image (deploy/storefront.Dockerfile) also needs the public
+// addresses and the Stripe key: they are written into the pages at build
+// time. Not required by a local `next build`.
+if (process.env.REQUIRE_PRODUCTION_ENV === "true") {
   requiredEnvs.push(
     {
       key: "NEXT_PUBLIC_MEDUSA_BACKEND_URL",

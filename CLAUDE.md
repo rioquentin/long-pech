@@ -70,9 +70,15 @@ pnpm exec medusa db:migrate                 # migrations + scripts de données i
 pnpm exec medusa db:generate <module>       # migration d'un module custom
 pnpm exec medusa user -e <email> -p <mdp>   # créer un admin
 pnpm exec tsc --noEmit                      # typecheck strict
+pnpm setup:shop                             # base neuve → boutique du domaine (après db:migrate)
+pnpm test:clean                             # efface les données de test (@long-pech.test)
 ```
 
-Installation sur une nouvelle machine : `pnpm install`, `pnpm db:up`, copier `apps/backend/.env.template` en `.env`, `pnpm exec medusa db:migrate` dans `apps/backend`, créer un admin, copier `apps/storefront/.env.template` en `.env.local` et y mettre la clé publishable (table `api_key`, ou admin > Settings > Publishable API Keys) dans `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY`.
+Tests (depuis `apps/storefront`, toute la boutique lancée) : `pnpm test:e2e` (voir `e2e/README.md`).
+
+Mise en ligne : `docs/MISE_EN_LIGNE.md` ; choix à faire valider : `docs/DECISIONS_A_VALIDER.md` ; informations à fournir : `docs/A_COMPLETER.md`.
+
+Installation sur une nouvelle machine : `pnpm install`, `pnpm db:up`, copier `apps/backend/.env.template` en `.env`, `pnpm exec medusa db:migrate` puis `pnpm setup:shop` dans `apps/backend`, créer un admin, copier `apps/storefront/.env.template` en `.env.local` et y mettre la clé publishable (table `api_key`, ou admin > Settings > Publishable API Keys) dans `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY`.
 
 Tester sur un téléphone (même réseau) : mettre l'IP locale du PC dans `ALLOWED_DEV_ORIGINS` de `apps/storefront/.env.local` (Next 16 bloque sinon les ressources de dev venant d'une autre adresse), redémarrer le storefront, puis ouvrir `http://<IP du PC>:8000/fr` sur le téléphone. La recherche ne marche pas ainsi (le navigateur du téléphone appelle `localhost:9000`) ; le reste passe par le serveur Next.
 
@@ -219,7 +225,7 @@ Compte admin local : `admin@long-pech.test`, mot de passe dans `apps/backend/.en
   - Le backend refuse de démarrer (`medusa start`, `NODE_ENV=production`) s'il manque une variable indispensable, si `JWT_SECRET`, `COOKIE_SECRET` ou `STOREFRONT_SECRET` valent `supersecret` ou font moins de 32 caractères, si les adresses publiques ne sont pas en `https://`, ou si la clé Stripe est une clé de test (`src/lib/production-env.ts`, appelé par `medusa-config.ts`). `medusa build` n'est pas concerné.
   - En production, une commande payée avec le **paiement test** (`pp_system_default`) est refusée, même s'il est resté actif sur la région (`complete-cart-checks.ts`).
   - `ALLOW_TEST_PAYMENT=true` lève ces deux contrôles Stripe, pour une répétition générale avec les clés de test.
-  - Le build de production du storefront exige `NEXT_PUBLIC_MEDUSA_BACKEND_URL`, `NEXT_PUBLIC_BASE_URL` et `NEXT_PUBLIC_STRIPE_KEY` (`check-env-variables.js`).
+  - Le build du storefront dans l'image de production (`REQUIRE_PRODUCTION_ENV=true`) exige `NEXT_PUBLIC_MEDUSA_BACKEND_URL`, `NEXT_PUBLIC_BASE_URL` et `NEXT_PUBLIC_STRIPE_KEY` (`check-env-variables.js`) ; un `next build` local ne les demande pas.
 - **2026-12-16 — Mise en ligne : Docker + Caddy sur un serveur.** Guide complet : `docs/MISE_EN_LIGNE.md` (comptes à créer, variables, commandes, webhook Stripe, vérifications avant ouverture, sauvegardes, mises à jour).
   - `deploy/` : `backend.Dockerfile` (build Medusa, migrations à chaque démarrage), `storefront.Dockerfile` (le site se construit **au démarrage du conteneur** : ses pages statiques lisent le catalogue du backend, joignable seulement une fois la pile lancée), `docker-compose.yml` (Postgres, Redis, backend, storefront, Caddy pour le HTTPS Let's Encrypt), `Caddyfile`, `.env.example`, `backup.sh` (base + images, 30 jours).
   - Deux adresses : la boutique (`SHOP_DOMAIN`) et l'API + admin (`API_DOMAIN`). Le serveur Next appelle le backend par le réseau interne (`MEDUSA_BACKEND_INTERNAL_URL`, `src/lib/config.ts` et `middleware.ts`), le navigateur par l'adresse publique.

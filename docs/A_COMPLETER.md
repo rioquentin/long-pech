@@ -2,6 +2,16 @@
 
 Informations manquantes, affichées telles quelles sur le site dans un encadré « À compléter » tant qu'elles ne sont pas fournies. À rassembler avant la mise en ligne.
 
+## Comptes et accès (pour la mise en ligne)
+
+Détail et marche à suivre : [MISE_EN_LIGNE.md](MISE_EN_LIGNE.md).
+
+- Serveur (VPS en France), nom de domaine et ses deux adresses (boutique, admin).
+- Compte Stripe du domaine, activé (clés live et secret du webhook).
+- Service d'envoi d'e-mails (accès SMTP) et adresse d'expédition sur le nom de domaine.
+- Adresse e-mail et mot de passe du compte admin du domaine.
+- Validation des choix listés dans [DECISIONS_A_VALIDER.md](DECISIONS_A_VALIDER.md).
+
 ## Mentions légales (`/mentions-legales`)
 
 - Capital social et numéro RCS de l'EARL Bastide.

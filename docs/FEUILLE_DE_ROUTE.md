@@ -20,18 +20,32 @@ Les décisions prises en se mettant à la place du domaine, et à faire valider,
 
 ## Lots
 
-1. [ ] Confirmations d'âge et de CGV exigées par le backend à la validation du panier.
-2. [ ] La cave (`/store`) et les pages de gamme, en carte des vins avec filtre par couleur.
-3. [ ] Page Contact.
-4. [ ] 404, erreur, checkout sans panier, rattachement de commande (pages + e-mail).
-5. [ ] Titres, descriptions, image de partage, favicon, sitemap.
-6. [ ] E-mail d'annulation de commande.
-7. [ ] Installation d'une base neuve en une commande, vérifiée sur une base vide.
-8. [ ] Production : refus des secrets par défaut, paiement de test retiré, webhook Stripe, CORS.
-9. [ ] Hébergement : images Docker, `docker-compose` de production avec HTTPS, guide `MISE_EN_LIGNE.md`.
-10. [ ] Suite de tests de bout en bout rejouable (`pnpm test:e2e`) : achat livré, achat retiré, compte, mot de passe, visites, limites, admin.
-11. [ ] Relecture mobile (375 px) des pages touchées.
-12. [ ] Documents : décisions à valider, mise en ligne, À compléter, CLAUDE.md.
+1. [x] Confirmations d'âge et de CGV exigées par le backend à la validation du panier.
+2. [x] La cave (`/store`) et les pages de gamme, en carte des vins avec filtre par couleur.
+3. [x] Page Contact.
+4. [x] 404, erreur, checkout sans panier, rattachement de commande (pages + e-mail).
+5. [x] Titres, descriptions, image de partage, favicon, sitemap.
+6. [x] E-mail d'annulation de commande.
+7. [x] Installation d'une base neuve en une commande, vérifiée sur une base vide.
+8. [x] Production : refus des secrets par défaut, paiement de test retiré, webhook Stripe, CORS.
+9. [x] Hébergement : images Docker, `docker-compose` de production avec HTTPS, guide `MISE_EN_LIGNE.md`.
+10. [x] Suite de tests de bout en bout rejouable (`pnpm test:e2e`) : achat livré, achat retiré, compte, mot de passe, visites, limites, admin.
+11. [x] Relecture mobile (375 px) des pages touchées.
+12. [x] Documents : décisions à valider, mise en ligne, À compléter, CLAUDE.md.
+
+## Bilan (2026-12-16)
+
+Les 12 lots sont faits. En plus de ce qui était prévu, la répétition générale et les tests ont fait trouver et corriger :
+
+- l'option qui retire le paiement de test n'était jamais prise en compte (`medusa exec` refuse les `--options`) ;
+- la base de production refusait la connexion (SSL forcé par Medusa) ;
+- les formulaires de connexion et d'inscription se vidaient après une erreur ;
+- le paiement par carte n'était qu'autorisé, avec un risque d'expiration au bout de 7 jours ;
+- des débordements horizontaux sur téléphone (pages Le domaine et Confidentialité) et des zones tactiles trop petites dans la barre mobile.
+
+Vérifié : `pnpm test:e2e` (15 parcours, ordinateur et téléphone) en local et, pour 13 d'entre eux, sur la pile de production complète (HTTPS) ; les 2 autres n'ont pas pu tourner dessus pour une raison propre à la machine de test (`api.localhost` non résolu par Node), ils passent en local.
+
+Non vérifié faute de comptes : un vrai paiement Stripe (clés de test puis live) et l'envoi réel des e-mails par un service SMTP. Les deux sont dans la liste « Avant d'ouvrir » de `MISE_EN_LIGNE.md`.
 
 ## Hors de portée sans le domaine ou sans comptes
 

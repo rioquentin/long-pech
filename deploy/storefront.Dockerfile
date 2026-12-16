@@ -11,7 +11,7 @@ RUN pnpm install --frozen-lockfile --filter @dtc/storefront...
 
 COPY apps/storefront apps/storefront
 WORKDIR /repo/apps/storefront
-ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 REQUIRE_PRODUCTION_ENV=true
 EXPOSE 8000
 # Built when the container starts, not in the image: the static pages
 # (home, wine pages, legal pages) are rendered from the backend's catalogue,
