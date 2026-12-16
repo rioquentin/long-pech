@@ -60,13 +60,15 @@ export default async function setupFranceRegion({ container }: ExecArgs) {
     input: {
       selector: { id: store.id },
       update: {
+        // Shown at the top of the admin.
+        name: "Domaine de Long-Pech",
         supported_currencies: [
           { currency_code: "eur", is_default: true, is_tax_inclusive: true },
         ],
       },
     },
   })
-  logger.info("Store: euros only, prices VAT included.")
+  logger.info("Store: Domaine de Long-Pech, euros only, prices VAT included.")
 
   // French VAT.
   const tax = container.resolve(Modules.TAX)

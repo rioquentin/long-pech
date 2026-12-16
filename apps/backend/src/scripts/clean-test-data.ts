@@ -9,7 +9,8 @@ import type VisitModuleService from "../modules/visit/service"
 const TEST_DOMAIN = "@long-pech.test"
 
 /**
- * Deletes what the tests left behind: customers (with their login), orders,
+ * Deletes what the tests left behind: customers (with their login), orders
+ * (their reserved bottles freed, their shipped bottles back in stock),
  * carts, visit requests and notifications of `@long-pech.test` addresses.
  * Real customers are never touched.
  *
@@ -32,7 +33,13 @@ export default async function cleanTestData({ container }: ExecArgs) {
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
   const { data: orders } = await query.graph({
     entity: "order",
-    fields: ["id", "items.id"],
+    fields: [
+      "id",
+      "items.id",
+      "items.detail.fulfilled_quantity",
+      "items.variant.inventory_items.inventory_item_id",
+      "items.variant.inventory_items.inventory.location_levels.location_id",
+    ],
     filters: { email: like },
   })
   const orderModule = container.resolve(Modules.ORDER)
@@ -41,10 +48,29 @@ export default async function cleanTestData({ container }: ExecArgs) {
     const lineItemIds = orders.flatMap((order) =>
       (order.items ?? []).flatMap((item) => (item ? [item.id] : [])),
     )
+    const inventory = container.resolve(Modules.INVENTORY)
     if (lineItemIds.length) {
-      await container
-        .resolve(Modules.INVENTORY)
-        .deleteReservationItemsByLineItem(lineItemIds)
+      await inventory.deleteReservationItemsByLineItem(lineItemIds)
+    }
+    // Bottles of test orders already shipped or picked up go back in stock.
+    const restock = orders.flatMap((order) =>
+      (order.items ?? []).flatMap((item) => {
+        const fulfilled = Number(item?.detail?.fulfilled_quantity ?? 0)
+        const entry = item?.variant?.inventory_items?.[0]
+        const locationId = entry?.inventory?.location_levels?.[0]?.location_id
+        return fulfilled > 0 && entry && locationId
+          ? [
+              {
+                inventoryItemId: entry.inventory_item_id,
+                locationId,
+                adjustment: fulfilled,
+              },
+            ]
+          : []
+      }),
+    )
+    if (restock.length) {
+      await inventory.adjustInventory(restock)
     }
     await orderModule.softDeleteOrders(orders.map((order) => order.id))
   }

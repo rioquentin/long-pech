@@ -14,6 +14,11 @@ import {
   AdminUpsertCuvee,
 } from './admin/products/[id]/cuvee/validators'
 import { AdminShipOrder } from './admin/preparation/validators'
+import {
+  AdminChangeWineStock,
+  AdminSetCuveeOnSale,
+  AdminSetWinePrice,
+} from './admin/cave/validators'
 import { AdminUpdateVisitRequest } from './admin/visit-requests/validators'
 import { limitLogin, limitPasswordReset, limitVisitRequest } from './rate-limit'
 import { StoreCreateVisitRequest } from './store/visit-requests/validators'
@@ -144,6 +149,22 @@ export default defineMiddlewares({
       method: ['POST'],
       matcher: '/admin/preparation/:id/ship',
       middlewares: [validateAndTransformBody(AdminShipOrder)],
+    },
+    // The domain's cellar: stock, price, on sale.
+    {
+      method: ['POST'],
+      matcher: '/admin/cave/variants/:id/stock',
+      middlewares: [validateAndTransformBody(AdminChangeWineStock)],
+    },
+    {
+      method: ['POST'],
+      matcher: '/admin/cave/variants/:id/price',
+      middlewares: [validateAndTransformBody(AdminSetWinePrice)],
+    },
+    {
+      method: ['POST'],
+      matcher: '/admin/cave/products/:id/on-sale',
+      middlewares: [validateAndTransformBody(AdminSetCuveeOnSale)],
     },
   ],
 })

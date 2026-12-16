@@ -5,6 +5,8 @@ import {
 } from "@medusajs/framework/utils"
 import { updateProductVariantsWorkflow } from "@medusajs/medusa/core-flows"
 
+import { cartonPriceSet } from "../lib/carton-prices"
+
 /**
  * Gives every cuvée a provisional bottle price (euros, VAT included) and the
  * carton price tiers: −5 % from 3 bottles, −10 % from 6, −15 % from 12, per
@@ -33,18 +35,6 @@ const BOTTLE_PRICES: Record<string, number> = {
   "envol-rose-gamay": 7,
 }
 
-/** Carton tiers: from this many bottles, this discount on each bottle. */
-const CARTON_TIERS = [
-  { minQuantity: 3, maxQuantity: 5, discount: 0.05 },
-  { minQuantity: 6, maxQuantity: 11, discount: 0.1 },
-  { minQuantity: 12, maxQuantity: undefined, discount: 0.15 },
-]
-
-/** Bottle price after a discount, rounded to the cent. */
-function discounted(price: number, discount: number): number {
-  return Math.round(price * (1 - discount) * 100) / 100
-}
-
 export default async function setProvisionalPrices({ container }: ExecArgs) {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
@@ -69,15 +59,7 @@ export default async function setProvisionalPrices({ container }: ExecArgs) {
     const price = BOTTLE_PRICES[product.handle]
     return product.variants.map((variant) => ({
       id: variant.id,
-      prices: [
-        { currency_code: "eur", amount: price },
-        ...CARTON_TIERS.map((tier) => ({
-          currency_code: "eur",
-          amount: discounted(price, tier.discount),
-          min_quantity: tier.minQuantity,
-          max_quantity: tier.maxQuantity,
-        })),
-      ],
+      prices: cartonPriceSet(price),
     }))
   })
 
