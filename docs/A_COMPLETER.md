@@ -34,7 +34,7 @@ Détail et marche à suivre : [MISE_EN_LIGNE.md](MISE_EN_LIGNE.md).
 ## Livraison (`/livraison`)
 
 - Transporteur retenu.
-- **Tarifs provisoires à confirmer** (TTC) : carton de 1 = 9 €, 3 = 12 €, 6 = 15 €, 12 = 19 €, offerte dès 24 bouteilles. Ils sont dans `apps/backend/src/modules/wine-carrier/rates.ts` (le calcul réel) et `apps/storefront/src/lib/util/shipping.ts` (la page et le panier) : changer les deux.
+- **Tarifs provisoires à confirmer** (TTC) : carton de 1 = 9 €, 3 = 12 €, 6 = 15 €, 12 = 19 €, offerte dès 12 bouteilles. Ils sont dans `apps/backend/src/modules/wine-carrier/rates.ts` (le calcul réel) et `apps/storefront/src/lib/util/shipping.ts` (la page et le panier) : changer les deux.
 - Corse non livrée (choix provisoire, à confirmer avec le transporteur).
 - Délai de préparation au domaine et délai de transport (le type de livraison annonce « sous 2 à 5 jours » dans l'admin : à corriger si besoin).
 - Horaires de retrait au domaine (retrait gratuit).

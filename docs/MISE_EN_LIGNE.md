@@ -99,6 +99,12 @@ Dans le tableau de bord Stripe (mode live) : Développeurs → Webhooks → Ajou
 
 Sans webhook, une carte qui demande une validation 3D Secure peut laisser la commande en attente.
 
+**Apple Pay et Google Pay** (rien à coder : le formulaire de paiement les affiche de lui-même quand ils sont actifs) :
+
+- Paramètres → Moyens de paiement : activer Apple Pay et Google Pay.
+- Paramètres → Moyens de paiement → **Domaines des moyens de paiement** : ajouter `SHOP_DOMAIN` (obligatoire pour Apple Pay, Stripe vérifie le domaine en ligne).
+- Vérifier sur un iPhone (Safari) et un Android (Chrome) avec une carte enregistrée : le bouton apparaît en haut de l'étape Paiement.
+
 ## 6. Avant d'ouvrir
 
 - [ ] Tout `docs/A_COMPLETER.md` est fourni et reporté (plus aucun encadré « À compléter » sur le site : chercher sur `/mentions-legales`, `/cgv`, `/confidentialite`, `/livraison`, `/visites`, `/domaine`, `/contact`).

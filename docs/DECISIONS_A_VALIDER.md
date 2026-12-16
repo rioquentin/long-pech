@@ -18,9 +18,7 @@ Pour changer : activer « Gérer le stock » sur chaque variante dans l'admin et
 Comptées sur une même cuvée, un même millésime et un même format (pas sur un carton panaché). Les pourcentages sont provisoires, comme les prix.
 Pour changer : paliers de prix de chaque variante dans l'admin, ou `set-provisional-prices.ts`.
 
-**4. Livraison facturée au carton, offerte dès 24 bouteilles ; retrait au domaine gratuit.**
-Grille provisoire (1 bouteille 9 €, 3 = 12 €, 6 = 15 €, 12 = 19 €), le site calcule la combinaison de cartons la moins chère.
-Pour changer : `wine-carrier/rates.ts` et `storefront/src/lib/util/shipping.ts`.
+**4. Livraison facturée au carton, offerte dès 12 bouteilles ; retrait au domaine gratuit.** Seuil abaissé de 24 à 12 le 2026-12-16 (choix de Quentin) : 24 bouteilles était un frein au panier. Tarifs des cartons toujours provisoires.
 
 **5. Pas de livraison en Corse** (le retrait au domaine reste proposé). Les transporteurs de vin y appliquent souvent des surcoûts ; à confirmer avec le transporteur retenu.
 
@@ -58,3 +56,5 @@ Pour changer : `wine-carrier/rates.ts` et `storefront/src/lib/util/shipping.ts`.
 **18. Statistiques de visite : Umami, sur le même serveur, désactivé par défaut.** Sans cookie ni donnée personnelle, donc sans bandeau de consentement (exemption de la CNIL pour la mesure d'audience). Plutôt que Google Analytics, qui exigerait un bandeau et enverrait les données hors de l'UE. À activer si le domaine veut savoir d'où viennent ses visiteurs (une troisième adresse, `stats.…`). Alternative sans serveur : Plausible (payant, ~9 €/mois, hébergé en UE).
 
 **19. Alertes techniques par e-mail, à une personne qui sait intervenir** (`ALERT_EMAIL`), et une surveillance externe gratuite (UptimeRobot ou Better Stack) à créer. Sans cela, une panne la nuit n'est vue qu'au premier client qui appelle.
+
+**20. Un seul e-mail de rappel par panier abandonné**, 3 heures après la dernière action, avec le lien du panier ; jamais s'il a été payé entre-temps ou si la même adresse a commandé. Annoncé sous le champ e-mail du paiement et dans la politique de confidentialité (intérêt légitime, aucune publicité). Texte à relire par le domaine (`apps/backend/src/emails/carts.ts`).
