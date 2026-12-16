@@ -1,20 +1,31 @@
 import { Metadata } from "next"
 
-import InteractiveLink from "@modules/common/components/interactive-link"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import MessagePage, {
+  messageLinkClass,
+  messageSecondaryLinkClass,
+} from "@modules/common/components/message-page"
 
 export const metadata: Metadata = {
-  title: "404",
-  description: "Something went wrong",
+  title: "Page introuvable | Domaine de Long-Pech",
+  robots: { index: false },
 }
 
 export default function NotFound() {
   return (
-    <div className="flex flex-col gap-4 items-center justify-center min-h-[calc(100vh-64px)]">
-      <h1 className="text-2xl-semi text-ui-fg-base">Page not found</h1>
-      <p className="text-small-regular text-ui-fg-base">
-        The page you tried to access does not exist.
+    <MessagePage eyebrow="Erreur 404" title="Cette page n'existe pas.">
+      <p>
+        Le lien est peut-être ancien, ou l'adresse mal recopiée. Les vins, eux,
+        sont toujours là.
       </p>
-      <InteractiveLink href="/">Go to frontpage</InteractiveLink>
-    </div>
+      <div className="mt-8 flex flex-wrap gap-4">
+        <LocalizedClientLink href="/store" className={messageLinkClass}>
+          La cave
+        </LocalizedClientLink>
+        <LocalizedClientLink href="/" className={messageSecondaryLinkClass}>
+          Accueil
+        </LocalizedClientLink>
+      </div>
+    </MessagePage>
   )
 }

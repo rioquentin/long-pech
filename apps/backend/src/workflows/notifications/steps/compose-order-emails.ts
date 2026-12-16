@@ -9,9 +9,11 @@ import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 
 import {
   newOrderEmail,
+  orderCanceledEmail,
   orderConfirmationEmail,
   orderReadyForPickupEmail,
   orderShippedEmail,
+  orderTransferEmail,
   type OrderEmailData,
 } from "../../../emails/orders"
 import { DOMAIN_CONTACT } from "../../../lib/domain"
@@ -232,5 +234,89 @@ export const composeFulfillmentEmailStep = createStep(
         idempotency_key: `${template}-${fulfillment_id}`,
       },
     ])
+  },
+)
+
+/** Writes the customer's e-mail when the domain cancels an order. */
+export const composeOrderCanceledEmailStep = createStep(
+  "compose-order-canceled-email",
+  async ({ order_id }: { order_id: string }, { container }) => {
+    const order = await loadOrder(container, order_id)
+    const emails: EmailNotification[] = [
+      {
+        to: order.customer.email,
+        channel: "email",
+        template: "order-canceled",
+        content: orderCanceledEmail(order),
+        provider_data: { reply_to: DOMAIN_CONTACT.email },
+        trigger_type: OrderWorkflowEvents.CANCELED,
+        resource_type: "order",
+        resource_id: order_id,
+        idempotency_key: `order-canceled-${order_id}`,
+      },
+    ]
+    return new StepResponse(emails)
+  },
+)
+
+export type ComposeOrderTransferEmailInput = {
+  order_id: string
+  order_change_id: string
+}
+
+/**
+ * Writes the e-mail asking the order's address to accept attaching the order
+ * to a customer account. The token is in the transfer's order change.
+ */
+export const composeOrderTransferEmailStep = createStep(
+  "compose-order-transfer-email",
+  async (
+    { order_id, order_change_id }: ComposeOrderTransferEmailInput,
+    { container },
+  ) => {
+    const query = container.resolve(ContainerRegistrationKeys.QUERY)
+    const { data } = await query.graph({
+      entity: "order_change",
+      fields: ["id", "order_id", "actions.details"],
+      filters: { id: order_change_id },
+    })
+    const details = (data[0]?.actions ?? [])
+      .map((action) => (action?.details ?? {}) as Record<string, unknown>)
+      .find((d) => typeof d.token === "string")
+    const token = details?.token
+    const to = details?.original_email
+    if (
+      data[0]?.order_id !== order_id ||
+      typeof token !== "string" ||
+      typeof to !== "string"
+    ) {
+      throw new MedusaError(
+        MedusaError.Types.NOT_FOUND,
+        `No transfer request ${order_change_id} on order ${order_id}.`,
+      )
+    }
+    const { data: orders } = await query.graph({
+      entity: "order",
+      fields: ["id", "display_id"],
+      filters: { id: order_id },
+    })
+    const url = `${storefrontUrl()}/fr/order/${order_id}/transfer/${encodeURIComponent(token)}`
+    const emails: EmailNotification[] = [
+      {
+        to,
+        channel: "email",
+        template: "order-transfer",
+        content: orderTransferEmail(
+          { display_id: Number(orders[0]?.display_id ?? 0) },
+          url,
+        ),
+        provider_data: { reply_to: DOMAIN_CONTACT.email },
+        trigger_type: OrderWorkflowEvents.TRANSFER_REQUESTED,
+        resource_type: "order",
+        resource_id: order_id,
+        idempotency_key: `order-transfer-${order_change_id}`,
+      },
+    ]
+    return new StepResponse(emails)
   },
 )

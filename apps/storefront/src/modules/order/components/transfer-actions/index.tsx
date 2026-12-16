@@ -6,6 +6,9 @@ import { useState } from "react"
 
 type TransferStatus = "pending" | "success" | "error"
 
+const TRANSFER_ERROR =
+  "La demande n'a pas pu être traitée. Elle a peut-être déjà été acceptée ou refusée."
+
 const TransferActions = ({ id, token }: { id: string; token: string }) => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [status, setStatus] = useState<{
@@ -22,7 +25,7 @@ const TransferActions = ({ id, token }: { id: string; token: string }) => {
 
     const { success, error } = await acceptTransferRequest(id, token)
 
-    if (error) setErrorMessage(error)
+    if (error) setErrorMessage(TRANSFER_ERROR)
     setStatus({ accept: success ? "success" : "error", decline: null })
   }
 
@@ -32,7 +35,7 @@ const TransferActions = ({ id, token }: { id: string; token: string }) => {
 
     const { success, error } = await declineTransferRequest(id, token)
 
-    if (error) setErrorMessage(error)
+    if (error) setErrorMessage(TRANSFER_ERROR)
     setStatus({ accept: null, decline: success ? "success" : "error" })
   }
 
@@ -52,7 +55,9 @@ const TransferActions = ({ id, token }: { id: string; token: string }) => {
             disabled={
               status?.accept === "pending" || status?.decline === "pending"
             }
-          >Accepter</Button>
+          >
+            Accepter
+          </Button>
           <Button
             variant="secondary"
             onClick={declineTransfer}
@@ -60,7 +65,9 @@ const TransferActions = ({ id, token }: { id: string; token: string }) => {
             disabled={
               status?.accept === "pending" || status?.decline === "pending"
             }
-          >Refuser</Button>
+          >
+            Refuser
+          </Button>
         </div>
       )}
       {errorMessage && <p className="text-brique">{errorMessage}</p>}

@@ -283,3 +283,56 @@ export const orderReadyForPickupEmail = (
     ),
   }
 }
+
+/** To the customer, when the domain cancels the order. */
+export const orderCanceledEmail = (order: OrderEmailData): EmailContent => {
+  const intro = `Votre commande n° ${order.display_id} (${bottlesLabel(order.bottles)}) est annulée.`
+  const money =
+    "Si vous l'aviez payée, le paiement est annulé ou remboursé sur la carte utilisée. Selon votre banque, le remboursement peut mettre quelques jours à apparaître."
+  const question = `Une question ? Répondez à ce message ou appelez-nous : ${DOMAIN_CONTACT.phones.join(" ou ")}.`
+
+  return {
+    subject: `Votre commande n° ${order.display_id} est annulée`,
+    html: layout({
+      title: "Votre commande est annulée.",
+      preview: intro,
+      toCustomer: true,
+      content: [
+        paragraph(greeting(order)),
+        paragraph(intro),
+        paragraph(money),
+        smallPrint(question),
+      ],
+    }),
+    text: textLayout([greeting(order), intro, money, question], true),
+  }
+}
+
+/**
+ * To the address of an order placed without an account, when someone asks to
+ * attach it to their account. Nothing happens unless that person accepts.
+ */
+export const orderTransferEmail = (
+  order: Pick<OrderEmailData, "display_id">,
+  transferUrl: string,
+): EmailContent => {
+  const intro = `Quelqu'un a demandé à rattacher votre commande n° ${order.display_id} à un compte client de la boutique. Si c'est vous, confirmez avec le lien ci-dessous.`
+  const ignore =
+    "Vous n'avez rien demandé ? Ignorez ce message : la commande reste telle quelle."
+
+  return {
+    subject: `Rattacher la commande n° ${order.display_id} à votre compte`,
+    html: layout({
+      title: "Rattacher votre commande.",
+      preview: intro,
+      toCustomer: true,
+      content: [
+        paragraph("Bonjour,"),
+        paragraph(intro),
+        button(transferUrl, "Voir la demande"),
+        smallPrint(ignore),
+      ],
+    }),
+    text: textLayout(["Bonjour,", intro, transferUrl, ignore], true),
+  }
+}

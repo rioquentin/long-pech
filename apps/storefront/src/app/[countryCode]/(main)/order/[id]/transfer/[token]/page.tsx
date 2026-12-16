@@ -1,7 +1,15 @@
-import { Heading, Text } from "@modules/common/components/ui"
-import TransferActions from "@modules/order/components/transfer-actions"
-import TransferImage from "@modules/order/components/transfer-image"
+import { Metadata } from "next"
 
+import MessagePage from "@modules/common/components/message-page"
+import TransferActions from "@modules/order/components/transfer-actions"
+
+export const metadata: Metadata = {
+  title: "Rattacher une commande | Domaine de Long-Pech",
+  robots: { index: false },
+  referrer: "no-referrer",
+}
+
+/** Reached from the e-mail sent to the address of a guest order. */
 export default async function TransferPage({
   params,
 }: {
@@ -10,29 +18,21 @@ export default async function TransferPage({
   const { id, token } = await params
 
   return (
-    <div className="flex flex-col gap-y-4 items-start w-2/5 mx-auto mt-10 mb-20">
-      <TransferImage />
-      <div className="flex flex-col gap-y-6">
-        <Heading level="h1" className="text-xl text-zinc-900">
-          Transfer request for order {id}
-        </Heading>
-        <Text className="text-zinc-600">
-          You&#39;ve received a request to transfer ownership of your order ({id}).
-          If you agree to this request, you can approve the transfer by clicking
-          the button below.
-        </Text>
-        <div className="w-full h-px bg-zinc-200" />
-        <Text className="text-zinc-600">
-          If you accept, the new owner will take over all responsibilities and
-          permissions associated with this order.
-        </Text>
-        <Text className="text-zinc-600">
-          If you do not recognize this request or wish to retain ownership, no
-          further action is required.
-        </Text>
-        <div className="w-full h-px bg-zinc-200" />
+    <MessagePage
+      eyebrow="Votre commande"
+      title="Rattacher la commande à un compte."
+    >
+      <p>
+        Quelqu&apos;un a demandé à rattacher cette commande à son compte client.
+        Si c&apos;est vous, acceptez : elle apparaîtra dans « Vos commandes ».
+      </p>
+      <p className="mt-4">
+        Vous ne reconnaissez pas cette demande ? Refusez-la, ou ignorez-la : la
+        commande reste telle quelle.
+      </p>
+      <div className="mt-8">
         <TransferActions id={id} token={token} />
       </div>
-    </div>
+    </MessagePage>
   )
 }
