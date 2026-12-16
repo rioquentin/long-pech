@@ -25,10 +25,14 @@ test("the domain prepares and ships an order from « À préparer »", async ({
   // ...the domain ships it.
   const admin = await browser.newPage()
   await admin.goto(`${API_URL}/app/login`)
+  // A new browser is switched to French on its first visit (admin widget
+  // `default-language`): wait for the French page before typing.
+  const signIn = admin.getByRole("button", { name: "Continuer avec l'email" })
+  await signIn.waitFor()
   const { email: adminEmail, password } = adminCredentials()
   await admin.getByPlaceholder("Email").fill(adminEmail)
-  await admin.getByPlaceholder("Password").fill(password)
-  await admin.getByRole("button", { name: "Continue with Email" }).click()
+  await admin.getByPlaceholder("Mot de passe").fill(password)
+  await signIn.click()
   await admin.waitForURL((url) => !url.pathname.includes("login"))
 
   await admin.goto(`${API_URL}/app/preparation`)
