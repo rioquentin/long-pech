@@ -53,7 +53,7 @@ export default function WineProductTemplate({ wine }: { wine: WineProduct }) {
         <div className="content-container grid gap-y-10 pb-20 pt-6 lg:grid-cols-12 lg:gap-x-12 lg:pb-28 lg:pt-12">
           {/* The bottle. */}
           <div className="lg:col-span-5">
-            <div className="relative flex h-[52svh] items-end justify-center overflow-hidden bg-calcaire bg-grain pb-[6%] lg:sticky lg:top-24 lg:h-[calc(100svh-8rem)] lg:max-h-[760px]">
+            <div className="relative flex h-[38svh] items-end justify-center overflow-hidden bg-calcaire bg-grain pb-[6%] lg:sticky lg:top-24 lg:h-[calc(100svh-8rem)] lg:max-h-[760px]">
               <SelectedBottle
                 color={wine.color}
                 name={shortName}
@@ -71,8 +71,9 @@ export default function WineProductTemplate({ wine }: { wine: WineProduct }) {
             </div>
           </div>
 
-          {/* The sheet. */}
-          <div className="lg:col-span-6 lg:col-start-7 lg:pt-6">
+          {/* The sheet. On phones the purchase block comes right after the
+              name, before the story: the price is on the first screen. */}
+          <div className="flex flex-col lg:col-span-6 lg:col-start-7 lg:block lg:pt-6">
             <nav
               aria-label="Fil d'Ariane"
               className="text-[11px] font-semibold uppercase tracking-[0.16em] text-encre-2"
@@ -105,12 +106,12 @@ export default function WineProductTemplate({ wine }: { wine: WineProduct }) {
               {facts.join(" · ")}
             </p>
             {product.description && (
-              <p className="mt-8 max-w-[48ch] font-display text-[1.25rem] leading-relaxed text-encre">
+              <p className="order-2 mt-10 max-w-[48ch] font-display lg:order-none lg:mt-8 text-[1.25rem] leading-relaxed text-encre">
                 {product.description}
               </p>
             )}
 
-            <div className="mt-10">
+            <div className="order-1 mt-8 lg:order-none lg:mt-10">
               <WinePurchase
                 product={product}
                 variantYears={wine.variantYears}
@@ -133,7 +134,7 @@ export default function WineProductTemplate({ wine }: { wine: WineProduct }) {
               </p>
             </div>
 
-            <div className="mt-16">
+            <div className="order-3 mt-16 lg:order-none">
               <VintageNotes vintages={wine.vintages} />
 
               {wine.grapes.length > 0 && (

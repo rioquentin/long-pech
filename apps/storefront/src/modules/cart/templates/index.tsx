@@ -73,7 +73,11 @@ const CartTemplate = ({
           {cart.region && (
             <div className="lg:col-span-4 lg:col-start-9">
               <div className="lg:sticky lg:top-28">
-                <Summary cart={cart} homeDelivery={homeDelivery} />
+                <Summary
+                  bottles={bottles}
+                  cart={cart}
+                  homeDelivery={homeDelivery}
+                />
               </div>
             </div>
           )}

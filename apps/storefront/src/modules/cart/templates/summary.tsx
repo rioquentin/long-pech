@@ -28,13 +28,21 @@ function getCheckoutStep(cart: HttpTypes.StoreCart) {
  */
 const Summary = ({
   cart,
+  bottles,
   homeDelivery,
 }: {
   cart: HttpTypes.StoreCart
+  /** Bottles in the cart, as counted in the page title. */
+  bottles: number
   homeDelivery: number | null
 }) => {
   const step = getCheckoutStep(cart)
   const showEstimate = !cart.shipping_methods?.length
+  // Bottles still needed for free home delivery, when it is not free yet.
+  const toFreeDelivery =
+    homeDelivery != null && homeDelivery > 0
+      ? Math.max(0, FREE_SHIPPING_FROM_BOTTLES - bottles)
+      : 0
 
   return (
     <div>
@@ -57,6 +65,15 @@ const Summary = ({
                         locale: "fr-FR",
                       })}
                 </span>
+              </p>
+            )}
+            {toFreeDelivery > 0 && (
+              <p
+                className="mt-1 font-semibold text-brique"
+                data-testid="free-delivery-nudge"
+              >
+                Plus que {toFreeDelivery} bouteille
+                {toFreeDelivery > 1 ? "s" : ""} pour la livraison offerte.
               </p>
             )}
             <p className="mt-1">

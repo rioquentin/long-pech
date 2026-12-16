@@ -15,6 +15,7 @@ import { notifyCartUpdated } from "@lib/util/cart-events"
 import { isVariantInStock } from "@lib/util/inventory"
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
 import { useWineSelection } from "./selection"
 
@@ -73,6 +74,8 @@ export default function WinePurchase({
   const [quantity, setQuantity] = useState(1)
   const [status, setStatus] = useState<"idle" | "adding" | "added">("idle")
   const [error, setError] = useState<string | null>(null)
+  // Bottles just added, kept on screen with the way to the cart.
+  const [justAdded, setJustAdded] = useState(0)
 
   const options = useMemo(
     () =>
@@ -116,6 +119,7 @@ export default function WinePurchase({
     const next = { ...selected, [optionId]: value }
     setSelected(next)
     setError(null)
+    setJustAdded(0)
     const match = product.variants?.find((candidate) =>
       sameOptions(keymapOf(candidate), next)
     )
@@ -138,6 +142,7 @@ export default function WinePurchase({
       await addToCart({ variantId: variant.id, quantity, countryCode })
       notifyCartUpdated()
       setStatus("added")
+      setJustAdded(quantity)
     } catch (err) {
       setError(
         err instanceof Error
@@ -347,6 +352,28 @@ export default function WinePurchase({
       >
         {buttonLabel}
       </button>
+      <p
+        aria-live="polite"
+        className={
+          justAdded
+            ? "border-t border-pierre px-6 py-3 text-[13px] text-encre"
+            : "sr-only"
+        }
+      >
+        {justAdded > 0 && (
+          <>
+            {justAdded} bouteille{justAdded > 1 ? "s" : ""} ajoutée
+            {justAdded > 1 ? "s" : ""} au panier.{" "}
+            <LocalizedClientLink
+              href="/cart"
+              className="font-semibold underline decoration-pierre underline-offset-4 hover:text-brique"
+              data-testid="go-to-cart"
+            >
+              Voir le panier
+            </LocalizedClientLink>
+          </>
+        )}
+      </p>
       {(error || (inStock && available <= LOW_STOCK)) && (
         <p
           role={error ? "alert" : undefined}
