@@ -16,7 +16,8 @@ export const FREE_SHIPPING_FROM_BOTTLES = 12
 /**
  * PROVISIONAL delays, in working days, until the domain confirms them
  * (docs/A_COMPLETER.md). Shown on the product page, in the cart, at checkout
- * and on /livraison.
+ * and on /livraison. Search engines get the same delays from the region's
+ * metadata (backend `DEFAULT_REGION_STORE_POLICIES`): change both.
  */
 export const DELIVERY_DAYS = {
   /** Packed and handed to the carrier, or ready at the domain. */

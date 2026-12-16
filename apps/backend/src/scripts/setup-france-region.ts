@@ -11,6 +11,8 @@ import {
   updateStoresWorkflow,
 } from "@medusajs/medusa/core-flows"
 
+import { DEFAULT_REGION_STORE_POLICIES } from "../lib/region-store-policies"
+
 /**
  * Turns the starter's "Europe" region into the shop's only market: France,
  * in euros only, with prices entered and shown VAT included (on the euro and
@@ -30,7 +32,7 @@ export default async function setupFranceRegion({ container }: ExecArgs) {
   // The euro region (the starter's "Europe", or "France" once renamed).
   const { data: regions } = await query.graph({
     entity: "region",
-    fields: ["id", "name", "countries.iso_2"],
+    fields: ["id", "name", "metadata", "countries.iso_2"],
     filters: { currency_code: "eur" },
   })
   const region = regions[0]
@@ -48,6 +50,9 @@ export default async function setupFranceRegion({ container }: ExecArgs) {
         name: "France",
         countries: ["fr"],
         is_tax_inclusive: true,
+        // Returns, shipping and delays given to search engines (structured
+        // data): the domain's, not the starter's.
+        metadata: { ...region.metadata, ...DEFAULT_REGION_STORE_POLICIES },
       },
     },
   })
