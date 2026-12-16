@@ -101,6 +101,14 @@ export default function ConfidentialitePage() {
             l&apos;exécution du contrat.
           </li>
           <li>
+            <strong>Rappel de panier</strong> : si vous donnez votre e-mail au
+            moment de commander sans aller jusqu&apos;au paiement, nous vous
+            envoyons un seul e-mail, quelques heures plus tard, avec un lien
+            vers votre panier. Pas d&apos;autre envoi, et aucune publicité. Base
+            légale : notre intérêt légitime à vous aider à finir la commande
+            commencée. Pour ne pas le recevoir, écrivez-nous.
+          </li>
+          <li>
             <strong>Paiement</strong> : traité directement par Stripe. Le
             domaine ne reçoit ni ne conserve votre numéro de carte.
           </li>

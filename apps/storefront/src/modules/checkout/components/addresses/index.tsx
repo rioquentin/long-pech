@@ -86,6 +86,11 @@ const Addresses = ({
           required
           data-testid="shipping-email-input"
         />
+        <p className="-mt-5 font-text text-[13px] leading-relaxed text-encre-2">
+          Pour la confirmation et le suivi de la commande. Si vous n&apos;allez
+          pas jusqu&apos;au paiement, nous vous enverrons un seul rappel avec le
+          lien de votre panier.
+        </p>
 
         <fieldset className="flex flex-col gap-5">
           <legend className="mb-5 font-display text-[1.25rem] text-encre">
