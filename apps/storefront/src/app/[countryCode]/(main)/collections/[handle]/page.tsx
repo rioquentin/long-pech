@@ -1,59 +1,36 @@
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
-import { getCollectionByHandle } from "@lib/data/collections"
-import CollectionTemplate from "@modules/collections/templates"
-import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
-import { parseOptionValueIds } from "@lib/util/product-option-filters"
+import { listCuveeRanges } from "@lib/data/cuvees"
+import CaveTemplate from "@modules/cave/templates"
 
 type Props = {
   params: Promise<{ handle: string; countryCode: string }>
-  searchParams: Promise<
-    Record<string, string | string[] | undefined> & {
-      page?: string
-      sortBy?: SortOptions
-      optionValueIds?: string | string[]
-    }
-  >
+}
+
+const findRange = async ({ handle, countryCode }: Awaited<Props["params"]>) => {
+  const ranges = await listCuveeRanges(countryCode)
+  return { ranges, range: ranges.find((r) => r.handle === handle) }
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const params = await props.params
-  const collection = await getCollectionByHandle(params.handle)
-
-  if (!collection) {
+  const { range } = await findRange(await props.params)
+  if (!range) {
     notFound()
   }
-
-  const metadata = {
-    title: `${collection.title} | Medusa Store`,
-    description: `${collection.title} collection`,
-  } as Metadata
-
-  return metadata
+  return {
+    title: `${range.title} | Domaine de Long-Pech`,
+    description:
+      range.description ??
+      `${range.title} : les vins de cette gamme du Domaine de Long-Pech.`,
+  }
 }
 
 export default async function CollectionPage(props: Props) {
-  const searchParams = await props.searchParams
   const params = await props.params
-  const { sortBy, page } = searchParams
-  const optionValueIds = parseOptionValueIds(searchParams)
-
-  const collection = await getCollectionByHandle(params.handle).then(
-    (collection) => collection,
-  )
-
-  if (!collection) {
+  const { ranges, range } = await findRange(params)
+  if (!range) {
     notFound()
   }
-
-  return (
-    <CollectionTemplate
-      collection={collection}
-      page={page}
-      sortBy={sortBy}
-      countryCode={params.countryCode}
-      optionValueIds={optionValueIds}
-    />
-  )
+  return <CaveTemplate ranges={ranges} current={range.handle} />
 }
