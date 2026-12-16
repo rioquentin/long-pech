@@ -16,7 +16,7 @@ export const CARTON_RATES: ReadonlyArray<{ bottles: number; price: number }> = [
 ]
 
 /** From this many bottles, delivery is free. */
-export const FREE_SHIPPING_FROM_BOTTLES = 24
+export const FREE_SHIPPING_FROM_BOTTLES = 12
 
 /**
  * Carton places taken by one bottle of a variant, from the format at the end

@@ -53,9 +53,8 @@ export default function LivraisonPage() {
         <p>
           Les vins voyagent en cartons de 1, 3, 6 ou 12 bouteilles. Votre
           commande est emballée dans la combinaison de cartons la moins chère
-          pour vous : 18 bouteilles partent dans un carton de 12 et un carton de
-          6, 4 bouteilles dans un carton de 6. Un magnum compte pour deux
-          bouteilles.
+          pour vous : 4 bouteilles partent dans un carton de 6, 8 bouteilles
+          dans un carton de 12. Un magnum compte pour deux bouteilles.
         </p>
         <table className="w-full max-w-md border-collapse text-left text-[14px]">
           <thead>
@@ -67,7 +66,9 @@ export default function LivraisonPage() {
             </tr>
           </thead>
           <tbody>
-            {SHIPPING_CARTON_RATES.map((rate) => (
+            {SHIPPING_CARTON_RATES.filter(
+              (rate) => rate.bottles < FREE_SHIPPING_FROM_BOTTLES
+            ).map((rate) => (
               <tr key={rate.bottles} className="border-b border-pierre">
                 <td className="py-2.5 pr-4">
                   {rate.bottles} bouteille{rate.bottles > 1 ? "s" : ""}

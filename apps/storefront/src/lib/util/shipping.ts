@@ -11,4 +11,4 @@ export const SHIPPING_CARTON_RATES = [
 ] as const
 
 /** From this many bottles, home delivery is free. */
-export const FREE_SHIPPING_FROM_BOTTLES = 24
+export const FREE_SHIPPING_FROM_BOTTLES = 12

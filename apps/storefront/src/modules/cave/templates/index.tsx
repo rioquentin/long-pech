@@ -95,7 +95,7 @@ export default function CaveTemplate({
 
         <div className="mt-16 flex flex-col gap-y-3 border-t border-pierre pt-8 text-[12px] text-encre-2 lg:flex-row lg:justify-between">
           <p>
-            Livraison en France continentale, offerte dès 24 bouteilles. Retrait
+            Livraison en France continentale, offerte dès 12 bouteilles. Retrait
             gratuit au domaine.{" "}
             <LocalizedClientLink
               href="/livraison"
