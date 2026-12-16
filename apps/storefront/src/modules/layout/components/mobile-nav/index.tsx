@@ -40,7 +40,6 @@ export default function MobileNav({ cart }: { cart: ReactNode }) {
   const floating = mode === "floating"
   const [phone] = DOMAIN_CONTACT.phones
 
-
   const surface = cn(
     "bg-grain transition-[background-color,backdrop-filter] duration-300",
     floating ? "bg-craie/85 backdrop-blur-md" : "bg-craie"
@@ -73,7 +72,7 @@ export default function MobileNav({ cart }: { cart: ReactNode }) {
               onClick={() => setOpen(true)}
               aria-expanded={open}
               aria-controls="mobile-menu"
-              className="flex items-center gap-x-2 justify-self-start text-[11px] font-semibold uppercase tracking-[0.18em] text-encre-2"
+              className="-ml-3 flex items-center gap-x-2 justify-self-start px-3 py-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-encre-2"
               data-testid="nav-menu-button"
             >
               <span aria-hidden="true" className="flex w-4 flex-col gap-[5px]">
@@ -84,11 +83,13 @@ export default function MobileNav({ cart }: { cart: ReactNode }) {
             </button>
             <LocalizedClientLink
               href="/"
-              className="whitespace-nowrap font-display text-[15px] leading-none text-encre min-[400px]:text-[17px]"
+              className="whitespace-nowrap py-5 font-display text-[15px] leading-none text-encre min-[400px]:text-[17px]"
             >
               Domaine de Long&#8209;Pech
             </LocalizedClientLink>
-            <div className="justify-self-end whitespace-nowrap max-[399px]:[&_a]:tracking-[0.1em]">
+            {/* Padding gives each control a 44 px touch area; the negative margins
+                keep them where they were. */}
+            <div className="-mr-3 justify-self-end whitespace-nowrap [&_a]:px-3 [&_a]:py-4 max-[399px]:[&_a]:tracking-[0.1em]">
               {cart}
             </div>
           </div>

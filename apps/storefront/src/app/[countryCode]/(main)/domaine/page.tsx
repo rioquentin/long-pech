@@ -87,7 +87,7 @@ export default async function DomainePage(props: {
           </div>
         </aside>
 
-        <div className="lg:col-span-9">
+        <div className="min-w-0 lg:col-span-9">
           <Chapter {...colline}>
             <div className="grid gap-y-6 lg:grid-cols-2 lg:gap-x-12">
               {HILL_TEXT.map((paragraph) => (

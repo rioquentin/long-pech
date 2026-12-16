@@ -26,12 +26,12 @@ export function LegalPage({
   return (
     <article className="bg-craie bg-grain font-text text-encre">
       <div className="content-container grid gap-y-12 pb-28 pt-12 lg:grid-cols-12 lg:gap-x-12 lg:pb-40 lg:pt-20">
-        <header className="lg:col-span-4">
+        <header className="min-w-0 lg:col-span-4">
           <div className="lg:sticky lg:top-28">
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-brique">
               Informations
             </p>
-            <h1 className="mt-5 font-display text-[2.4rem] leading-[1.08] text-balance lg:text-[3rem]">
+            <h1 className="mt-5 hyphens-auto font-display text-[2.4rem] leading-[1.08] text-balance lg:text-[3rem]">
               {title}
             </h1>
             <p className="mt-4 text-[13px] text-encre-2">
@@ -56,7 +56,7 @@ export function LegalPage({
           </div>
         </header>
 
-        <div className="max-w-[68ch] lg:col-span-7 lg:col-start-6">
+        <div className="min-w-0 max-w-[68ch] lg:col-span-7 lg:col-start-6">
           {intro && (
             <div className="mb-12 font-display text-[1.2rem] leading-relaxed text-encre">
               {intro}
