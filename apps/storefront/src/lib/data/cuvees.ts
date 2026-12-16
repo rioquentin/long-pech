@@ -64,6 +64,8 @@ export type CuveeLine = {
   note: string | null
   /** Lowest variant price in the region, in major units; null when not priced yet. */
   price: { amount: number; currency_code: string } | null
+  /** No format of any vintage left in stock. */
+  soldOut: boolean
 }
 
 /** A range (gamme) of cuvées, from a Medusa product collection. */
@@ -123,6 +125,14 @@ function toLine(product: StoreWineProduct): CuveeLine | null {
     abv: vintage?.abv ?? null,
     note: vintage?.tasting_nose ?? vintage?.tasting_palate ?? null,
     price: cheapest,
+    soldOut:
+      !!product.variants?.length &&
+      product.variants.every(
+        (variant) =>
+          variant.manage_inventory &&
+          !variant.allow_backorder &&
+          (variant.inventory_quantity ?? 0) <= 0
+      ),
   }
 }
 
@@ -147,7 +157,7 @@ export async function listCuveeRanges(
       order: "created_at",
       region_id: region.id,
       fields:
-        "id,title,handle,*collection,*variants.calculated_price,*cuvee,*cuvee.grapes,*cuvee.vintages",
+        "id,title,handle,*collection,*variants.calculated_price,variants.manage_inventory,variants.allow_backorder,+variants.inventory_quantity,*cuvee,*cuvee.grapes,*cuvee.vintages",
     },
     next: { ...(await getCatalogCacheOptions("products")) },
     cache: "force-cache",

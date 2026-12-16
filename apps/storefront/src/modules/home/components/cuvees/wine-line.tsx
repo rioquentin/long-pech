@@ -59,7 +59,9 @@ export default function WineLine({
             {cuvee.vintage ?? "Non millésimé"}
           </span>
           <span className="w-24 shrink-0 text-right text-[13px] tabular-nums text-encre">
-            {cuvee.price
+            {cuvee.soldOut
+              ? "Épuisé"
+              : cuvee.price
               ? convertToLocale({
                   amount: cuvee.price.amount,
                   currency_code: cuvee.price.currency_code,

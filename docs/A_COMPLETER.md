@@ -36,7 +36,7 @@ Détail et marche à suivre : [MISE_EN_LIGNE.md](MISE_EN_LIGNE.md).
 - Transporteur retenu.
 - **Tarifs provisoires à confirmer** (TTC) : carton de 1 = 9 €, 3 = 12 €, 6 = 15 €, 12 = 19 €, offerte dès 12 bouteilles. Ils sont dans `apps/backend/src/modules/wine-carrier/rates.ts` (le calcul réel) et `apps/storefront/src/lib/util/shipping.ts` (la page et le panier) : changer les deux.
 - Corse non livrée (choix provisoire, à confirmer avec le transporteur).
-- Délai de préparation au domaine et délai de transport (le type de livraison annonce « sous 2 à 5 jours » dans l'admin : à corriger si besoin).
+- **Délais provisoires à confirmer** : préparation sous 2 jours ouvrés, transport 2 à 4 jours ouvrés, soit « 3 à 6 jours ouvrés » affiché sur la fiche, le panier, le paiement et `/livraison` ; retrait prêt sous 2 jours ouvrés. Ils sont dans `DELIVERY_DAYS` (`apps/storefront/src/lib/util/shipping.ts`). Le type de livraison de l'admin (texte interne, pas affiché aux clients) est à aligner à la main sur la base de travail.
 - Horaires de retrait au domaine (retrait gratuit).
 
 ## Le domaine (`/domaine`)
@@ -81,3 +81,8 @@ Les 13 cuvées ont des **prix provisoires** (TTC, à la bouteille), posés par `
 | L'Envol des Hirondelles Sauvignon | 7,50 € |
 | L'Envol des Hirondelles Colombard | 7 € |
 | L'Envol des Hirondelles Rosé | 7 € |
+
+## Stock
+
+- **Stock réel de chaque vin** (cuvée, millésime, format) à saisir dans l'admin, Inventaire. En attendant : **60 bouteilles par vin, provisoire** (`setup-inventory.ts`, qui ne remplace jamais un stock déjà saisi).
+- Qui, au domaine, retire du stock les bouteilles vendues au caveau et par téléphone.

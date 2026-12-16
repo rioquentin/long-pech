@@ -7,6 +7,7 @@ import importArchiveCuvees from "./import-archive-cuvees"
 import removeDemoCatalog from "./remove-demo-catalog"
 import setProvisionalPrices from "./set-provisional-prices"
 import setupFranceRegion from "./setup-france-region"
+import setupInventory from "./setup-inventory"
 import setupShipping from "./setup-shipping"
 
 /**
@@ -27,6 +28,7 @@ export default async function setupShop({ container, args }: ExecArgs) {
     ["Set the provisional prices", setProvisionalPrices],
     ["Make France the only market", setupFranceRegion],
     ["Set up delivery and pickup", setupShipping],
+    ["Track the stock of each wine", setupInventory],
   ]
   if (hasFlag(args, "without-test-payment") && !process.env.STRIPE_API_KEY) {
     throw new Error(

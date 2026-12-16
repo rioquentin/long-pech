@@ -10,9 +10,9 @@ Les informations simplement **manquantes** (raison sociale, médiateur, horaires
 Medusa ne fait par défaut qu'autoriser le paiement, à encaisser ensuite à la main depuis l'admin ; une autorisation de carte expire au bout de 7 jours environ, et une commande préparée en retard ne serait alors plus payée. Un remboursement (rupture, annulation) se fait depuis la commande dans l'admin.
 Pour changer : `STRIPE_AUTOMATIC_CAPTURE=false` (voir `MISE_EN_LIGNE.md`).
 
-**2. Le stock n'est pas suivi.**
-Le site ne connaît pas le nombre de bouteilles en cave : une cuvée reste en vente tant qu'elle est publiée. Quand une cuvée ou un millésime est épuisé, le domaine le retire de la vente dans l'admin (statut du produit, ou suppression de la variante). Choix fait parce qu'un petit domaine qui vend aussi au caveau et par téléphone ne tient pas un stock en ligne à jour, et qu'un stock faux bloquerait des ventes.
-Pour changer : activer « Gérer le stock » sur chaque variante dans l'admin et saisir les quantités.
+**2. Le stock de chaque vin est suivi** (depuis le 2026-12-16, demande de Quentin). Chaque vin (cuvée × millésime × format) a un nombre de bouteilles au domaine. Le site ne vend jamais plus que ce nombre : quantités limitées sur la fiche, « Plus que n bouteilles » sous 12, « Épuisé » sur la fiche et dans la carte des vins, refus en français dans le panier. Une commande réserve les bouteilles ; elles sortent du stock à l'expédition ou au retrait, et reviennent si la commande est annulée.
+**À savoir :** les ventes au caveau et par téléphone ne passent pas par le site. Le domaine doit retirer ces bouteilles du stock dans l'admin (Inventaire), sinon le site vend des bouteilles qui n'existent plus. À l'inverse, un stock oublié à 0 bloque les ventes. Stock de départ **provisoire : 60 bouteilles par vin** (`docs/A_COMPLETER.md`).
+Pour revenir en arrière : décocher « Gérer le stock » sur une variante dans l'admin (elle reste alors toujours en vente).
 
 **3. Remises par carton : −5 % dès 3 bouteilles, −10 % dès 6, −15 % dès 12, par vin.**
 Comptées sur une même cuvée, un même millésime et un même format (pas sur un carton panaché). Les pourcentages sont provisoires, comme les prix.

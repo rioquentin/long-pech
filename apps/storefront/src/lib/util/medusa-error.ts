@@ -1,6 +1,6 @@
 type MedusaError = {
   response?: {
-    data: { message?: string } | string
+    data: { message?: string; code?: string } | string
     status: number
     headers: unknown
   }
@@ -9,8 +9,24 @@ type MedusaError = {
   config?: { url: string; baseURL: string }
 }
 
+/** Medusa's messages a customer can meet, in French. */
+const FRENCH_MESSAGES: [RegExp, string][] = [
+  [
+    /required inventory/i,
+    "Il n'en reste pas assez en stock pour cette quantité. Essayez avec moins de bouteilles.",
+  ],
+]
+
 export default function medusaError(error: unknown): never {
   const err = error as MedusaError
+  const raw =
+    typeof err.response?.data === "object"
+      ? err.response.data.message
+      : err.response?.data ?? err.message
+  const french = FRENCH_MESSAGES.find(([pattern]) => pattern.test(raw ?? ""))
+  if (french) {
+    throw new Error(french[1])
+  }
   if (err.response) {
     const u = new URL(err.config?.url ?? "", err.config?.baseURL ?? "")
     console.error("Resource:", u.toString())

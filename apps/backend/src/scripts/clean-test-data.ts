@@ -32,11 +32,20 @@ export default async function cleanTestData({ container }: ExecArgs) {
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
   const { data: orders } = await query.graph({
     entity: "order",
-    fields: ["id"],
+    fields: ["id", "items.id"],
     filters: { email: like },
   })
   const orderModule = container.resolve(Modules.ORDER)
   if (orders.length) {
+    // Bottles reserved by these orders go back on sale.
+    const lineItemIds = orders.flatMap((order) =>
+      (order.items ?? []).flatMap((item) => (item ? [item.id] : [])),
+    )
+    if (lineItemIds.length) {
+      await container
+        .resolve(Modules.INVENTORY)
+        .deleteReservationItemsByLineItem(lineItemIds)
+    }
     await orderModule.softDeleteOrders(orders.map((order) => order.id))
   }
 

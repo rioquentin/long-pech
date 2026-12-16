@@ -36,6 +36,17 @@ const sameOptions = (a: OptionKeymap, b: OptionKeymap) =>
   Object.keys(a).length === Object.keys(b).length &&
   Object.entries(a).every(([key, value]) => b[key] === value)
 
+/** Below this many bottles left, the page says how many remain. */
+const LOW_STOCK = 12
+
+/** Bottles that can be bought: the stock when Medusa tracks it. */
+const availableOf = (variant: HttpTypes.StoreProductVariant | undefined) =>
+  !variant
+    ? 0
+    : variant.manage_inventory && !variant.allow_backorder
+    ? Math.max(0, variant.inventory_quantity ?? 0)
+    : Infinity
+
 const defaultVariant = (product: HttpTypes.StoreProduct) =>
   product.variants?.find(isVariantInStock) ?? product.variants?.[0]
 
@@ -61,6 +72,7 @@ export default function WinePurchase({
   )
   const [quantity, setQuantity] = useState(1)
   const [status, setStatus] = useState<"idle" | "adding" | "added">("idle")
+  const [error, setError] = useState<string | null>(null)
 
   const options = useMemo(
     () =>
@@ -88,6 +100,8 @@ export default function WinePurchase({
       : 0
   const currency = price?.currency_code ?? ""
   const inStock = isVariantInStock(variant)
+  const available = availableOf(variant)
+  const maxBottles = Math.max(1, Math.min(MAX_BOTTLES, available))
   const canBuy = !!variant && unitPrice != null && inStock
 
   useEffect(() => {
@@ -101,11 +115,15 @@ export default function WinePurchase({
   const choose = (optionId: string, value: string) => {
     const next = { ...selected, [optionId]: value }
     setSelected(next)
+    setError(null)
     const match = product.variants?.find((candidate) =>
       sameOptions(keymapOf(candidate), next)
     )
     if (match) {
       setYear(variantYears[match.id] ?? null)
+      // Never more than this wine has in stock.
+      const limit = Math.max(1, Math.min(MAX_BOTTLES, availableOf(match)))
+      setQuantity((count) => Math.min(count, limit))
     }
   }
 
@@ -115,9 +133,19 @@ export default function WinePurchase({
       return
     }
     setStatus("adding")
-    await addToCart({ variantId: variant.id, quantity, countryCode })
-    notifyCartUpdated()
-    setStatus("added")
+    setError(null)
+    try {
+      await addToCart({ variantId: variant.id, quantity, countryCode })
+      notifyCartUpdated()
+      setStatus("added")
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Le vin n'a pas pu être ajouté au panier. Réessayez."
+      )
+      setStatus("idle")
+    }
   }
 
   const money = (amount: number) =>
@@ -193,6 +221,7 @@ export default function WinePurchase({
           <div className="clear-left grid grid-cols-4 gap-2">
             {CARTON_SIZES.map((size) => {
               const active = quantity === size
+              const tooMany = size > available
               const sizePrice =
                 basePrice == null
                   ? null
@@ -204,17 +233,21 @@ export default function WinePurchase({
               return (
                 <label
                   key={size}
-                  className={`flex cursor-pointer flex-col items-center border px-1 pb-2 pt-2.5 text-center transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-encre ${
+                  className={`flex flex-col items-center border px-1 pb-2 pt-2.5 text-center transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-encre ${
                     active
                       ? "border-encre bg-encre text-craie"
-                      : "border-pierre text-encre hover:border-encre"
+                      : tooMany
+                      ? "cursor-not-allowed border-pierre text-encre/35"
+                      : "cursor-pointer border-pierre text-encre hover:border-encre"
                   }`}
+                  title={tooMany ? "Pas assez en stock" : undefined}
                 >
                   <input
                     type="radio"
                     name="quantity"
                     value={size}
                     checked={active}
+                    disabled={tooMany}
                     onChange={() => setQuantity(size)}
                     className="sr-only"
                   />
@@ -234,6 +267,8 @@ export default function WinePurchase({
                         ? "text-transparent"
                         : active
                         ? "text-craie"
+                        : tooMany
+                        ? "text-encre/35"
                         : "text-brique"
                     }`}
                     aria-hidden={sizeDiscount === 0}
@@ -293,9 +328,9 @@ export default function WinePurchase({
             <button
               type="button"
               onClick={() =>
-                setQuantity((count) => Math.min(MAX_BOTTLES, count + 1))
+                setQuantity((count) => Math.min(maxBottles, count + 1))
               }
-              disabled={quantity >= MAX_BOTTLES}
+              disabled={quantity >= maxBottles}
               aria-label="Une bouteille de plus"
               className="grid size-10 place-items-center text-encre transition-colors hover:bg-calcaire disabled:text-encre-2/40 disabled:hover:bg-transparent"
             >
@@ -312,6 +347,17 @@ export default function WinePurchase({
       >
         {buttonLabel}
       </button>
+      {(error || (inStock && available <= LOW_STOCK)) && (
+        <p
+          role={error ? "alert" : undefined}
+          className="border-t border-pierre px-6 py-3 text-[13px] text-brique"
+        >
+          {error ??
+            `Plus que ${available} bouteille${
+              available > 1 ? "s" : ""
+            } de ce vin en stock.`}
+        </p>
+      )}
     </form>
   )
 }
