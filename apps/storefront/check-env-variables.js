@@ -9,6 +9,25 @@ const requiredEnvs = [
   },
 ];
 
+// Production builds also need the public addresses and the Stripe key: they
+// are written into the pages at build time.
+if (process.env.NODE_ENV === "production") {
+  requiredEnvs.push(
+    {
+      key: "NEXT_PUBLIC_MEDUSA_BACKEND_URL",
+      description: "Public address of the Medusa backend (https://…).",
+    },
+    {
+      key: "NEXT_PUBLIC_BASE_URL",
+      description: "Public address of the shop (https://…).",
+    },
+    {
+      key: "NEXT_PUBLIC_STRIPE_KEY",
+      description: "Stripe publishable key (pk_live_… for real payments).",
+    }
+  )
+}
+
 function checkEnvVariables() {
   const missingEnvs = requiredEnvs.filter(function (env) {
     c;

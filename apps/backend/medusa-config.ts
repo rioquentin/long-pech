@@ -1,6 +1,23 @@
 import { loadEnv, defineConfig } from "@medusajs/framework/utils"
 
+import { productionEnvProblems } from "./src/lib/production-env"
+
 loadEnv(process.env.NODE_ENV || "development", process.cwd())
+
+// In production, refuse to start with a missing or default secret. A rehearsal
+// with Stripe test keys sets ALLOW_TEST_PAYMENT=true.
+if (process.env.NODE_ENV === "production" && process.argv.includes("start")) {
+  const problems = productionEnvProblems(process.env).filter(
+    (problem) =>
+      process.env.ALLOW_TEST_PAYMENT !== "true" ||
+      !problem.startsWith("STRIPE_API_KEY is a test key"),
+  )
+  if (problems.length) {
+    throw new Error(
+      `Cannot start the shop in production:\n- ${problems.join("\n- ")}\nSee docs/MISE_EN_LIGNE.md.`,
+    )
+  }
+}
 
 const redisUrl = process.env.REDIS_URL
 
