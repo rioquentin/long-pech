@@ -8,7 +8,6 @@ import {
   type MotionValue,
 } from "motion/react"
 import { useReducedMotion } from "@lib/hooks/use-reduced-motion"
-import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
@@ -17,6 +16,7 @@ import { MOBILE_NAV_HEIGHT } from "@modules/layout/components/mobile-nav"
 import { cn } from "@/lib/utils"
 
 import AopStamp from "./aop-stamp"
+import ResponsiveImage from "./responsive-image"
 import SwallowFlock, { MOBILE_FLOCK } from "./swallow-flock"
 import { tornPrintClips } from "./torn-edge"
 import { ridgeTopPolygon, type Insets } from "./window-clip"
@@ -318,13 +318,14 @@ export default function HeroWindow({ content }: { content: HeroContent }) {
               className="absolute inset-0"
               style={animate ? { scale: photoScale } : undefined}
             >
-              <Image
+              {/* On a phone the print is taller than the photo's ratio: about
+                  140vw of photo width at rest (the 1600 px copy on most phones). */}
+              <ResponsiveImage
                 src={content.photo.src}
                 alt={content.photo.alt}
-                fill
                 priority
-                sizes="(min-width: 64rem) 100vw, calc(100vw - 3rem)"
-                className="object-cover"
+                sizes="(min-width: 64rem) 100vw, 140vw"
+                className="absolute inset-0 h-full w-full object-cover"
               />
             </motion.div>
             {animate && (

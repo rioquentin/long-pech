@@ -1,11 +1,6 @@
 "use client"
 
-import {
-  Popover,
-  PopoverButton,
-  PopoverPanel,
-  Transition,
-} from "@headlessui/react"
+import { Popover, PopoverPanel, Transition } from "@headlessui/react"
 import { retrieveCart } from "@lib/data/cart"
 import { CART_UPDATED_EVENT } from "@lib/util/cart-events"
 import { convertToLocale } from "@lib/util/money"
@@ -103,7 +98,7 @@ const CartDropdown = ({
       timedOpen()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [totalItems, itemRef.current])
+  }, [totalItems])
 
   return (
     <div
@@ -112,7 +107,10 @@ const CartDropdown = ({
       onMouseLeave={close}
     >
       <Popover className="relative h-full">
-        <PopoverButton className="h-full">
+        {/* The link to the cart is the control; the preview opens on hover
+            and after an addition. No button around it: a link inside a
+            button is announced badly and focused twice. */}
+        <div className="h-full">
           {variant === "editorial" ? (
             <LocalizedClientLink
               className="inline-flex items-baseline gap-x-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-encre-2 transition-colors hover:text-encre focus-visible:text-encre focus-visible:outline-none"
@@ -151,7 +149,7 @@ const CartDropdown = ({
               data-testid="nav-cart-link"
             >{`Cart (${totalItems})`}</LocalizedClientLink>
           )}
-        </PopoverButton>
+        </div>
         <Transition
           show={cartDropdownOpen}
           as={Fragment}

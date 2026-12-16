@@ -1,7 +1,7 @@
 "use client"
 
 import { motion, useTransform, type MotionValue } from "motion/react"
-import Image from "next/image"
+import ResponsiveImage from "./responsive-image"
 
 /**
  * The swallow in flight cut out of Nicolas Robert's plate (see
@@ -72,12 +72,11 @@ function FlockBird({
         ...(animate ? { y } : {}),
       }}
     >
-      <Image
+      <ResponsiveImage
         src={SWALLOW_SRC}
         alt=""
-        fill
         sizes={`${bird.size}px`}
-        className="[filter:brightness(0)]"
+        className="absolute inset-0 h-full w-full [filter:brightness(0)]"
       />
     </motion.div>
   )

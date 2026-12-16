@@ -63,7 +63,13 @@ export default function HillSection() {
   return (
     <figure>
       {/* Scrolls sideways on phones, so the landmarks stay readable. */}
-      <div className="-mx-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
+      <div
+        className="-mx-4 overflow-x-auto px-4 pb-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-encre sm:mx-0 sm:px-0"
+        // Scrolls sideways on phones: reachable with the keyboard too.
+        tabIndex={0}
+        role="region"
+        aria-label="Coupe de la colline, à faire défiler"
+      >
         <svg
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
           className="block h-auto w-full min-w-[720px] overflow-visible"
