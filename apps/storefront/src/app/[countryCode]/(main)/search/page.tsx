@@ -2,13 +2,11 @@ import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { listCuveeRanges } from "@lib/data/cuvees"
-import { listProducts } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
+import { searchCuvees } from "@lib/util/search-cuvees"
 import WineLine from "@modules/home/components/cuvees/wine-line"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import SearchForm from "@modules/search/components/search-form"
-
-const RESULT_LIMIT = 24
 
 type Props = {
   params: Promise<{ countryCode: string }>
@@ -38,24 +36,8 @@ export default async function SearchPage(props: Props) {
     notFound()
   }
 
-  const [{ response }, ranges] = await Promise.all([
-    query
-      ? listProducts({
-          countryCode,
-          queryParams: { q: query, limit: RESULT_LIMIT },
-        })
-      : Promise.resolve({ response: { products: [], count: 0 } }),
-    listCuveeRanges(countryCode),
-  ])
-  const cuvees = new Map(
-    ranges.flatMap((range) =>
-      range.cuvees.map((cuvee) => [cuvee.handle, cuvee] as const)
-    )
-  )
-  const results = response.products.flatMap((product) => {
-    const cuvee = product.handle ? cuvees.get(product.handle) : undefined
-    return cuvee ? [cuvee] : []
-  })
+  const ranges = await listCuveeRanges(countryCode)
+  const results = query ? searchCuvees(ranges, query) : []
 
   return (
     <article
