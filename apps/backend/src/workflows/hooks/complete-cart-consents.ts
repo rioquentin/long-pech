@@ -1,0 +1,21 @@
+import { completeCartWorkflow } from "@medusajs/medusa/core-flows"
+import { MedusaError } from "@medusajs/framework/utils"
+
+/**
+ * Selling wine in France: no order without the buyer certifying they are 18 or
+ * over and accepting the terms of sale. The checkout records both, with their
+ * time, in the cart's metadata; this refuses any cart completed without them,
+ * including straight through the Store API.
+ */
+completeCartWorkflow.hooks.validate(({ cart }) => {
+  const metadata = (cart.metadata ?? {}) as Record<string, unknown>
+  const recorded = (key: string) =>
+    typeof metadata[key] === "string" && metadata[key] !== ""
+
+  if (!recorded("age_confirmed_at") || !recorded("terms_accepted_at")) {
+    throw new MedusaError(
+      MedusaError.Types.NOT_ALLOWED,
+      "Confirmez avoir 18 ans ou plus et accepter les conditions générales de vente.",
+    )
+  }
+})
